@@ -18,14 +18,14 @@
   &nbsp;·&nbsp;
   <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz"><strong>⬇ 下载 macOS 安装包 (.tar.gz)</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/cyw011028/potato-studio/releases/latest"><strong>全部发行版 (v1.9.2)</strong></a>
+  <a href="https://github.com/cyw011028/potato-studio/releases/latest"><strong>全部发行版</strong></a>
   &nbsp;·&nbsp;
   <a href="https://cyw011028.github.io/potato-studio/"><strong>官网与下载页 →</strong></a>
 </p>
 
 <p>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-111113.svg" alt="MIT License" /></a>
-  <a href="https://github.com/cyw011028/potato-studio/releases/latest"><img src="https://img.shields.io/badge/Release-v1.9.2-2563eb.svg" alt="Release v1.9.2" /></a>
+  <a href="https://github.com/cyw011028/potato-studio/releases/latest"><img src="https://img.shields.io/badge/Download-Latest-2563eb.svg" alt="Latest Release" /></a>
   <a href="#安装包下载windows--macos"><img src="https://img.shields.io/badge/Windows-x64-18181b.svg" alt="Windows x64" /></a>
   <a href="#安装包下载windows--macos"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-18181b.svg" alt="macOS Universal" /></a>
 </p>
@@ -46,10 +46,10 @@
 
 所有安装包均由脱敏开源源码独立编译打包，**零个人账号、零预设 API Key、零本地私密路径**，解压即可本地运行：
 
-| 平台 | 适用系统 / 架构 | 安装包直链（GitHub Releases `v1.9.2`） | 内含桌面程序与启动方式 | 大小 |
+| 平台 | 适用系统 / 架构 | 安装包直链（GitHub Releases） | 内含桌面程序与启动方式 | 大小 |
 | :--- | :--- | :--- | :--- | :---: |
-| **Windows 安装包** | Windows 10 / 11 (64 位 x64) | [**Potato-Studio-v1.9.2-Windows-x64.zip**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip) | 原生 `Potato Studio.exe`（WebView2）+ `启动/停止/检查.bat` + 预编译前端 | `9.93 MB` |
-| **macOS 安装包** | macOS 12+（Apple Silicon M1–M4 & Intel 通用） | [**Potato-Studio-v1.9.2-macOS-Universal.tar.gz**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz) | 原生 `Potato Studio.app`（Retina 图标 + Swift WKWebView）+ 首次一键授权脚本 | `9.67 MB` |
+| **Windows 安装包** | Windows 10 / 11 (64 位 x64) | [**Potato-Studio-Windows-x64.zip**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip) | 原生 `Potato Studio.exe`（WebView2）+ `启动/停止/检查.bat` + 预编译前端 | `9.93 MB` |
+| **macOS 安装包** | macOS 12+（Apple Silicon M1–M4 & Intel 通用） | [**Potato-Studio-macOS-Universal.tar.gz**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz) | 原生 `Potato Studio.app`（Retina 图标 + Swift WKWebView）+ 首次一键授权脚本 | `9.67 MB` |
 | **校验清单** | SHA-256 完整性校验 | [**SHA256SUMS.txt**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/SHA256SUMS.txt) | 核对下载文件哈希值 | `1 KB` |
 
 > **运行前提**：Windows / macOS 均需安装 **Node.js ≥ 20** 与 **Python ≥ 3.10**（推荐安装 **FFmpeg** 解锁长视频装配与多平台规格转码）。首次启动会自动在独立虚拟环境中装好轻量 Python 依赖，不污染系统环境。
@@ -163,13 +163,13 @@
 ### 方式一：直接下载双端安装包（推荐）
 
 #### Windows 10 / 11 (x64)
-1. 下载 [**Potato-Studio-v1.9.2-Windows-x64.zip**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip) 并解压到非系统盘目录（如 `D:\Potato-Studio`）。
+1. 下载 [**Potato-Studio-Windows-x64.zip**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip) 并解压到非系统盘目录（如 `D:\Potato-Studio`）。
 2. 确保已安装 Node.js ≥ 20 与 Python ≥ 3.10（可选 `winget install Gyan.FFmpeg`）。
 3. 直接双击 **`Potato Studio.exe`** 或 **`启动-Potato Studio.bat`**，首次运行自动初始化本地独立虚拟环境并打开原生桌面窗口（`http://127.0.0.1:3100`）。
 4. 停止全部服务：双击 **`停止-Potato Studio.bat`**；检查 10 引擎状态：双击 **`检查-Potato Studio 状态.bat`**。
 
 #### macOS（Apple Silicon M1–M4 & Intel 通用）
-1. 下载 [**Potato-Studio-v1.9.2-macOS-Universal.tar.gz**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz) 并双击解压得到 **`Potato Studio.app`**。
+1. 下载 [**Potato-Studio-macOS-Universal.tar.gz**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz) 并双击解压得到 **`Potato Studio.app`**。
 2. 如未安装基础运行环境，终端执行一行命令：`brew install node python@3.11 ffmpeg`。
 3. 首次运行双击同目录的 **`首次运行一键授权与启动.command`**（或在终端执行 `xattr -cr "Potato Studio.app" && open "Potato Studio.app"`），自动解除未签名隔离、初始化独立 Python 环境并启动原生 **Potato Studio** 桌面窗。
 4. 之后可像普通 Mac 应用一样直接双击 **`Potato Studio.app`** 启动；停止服务双击 **`停止-Potato Studio.command`**。
