@@ -346,7 +346,7 @@ def profile_dir_for(platform: str, name: str) -> Path:
 
 
 def _apply_potato_icon_to_popups(hints: List[str]) -> None:
-    """Windows 下为拉起的平台登录/后台 Chrome 弹窗绑定 Potato AI 太极图标（标题栏+任务栏）"""
+    """Windows 下为拉起的平台登录/后台 Chrome 弹窗绑定 Zaojing Studio 太极图标（标题栏+任务栏）"""
     if os.name != "nt":
         return
     ico = Path(__file__).resolve().parents[3] / "branding" / "potato-desktop.ico"
@@ -953,7 +953,7 @@ def _do_publish(row: Dict[str, Any], target: Dict[str, Any]):
 
     video = target.get("videoAssetId") or row.get("url") or ""
     has_video = isinstance(video, str) and os.path.exists(video)
-    title = str(target.get("title") or row.get("message") or "Potato AI 漫剧")
+    title = str(target.get("title") or row.get("message") or "Zaojing Studio 漫剧")
     desc = str(target.get("desc") or "")
     tags = target.get("tags") or []
     full_desc = (desc + ("\n" + " ".join(f"#{t.lstrip('#')}" for t in tags) if tags else "")).strip()

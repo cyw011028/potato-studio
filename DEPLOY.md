@@ -1,7 +1,7 @@
-# 造境工坊（Zaojing Studio）自动化部署规范（DEPLOY.md）
+# Zaojing Studio自动化部署规范（DEPLOY.md）
 
 > 本文档同时面向人类用户与 AI 编码代理（Codex / Claude Code / Cursor / Antigravity）。
-> 仓库地址：`https://github.com/cyw011028/potato-studio` · 作者：`hhy928905-stack <hhy928905@gmail.com>`
+> 仓库地址：`https://github.com/cyw011028/zaojing-studio` · 作者：`cyw011028 <cyw20011028@gmail.com>` ([X: @cyw1028](https://x.com/cyw1028)) · 联合作者：`hhy928905-stack <hhy928905@gmail.com>`
 
 ---
 
@@ -34,14 +34,14 @@
 ## 3. 安全安装与升级步骤（绝不覆盖已有 `data/` 目录）
 
 ### Windows (x64)
-1. 建议选择剩余空间较大的**非系统盘**目录（如 `D:\Apps\造境工坊` 或用户指定路径）。
+1. 建议选择剩余空间较大的**非系统盘**目录（如 `D:\Apps\Zaojing Studio` 或用户指定路径）。
 2. 若目标目录已存在旧版本：
-   - 先运行旧目录里的 `停止-造境工坊.bat` 停止本机服务并关闭页面；
+   - 先运行旧目录里的 `停止-Zaojing Studio.bat` 停止本机服务并关闭页面；
    - **保留旧目录中的 `data/` 与 `exports/` 文件夹**（内含本地配置、自定义渠道与作品，切勿删除）。
 3. 下载 `Zaojing-Studio-Windows-x64.zip`，核对 `sha256`。
-4. 压缩包内顶层只有一个 `造境工坊/` 文件夹，解压覆盖程序文件即可（不触碰用户 `data/` 数据）。
+4. 压缩包内顶层只有一个 `Zaojing Studio/` 文件夹，解压覆盖程序文件即可（不触碰用户 `data/` 数据）。
 5. 启动服务：
-   - 桌面使用：双击 `造境工坊\造境工坊.exe`（或在浏览器模式运行 `启动-造境工坊.bat`）。
+   - 桌面使用：双击 `Zaojing Studio\Zaojing Studio.exe`（或在浏览器模式运行 `启动-Zaojing Studio.bat`）。
    - 静默后台启动与校验：
      ```powershell
      powershell -NoProfile -ExecutionPolicy Bypass -File ".\scripts\windows\start-windows.ps1" -NoBrowser
@@ -49,16 +49,16 @@
 
 ### macOS (Apple Silicon M1–M4 / Intel)
 1. 下载 `Zaojing-Studio-macOS.tar.gz`，核对 `sha256`。
-2. 解压（顶层为 `造境工坊/` 文件夹）：
+2. 解压（顶层为 `Zaojing Studio/` 文件夹）：
    ```bash
    tar -xzf Zaojing-Studio-macOS.tar.gz -C "$HOME/Applications"
    ```
 3. 首次运行需解除 macOS 未签名隔离属性并初始化本地虚拟环境：
    ```bash
-   xattr -dr com.apple.quarantine "$HOME/Applications/造境工坊"
+   xattr -dr com.apple.quarantine "$HOME/Applications/Zaojing Studio"
    ```
    或直接双击解压目录中的 `首次运行一键授权与启动.command`。
-4. 之后可直接双击 `造境工坊.app` 启动桌面端，或执行 `停止-造境工坊.command` 停止服务。
+4. 之后可直接双击 `Zaojing Studio.app` 启动桌面端，或执行 `停止-Zaojing Studio.command` 停止服务。
 
 ---
 
@@ -77,4 +77,4 @@
 
 - 用户数据均存放于安装目录下的 `data/` 与 `exports/`，不写入系统注册表。
 - 禁止将 `data/` 中的 `connectors.json`、`custom-channels.json`、`cookies` 等本机凭证提交到 Git 仓库或分享给他人。
-- 如遇 360 / Windows Defender 拦截自编译 `造境工坊.exe`，可引导用户添加信任或直接运行 `启动-造境工坊.bat` + 浏览器访问 `http://127.0.0.1:3100`。
+- 如遇 360 / Windows Defender 拦截自编译 `Zaojing Studio.exe`，可引导用户添加信任或直接运行 `启动-Zaojing Studio.bat` + 浏览器访问 `http://127.0.0.1:3100`。

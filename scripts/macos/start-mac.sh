@@ -4,12 +4,12 @@ set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.nvm/versions/node/$(ls "$HOME/.nvm/versions/node" 2>/dev/null | tail -n 1)/bin:$PATH"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-# Auto-detect whether running inside Potato Studio.app or cloned source repo
-if [ -d "$SCRIPT_DIR/../app/potato-studio" ]; then
+# Auto-detect whether running inside Zaojing Studio.app or cloned source repo
+if [ -d "$SCRIPT_DIR/../app/zaojing-studio" ]; then
   RES_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-  APP_CODE="$RES_DIR/app/potato-studio"
+  APP_CODE="$RES_DIR/app/zaojing-studio"
   DATA_HOME="$HOME/Library/Application Support/ZaojingStudio"
-  ICON_FILE="$RES_DIR/PotatoAI.icns"
+  ICON_FILE="$RES_DIR/ZaojingStudio.icns"
 else
   APP_CODE="$(cd "$SCRIPT_DIR/../.." && pwd)"
   [ -d "$APP_CODE/services" ] || APP_CODE="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -19,7 +19,7 @@ fi
 
 LOG_DIR="$DATA_HOME/logs"
 DATA_DIR="$DATA_HOME/data"
-EXPORTS_DIR="$HOME/Desktop/造境工坊-导出"
+EXPORTS_DIR="$HOME/Desktop/Zaojing Studio-导出"
 VENV_DIR="$DATA_HOME/venv"
 
 mkdir -p "$LOG_DIR" "$DATA_DIR" "$EXPORTS_DIR" \
@@ -32,12 +32,12 @@ PY_SYS="$(command -v python3 || true)"
 FFMPEG_BIN="$(command -v ffmpeg || true)"
 
 if [ -z "$NODE_BIN" ]; then
-  osascript -e 'display dialog "未检测到 Node.js（需要 Node 20+）。\n请先运行 brew install node 或从 nodejs.org 安装后重新打开 造境工坊。" with title "造境工坊" buttons {"好的"} default button 1' 2>/dev/null || true
+  osascript -e 'display dialog "未检测到 Node.js（需要 Node 20+）。\n请先运行 brew install node 或从 nodejs.org 安装后重新打开 Zaojing Studio。" with title "Zaojing Studio" buttons {"好的"} default button 1' 2>/dev/null || true
   echo "[Error] node not found. Install via: brew install node"
   exit 1
 fi
 if [ -z "$PY_SYS" ]; then
-  osascript -e 'display dialog "未检测到 Python 3（需要 Python 3.10+）。\n请先运行 brew install python@3.11 后重新打开 造境工坊。" with title "造境工坊" buttons {"好的"} default button 1' 2>/dev/null || true
+  osascript -e 'display dialog "未检测到 Python 3（需要 Python 3.10+）。\n请先运行 brew install python@3.11 后重新打开 Zaojing Studio。" with title "Zaojing Studio" buttons {"好的"} default button 1' 2>/dev/null || true
   echo "[Error] python3 not found. Install via: brew install python@3.11"
   exit 1
 fi
@@ -69,7 +69,7 @@ start_bg() {
   (cd "$APP_CODE" && "$@" >"$LOG_DIR/$name.out.log" 2>"$LOG_DIR/$name.err.log" </dev/null &)
 }
 
-echo "[1/3] Starting 造境工坊 local 10-service cluster (logs: $LOG_DIR)"
+echo "[1/3] Starting Zaojing Studio local 10-service cluster (logs: $LOG_DIR)"
 start_bg "license"   27373 env MC_LICENSE_CLIENT_PORT=27373 MC_LICENSE_DIR="$DATA_DIR/license" "$NODE_BIN" services/license/index.mjs
 start_bg "agent"     27371 env PORT=27371 CANVAS_AGENT_TOKEN=potato-agent-local-token CANVAS_STATE_DIR="$DATA_DIR/agent-state" "$NODE_BIN" services/agent/index.mjs
 start_bg "merge"     27372 env MERGE_PORT=27372 POTATO_FFMPEG_BIN="$FFMPEG_BIN" "$NODE_BIN" services/merge/index.mjs
@@ -87,7 +87,7 @@ for _ in $(seq 1 45); do
   sleep 1
 done
 
-echo "[3/3] 造境工坊 is ready: http://127.0.0.1:3100"
+echo "[3/3] Zaojing Studio is ready: http://127.0.0.1:3100"
 NATIVE_WIN="$DATA_HOME/PotatoStudioWindow"
 SWIFT_SRC="$SCRIPT_DIR/PotatoMacWindow.swift"
 if [ ! -x "$NATIVE_WIN" ] && command -v swiftc >/dev/null 2>&1 && [ -f "$SWIFT_SRC" ]; then

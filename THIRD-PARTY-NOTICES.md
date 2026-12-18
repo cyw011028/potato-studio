@@ -1,6 +1,6 @@
 # 第三方开源组件声明（Third-Party Notices）
 
-**造境工坊（Zaojing Studio）** 本身采用 [MIT License](LICENSE) 开源，作者：`hhy928905-stack <hhy928905@gmail.com>`。
+**Zaojing Studio** 本身采用 [MIT License](LICENSE) 开源，作者：`cyw011028 <cyw20011028@gmail.com>`，联合作者：`hhy928905-stack <hhy928905@gmail.com>`。
 
 本项目包含或依赖以下第三方开源软件与资源，均按各自原许可证分发与使用：
 
@@ -20,4 +20,4 @@
 
 ## 商标与独立性声明
 
-造境工坊是独立的开源本地工具，与 OpenAI、Anthropic、Google、DeepSeek、字节跳动（即梦/豆包）、快手（可灵）、阿里云、腾讯、MiniMax、ComfyUI、Ollama 及各内容发布平台均无隶属或官方授权关系。各品牌名称及商标归其各自所有者所有。
+Zaojing Studio 是独立的开源本地工具，与 OpenAI、Anthropic、Google、DeepSeek、字节跳动（即梦/豆包）、快手（可灵）、阿里云、腾讯、MiniMax、ComfyUI、Ollama 及各内容发布平台均无隶属或官方授权关系。各品牌名称及商标归其各自所有者所有。

@@ -907,7 +907,7 @@ export default function CanvasEditor() {
           flash(isDepth ? '黑白深度视频生成完成' : '视频生成完成');
         }
       } else if (node.type === 'audio') {
-        const promptText = combinedPrompt || '你好，欢迎使用 造境工坊 无限画布配音引擎。';
+        const promptText = combinedPrompt || '你好，欢迎使用 Zaojing Studio 无限画布配音引擎。';
         patchNode(node.id, (x) => ({ ...x, status: 'running', metadata: { ...x.metadata, prompt: promptText } }), true);
         const urls = await generateAudio({
           type: 'audio',
@@ -1176,7 +1176,7 @@ export default function CanvasEditor() {
       {/* ==================== 最左 52px 纤细模块导航轨 ==================== */}
       <nav className="pc-app-rail" aria-label="主导航">
         <div className="pc-app-rail-top">
-          <Link to="/" className="pc-rail-logo" title="造境工坊 首页">
+          <Link to="/" className="pc-rail-logo" title="Zaojing Studio 首页">
             <PotatoLogo size={24} />
           </Link>
           <button
@@ -1365,7 +1365,7 @@ export default function CanvasEditor() {
             <button className="pc-top-ic" title="切换画布" onClick={() => setSwitcherOpen((v) => !v)}><CanvasIcon name="layout" size={14.5} /></button>
             {switcherOpen && (
               <div className="pc-dropdown">
-                <Link to="/" className="pc-dd-item" style={{ display: 'flex', alignItems: 'center', gap: 7 }}><CanvasIcon name="home" size={13.5} /> 返回 造境工坊 首页</Link>
+                <Link to="/" className="pc-dd-item" style={{ display: 'flex', alignItems: 'center', gap: 7 }}><CanvasIcon name="home" size={13.5} /> 返回 Zaojing Studio 首页</Link>
                 <Link to="/canvas" className="pc-dd-item" style={{ display: 'flex', alignItems: 'center', gap: 7 }}><CanvasIcon name="layers" size={13.5} /> 全部画布列表</Link>
                 <div className="pc-dd-sep" />
                 {store.projects.map((p) => (
@@ -1432,7 +1432,7 @@ export default function CanvasEditor() {
               </div>
             )}
           </div>
-          <Link to="/" className="pc-top-btn pc-home-btn" title="返回 造境工坊 首页">
+          <Link to="/" className="pc-top-btn pc-home-btn" title="返回 Zaojing Studio 首页">
             <CanvasIcon name="home" size={13.5} />
             <span>{locale === 'en' ? 'Home' : '首页'}</span>
           </Link>

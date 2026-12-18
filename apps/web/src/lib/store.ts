@@ -398,15 +398,15 @@ export const useAiConfig = create<AiConfigState>()(
   )
 );
 
-/* ---------------- Potato AI 内置提示词频道 ---------------- */
+/* ---------------- Zaojing Studio 内置提示词频道 ---------------- */
 export const BUILTIN_SOURCES: PromptSource[] = [
-  { id: 'potato-general', name: '造境工坊 · 精选通用提示词库', url: '/prompts-api/v1/prompts?category=创意趣味', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-poster', name: '造境工坊 · 商业海报与排版库', url: '/prompts-api/v1/prompts?category=海报广告', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-ecom', name: '造境工坊 · 电商商拍与包装库', url: '/prompts-api/v1/prompts?category=电商商品', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-portrait', name: '造境工坊 · 人像与角色设定库', url: '/prompts-api/v1/prompts?category=人像写真', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-manju', name: '造境工坊 · 漫剧分镜与插画库', url: '/prompts-api/v1/prompts?category=插画绘本', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-scene', name: '造境工坊 · 场景建筑与室内库', url: '/prompts-api/v1/prompts?category=场景建筑', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-photo', name: '造境工坊 · 电影摄影光影库', url: '/prompts-api/v1/prompts?category=摄影风格', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-general', name: 'Zaojing Studio · 精选通用提示词库', url: '/prompts-api/v1/prompts?category=创意趣味', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-poster', name: 'Zaojing Studio · 商业海报与排版库', url: '/prompts-api/v1/prompts?category=海报广告', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-ecom', name: 'Zaojing Studio · 电商商拍与包装库', url: '/prompts-api/v1/prompts?category=电商商品', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-portrait', name: 'Zaojing Studio · 人像与角色设定库', url: '/prompts-api/v1/prompts?category=人像写真', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-manju', name: 'Zaojing Studio · 漫剧分镜与插画库', url: '/prompts-api/v1/prompts?category=插画绘本', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-scene', name: 'Zaojing Studio · 场景建筑与室内库', url: '/prompts-api/v1/prompts?category=场景建筑', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-photo', name: 'Zaojing Studio · 电影摄影光影库', url: '/prompts-api/v1/prompts?category=摄影风格', homepage: '/prompts', enabled: true, builtIn: true },
 ];
 
 type PromptSourceState = { sources: PromptSource[]; toggle: (id: string) => void; add: (s: PromptSource) => void; remove: (id: string) => void };

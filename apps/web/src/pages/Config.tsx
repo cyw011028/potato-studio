@@ -4,113 +4,113 @@ import { mergeApi, licenseApi, canvasApi, publishApi, voiceApi, RUNTIME } from '
 import MusePoolPanel from '../components/MusePoolPanel';
 import { BrandIcon, guessBrand, type BrandKey } from '../components/ModelPicker';
 
-/** 市面全量主流大模型官方连接器（每项均绑定真实官方品牌 SVG Logo 与核实过的官方 API 地址） */
-const PRESETS: { id: string; brand: BrandKey; name: string; baseUrl: string; fmt: string; cap: string; model: string; note: string }[] = [
+/** 市面全量主流大模型官方连接器（仅展示品牌与官方接口，模型名称支持自由输入、下拉选择或拉取接口模型列表） */
+const PRESETS: { id: string; brand: BrandKey; name: string; baseUrl: string; fmt: string; cap: string; model: string; models?: string[]; note: string }[] = [
   // 一、主流旗舰大语言模型（文本 / 推理 / 多模态）
-  { id: 'deepseek', brand: 'deepseek', name: 'DeepSeek (V3.2 / R1 官方 API)', baseUrl: 'https://api.deepseek.com/v1', fmt: 'openai', cap: 'text', model: 'deepseek-chat', note: '国内直连，OpenAI 兼容，支持 V3 与 R1 深度推理' },
-  { id: 'openai-gpt', brand: 'openai', name: 'OpenAI (GPT-5 / GPT-4o / o3)', baseUrl: 'https://api.openai.com/v1', fmt: 'openai', cap: 'text', model: 'gpt-5', note: 'OpenAI 官方 /v1/chat/completions 与 /responses' },
-  { id: 'openai-codex', brand: 'codex', name: 'OpenAI Codex', baseUrl: 'https://api.openai.com/v1', fmt: 'openai', cap: 'text', model: 'gpt-5-codex', note: 'OpenAI 官方代码与自动化工作流编排模型' },
-  { id: 'claude', brand: 'anthropic', name: 'Anthropic Claude (Opus 4.6 / Sonnet 4.6)', baseUrl: 'https://api.anthropic.com/v1', fmt: 'anthropic', cap: 'text', model: 'claude-sonnet-4-6', note: 'Anthropic 官方 /v1/messages 协议' },
-  { id: 'gemini-text', brand: 'gemini', name: 'Google Gemini (2.5 Pro / Flash)', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', fmt: 'gemini', cap: 'text', model: 'gemini-2.5-pro', note: 'Google 官方原生多模态超长上下文 API' },
-  { id: 'grok', brand: 'xai', name: 'xAI Grok 4', baseUrl: 'https://api.x.ai/v1', fmt: 'openai', cap: 'text', model: 'grok-4', note: 'xAI 官方 OpenAI 兼容实时推理接口' },
-  { id: 'qwen', brand: 'qwen', name: '阿里通义千问 Qwen3 Max', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', fmt: 'openai', cap: 'text', model: 'qwen3-max', note: '阿里云百炼 DashScope OpenAI 兼容端点' },
-  { id: 'doubao-text', brand: 'doubao', name: '字节豆包 Doubao Pro（火山方舟）', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', fmt: 'openai', cap: 'text', model: 'doubao-1-5-pro-32k', note: '火山方舟官方长输出剧本/分镜与数据分析' },
-  { id: 'kimi', brand: 'kimi', name: '月之暗面 Kimi K2', baseUrl: 'https://api.moonshot.cn/v1', fmt: 'openai', cap: 'text', model: 'kimi-k2-0711-preview', note: '超长小说改剧本与文档分析官方接口' },
-  { id: 'glm', brand: 'glm', name: '智谱 BigModel GLM-4.5', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', fmt: 'openai', cap: 'text', model: 'glm-4.5', note: '智谱官方混合推理与智能体 API' },
-  { id: 'minimax-text', brand: 'minimax', name: 'MiniMax M1 / Text-01', baseUrl: 'https://api.minimax.cn/v1', fmt: 'openai', cap: 'text', model: 'MiniMax-M1', note: '百万上下文剧本创作与多角色对话' },
-  { id: 'hunyuan-text', brand: 'hunyuan', name: '腾讯混元 Hunyuan-TurboS', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', fmt: 'openai', cap: 'text', model: 'hunyuan-turbos-latest', note: '腾讯云原生中文大语言模型 OpenAI 兼容端点' },
-  { id: 'stepfun', brand: 'stepfun', name: '阶跃星辰 Step-2', baseUrl: 'https://api.stepfun.com/v1', fmt: 'openai', cap: 'text', model: 'step-2-16k', note: '阶跃星辰多模态与长文写作官方接口' },
-  { id: 'wenxin', brand: 'wenxin', name: '百度千帆 · 文心 ERNIE 4.5', baseUrl: 'https://qianfan.baidubce.com/v2', fmt: 'openai', cap: 'text', model: 'ernie-4.5-turbo-128k', note: '百度智能云千帆 V2 OpenAI 兼容接口' },
-  { id: 'spark', brand: 'spark', name: '讯飞星火 Spark 4.0', baseUrl: 'https://spark-api-open.xf-yun.com/v1', fmt: 'openai', cap: 'text', model: '4.0Ultra', note: '科大讯飞星火开放平台 OpenAI 兼容接口' },
-  { id: 'yi', brand: 'yi', name: '零一万物 Yi-Lightning', baseUrl: 'https://api.lingyiwanwu.com/v1', fmt: 'openai', cap: 'text', model: 'yi-lightning', note: '零一万物低延迟中文对话官方 API' },
-  { id: 'mistral', brand: 'mistral', name: 'Mistral AI (Large / Pixtral)', baseUrl: 'https://api.mistral.ai/v1', fmt: 'openai', cap: 'text', model: 'mistral-large-latest', note: 'Mistral AI 欧洲旗舰开源/商用模型' },
-  { id: 'perplexity', brand: 'perplexity', name: 'Perplexity Sonar（联网搜索）', baseUrl: 'https://api.perplexity.ai', fmt: 'openai', cap: 'text', model: 'sonar-pro', note: '实时联网检索增强问答与行业调研' },
-  { id: 'cohere', brand: 'cohere', name: 'Cohere Command A', baseUrl: 'https://api.cohere.ai/compatibility/v1', fmt: 'openai', cap: 'text', model: 'command-a-03-2025', note: '企业级多语种 RAG 与检索重排模型' },
+  { id: 'deepseek', brand: 'deepseek', name: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', fmt: 'openai', cap: 'text', model: 'deepseek-chat', models: ['deepseek-chat', 'deepseek-reasoner'], note: '国内直连，OpenAI 兼容，支持对话与深度推理' },
+  { id: 'openai-gpt', brand: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', fmt: 'openai', cap: 'text', model: 'gpt-5', models: ['gpt-5', 'gpt-4o', 'o3', 'gpt-4.1'], note: 'OpenAI 官方 /v1/chat/completions 与 /responses' },
+  { id: 'openai-codex', brand: 'codex', name: 'OpenAI Codex', baseUrl: 'https://api.openai.com/v1', fmt: 'openai', cap: 'text', model: 'gpt-5-codex', models: ['gpt-5-codex', 'codex-mini-latest'], note: 'OpenAI 官方代码与自动化工作流编排模型' },
+  { id: 'claude', brand: 'anthropic', name: 'Anthropic Claude', baseUrl: 'https://api.anthropic.com/v1', fmt: 'anthropic', cap: 'text', model: 'claude-sonnet-4-6', models: ['claude-opus-4-6', 'claude-sonnet-4-6', 'claude-haiku-4-5'], note: 'Anthropic 官方 /v1/messages 协议' },
+  { id: 'gemini-text', brand: 'gemini', name: 'Google Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', fmt: 'gemini', cap: 'text', model: 'gemini-2.5-pro', models: ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-3-pro'], note: 'Google 官方原生多模态超长上下文 API' },
+  { id: 'grok', brand: 'xai', name: 'xAI Grok', baseUrl: 'https://api.x.ai/v1', fmt: 'openai', cap: 'text', model: 'grok-4', models: ['grok-4', 'grok-3', 'grok-3-mini'], note: 'xAI 官方 OpenAI 兼容实时推理接口' },
+  { id: 'qwen', brand: 'qwen', name: '阿里通义千问 Qwen', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', fmt: 'openai', cap: 'text', model: 'qwen-max', models: ['qwen-max', 'qwen-plus', 'qwen3-max', 'qwq-plus'], note: '阿里云百炼 DashScope OpenAI 兼容端点' },
+  { id: 'doubao-text', brand: 'doubao', name: '字节豆包 Doubao（火山方舟）', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', fmt: 'openai', cap: 'text', model: 'doubao-pro', models: ['doubao-pro', 'doubao-seed-thinking'], note: '火山方舟官方长输出剧本/分镜与数据分析' },
+  { id: 'kimi', brand: 'kimi', name: '月之暗面 Kimi', baseUrl: 'https://api.moonshot.cn/v1', fmt: 'openai', cap: 'text', model: 'kimi-k2', models: ['kimi-k2', 'moonshot-v1-128k'], note: '超长小说改剧本与文档分析官方接口' },
+  { id: 'glm', brand: 'glm', name: '智谱 BigModel', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', fmt: 'openai', cap: 'text', model: 'glm-4.5', models: ['glm-4.5', 'glm-4-plus'], note: '智谱官方混合推理与智能体 API' },
+  { id: 'minimax-text', brand: 'minimax', name: 'MiniMax', baseUrl: 'https://api.minimax.cn/v1', fmt: 'openai', cap: 'text', model: 'MiniMax-M1', models: ['MiniMax-M1', 'MiniMax-Text-01'], note: '超长上下文剧本创作与多角色对话' },
+  { id: 'hunyuan-text', brand: 'hunyuan', name: '腾讯混元', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', fmt: 'openai', cap: 'text', model: 'hunyuan-turbos-latest', models: ['hunyuan-turbos-latest', 'hunyuan-t1-latest'], note: '腾讯云原生中文大语言模型 OpenAI 兼容端点' },
+  { id: 'stepfun', brand: 'stepfun', name: '阶跃星辰 StepFun', baseUrl: 'https://api.stepfun.com/v1', fmt: 'openai', cap: 'text', model: 'step-2-16k', models: ['step-2-16k', 'step-1o-vision'], note: '阶跃星辰多模态与长文写作官方接口' },
+  { id: 'wenxin', brand: 'wenxin', name: '百度千帆 · 文心', baseUrl: 'https://qianfan.baidubce.com/v2', fmt: 'openai', cap: 'text', model: 'ernie-4.5-turbo-128k', models: ['ernie-4.5-turbo-128k', 'ernie-x1-turbo'], note: '百度智能云千帆 V2 OpenAI 兼容接口' },
+  { id: 'spark', brand: 'spark', name: '讯飞星火 Spark', baseUrl: 'https://spark-api-open.xf-yun.com/v1', fmt: 'openai', cap: 'text', model: '4.0Ultra', models: ['4.0Ultra', 'generalv3.5'], note: '科大讯飞星火开放平台 OpenAI 兼容接口' },
+  { id: 'yi', brand: 'yi', name: '零一万物 Yi', baseUrl: 'https://api.lingyiwanwu.com/v1', fmt: 'openai', cap: 'text', model: 'yi-lightning', models: ['yi-lightning', 'yi-large'], note: '零一万物低延迟中文对话官方 API' },
+  { id: 'mistral', brand: 'mistral', name: 'Mistral AI', baseUrl: 'https://api.mistral.ai/v1', fmt: 'openai', cap: 'text', model: 'mistral-large-latest', models: ['mistral-large-latest', 'pixtral-large-latest'], note: 'Mistral AI 官方开源与商用多模态接口' },
+  { id: 'perplexity', brand: 'perplexity', name: 'Perplexity', baseUrl: 'https://api.perplexity.ai', fmt: 'openai', cap: 'text', model: 'sonar-pro', models: ['sonar-pro', 'sonar-reasoning-pro'], note: '实时联网检索增强问答与行业调研' },
+  { id: 'cohere', brand: 'cohere', name: 'Cohere', baseUrl: 'https://api.cohere.ai/compatibility/v1', fmt: 'openai', cap: 'text', model: 'command-a-03-2025', models: ['command-a-03-2025', 'command-r-plus'], note: '企业级多语种 RAG 与检索重排模型' },
 
   // 二、主流商业生图 & 改图官方接口
-  { id: 'nano-banana', brand: 'nanobanana', name: 'Google Nano Banana Pro', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', fmt: 'gemini', cap: 'image', model: 'gemini-2.5-flash-image', note: 'Google 官方多图参考商拍、4K 画质与文字排版' },
-  { id: 'gpt-image', brand: 'openai', name: 'OpenAI GPT Image 1', baseUrl: 'https://api.openai.com/v1', fmt: 'openai', cap: 'image', model: 'gpt-image-1', note: '/images/generations 与 /images/edits 官方地址' },
-  { id: 'doubao-image', brand: 'seed', name: '即梦 Seedream 4.5 / 5.0（火山方舟）', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', fmt: 'openai', cap: 'image', model: 'doubao-seedream-4-5', note: '火山方舟官方文生图与参考图编辑' },
-  { id: 'kling-image', brand: 'kling', name: '可灵 Kling Image（生图）', baseUrl: 'https://api-beijing.klingai.com/v1', fmt: 'openai', cap: 'image', model: 'kling-v2-image', note: '可灵官方写实人像与棚拍生图' },
-  { id: 'flux', brand: 'flux', name: 'Black Forest Labs FLUX Pro / Kontext', baseUrl: 'https://api.bfl.ai/v1', fmt: 'openai', cap: 'image', model: 'flux-kontext-pro', note: 'BFL 官方商业摄影与自然语言指令改图' },
-  { id: 'midjourney', brand: 'midjourney', name: 'Midjourney V7 / Niji 6', baseUrl: 'https://api.midjourney.com/v1', fmt: 'openai', cap: 'image', model: 'midjourney-v7', note: '支持官方/合规中转地址与 --cref 参考' },
-  { id: 'wan-image', brand: 'bailian', name: '阿里通义万相 Wan 2.6（生图）', baseUrl: 'https://dashscope.aliyuncs.com/api/v1', fmt: 'openai', cap: 'image', model: 'wan2.6-image', note: '阿里云百炼官方多模态中文生图/改图' },
-  { id: 'hunyuan-image', brand: 'hunyuan', name: '腾讯混元 Image 3.0（生图）', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', fmt: 'openai', cap: 'image', model: 'hunyuan-image-3.0', note: '腾讯云官方原生中文商拍生图' },
-  { id: 'minimax-image', brand: 'minimax', name: 'MiniMax Image-01（生图）', baseUrl: 'https://api.minimax.cn/v1', fmt: 'openai', cap: 'image', model: 'image-01', note: '官方 /v1/image_generation 角色一致生图' },
-  { id: 'cogview', brand: 'cogview', name: '智谱 CogView-4（生图）', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', fmt: 'openai', cap: 'image', model: 'cogview-4', note: '智谱官方 /images/generations 中文生图' },
-  { id: 'ideogram', brand: 'ideogram', name: 'Ideogram 3.0（海报排版生图）', baseUrl: 'https://api.ideogram.ai/v1', fmt: 'openai', cap: 'image', model: 'ideogram-v3', note: '海报字体与品牌排版精准生成' },
-  { id: 'recraft', brand: 'recraft', name: 'Recraft V3（矢量/品牌设计）', baseUrl: 'https://external.api.recraft.ai/v1', fmt: 'openai', cap: 'image', model: 'recraftv3', note: '官方 OpenAI 兼容 SVG / 商业插画生图' },
-  { id: 'stability', brand: 'stability', name: 'Stability AI SD 3.5 Ultra', baseUrl: 'https://api.stability.ai/v2beta', fmt: 'openai', cap: 'image', model: 'sd3.5-large', note: '官方图生图、局部重绘、扩图与去背景' },
+  { id: 'nano-banana', brand: 'nanobanana', name: 'Google Nano Banana', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', fmt: 'gemini', cap: 'image', model: 'nano-banana-3', models: ['nano-banana-3', 'nano-banana-pro', 'nano-banana-2', 'gemini-2.5-flash-image'], note: 'Google 官方多图参考商拍、4K 画质与文字排版（可自由切换版本）' },
+  { id: 'gpt-image', brand: 'openai', name: 'OpenAI Image', baseUrl: 'https://api.openai.com/v1', fmt: 'openai', cap: 'image', model: 'gpt-image-1', models: ['gpt-image-1', 'gpt-image-2', 'dall-e-3'], note: '/images/generations 与 /images/edits 官方地址' },
+  { id: 'doubao-image', brand: 'seed', name: '即梦 Seedream（火山方舟）', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', fmt: 'openai', cap: 'image', model: 'doubao-seedream', models: ['doubao-seedream-5-5', 'doubao-seedream-5-0', 'doubao-seedream-4-5'], note: '火山方舟官方文生图与参考图编辑' },
+  { id: 'kling-image', brand: 'kling', name: '可灵 Kling（生图）', baseUrl: 'https://api-beijing.klingai.com/v1', fmt: 'openai', cap: 'image', model: 'kling-image', models: ['kling-image-4.0', 'kling-v2-image'], note: '可灵官方写实人像与棚拍生图' },
+  { id: 'flux', brand: 'flux', name: 'Black Forest Labs FLUX', baseUrl: 'https://api.bfl.ai/v1', fmt: 'openai', cap: 'image', model: 'flux-kontext-pro', models: ['flux-kontext-pro', 'flux-pro-1.1-ultra', 'flux-dev'], note: 'BFL 官方商业摄影与自然语言指令改图' },
+  { id: 'midjourney', brand: 'midjourney', name: 'Midjourney', baseUrl: 'https://api.midjourney.com/v1', fmt: 'openai', cap: 'image', model: 'midjourney', models: ['midjourney-v7', 'midjourney-v6.1', 'niji-6'], note: '支持官方/合规中转地址与 --cref 参考' },
+  { id: 'wan-image', brand: 'bailian', name: '阿里通义万相 Wan（生图）', baseUrl: 'https://dashscope.aliyuncs.com/api/v1', fmt: 'openai', cap: 'image', model: 'wan-image', models: ['wan2.6-image', 'wan2.5-t2i'], note: '阿里云百炼官方多模态中文生图/改图' },
+  { id: 'hunyuan-image', brand: 'hunyuan', name: '腾讯混元（生图）', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', fmt: 'openai', cap: 'image', model: 'hunyuan-image', models: ['hunyuan-image-3.0', 'hunyuan-image-2.0'], note: '腾讯云官方原生中文商拍生图' },
+  { id: 'minimax-image', brand: 'minimax', name: 'MiniMax（生图）', baseUrl: 'https://api.minimax.cn/v1', fmt: 'openai', cap: 'image', model: 'image-01', models: ['image-01', 'image-01-live'], note: '官方 /v1/image_generation 角色一致生图' },
+  { id: 'cogview', brand: 'cogview', name: '智谱 CogView（生图）', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', fmt: 'openai', cap: 'image', model: 'cogview-4', models: ['cogview-4', 'cogview-3-plus'], note: '智谱官方 /images/generations 中文生图' },
+  { id: 'ideogram', brand: 'ideogram', name: 'Ideogram（海报排版）', baseUrl: 'https://api.ideogram.ai/v1', fmt: 'openai', cap: 'image', model: 'ideogram-v3', models: ['ideogram-v3', 'ideogram-v2'], note: '海报字体与品牌排版精准生成' },
+  { id: 'recraft', brand: 'recraft', name: 'Recraft（矢量/品牌）', baseUrl: 'https://external.api.recraft.ai/v1', fmt: 'openai', cap: 'image', model: 'recraftv3', models: ['recraftv3', 'recraft-vector'], note: '官方 OpenAI 兼容 SVG / 商业插画生图' },
+  { id: 'stability', brand: 'stability', name: 'Stability AI', baseUrl: 'https://api.stability.ai/v2beta', fmt: 'openai', cap: 'image', model: 'sd3.5-large', models: ['sd3.5-large', 'sd-ultra'], note: '官方图生图、局部重绘、扩图与去背景' },
 
   // 三、主流商业视频 & 图生视频官方接口
-  { id: 'doubao-video', brand: 'seed', name: '即梦 Seedance 2.0 / 2.5 视频', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', fmt: 'openai', cap: 'video', model: 'doubao-seedance-2-0', note: '火山方舟官方首尾帧/多图参考视频' },
-  { id: 'kling', brand: 'kling', name: '可灵 Kling 2.1 / 3.0 视频', baseUrl: 'https://api-beijing.klingai.com/v1', fmt: 'openai', cap: 'video', model: 'kling-v2-master', note: '文生/图生/首尾帧/动作控制官方接口' },
-  { id: 'veo-video', brand: 'gemini', name: 'Google Veo 3 视频（Gemini）', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', fmt: 'gemini', cap: 'video', model: 'veo-3.0-generate-preview', note: 'Google 官方音画同步电影视频生成' },
-  { id: 'sora-video', brand: 'sora', name: 'OpenAI Sora 2 视频', baseUrl: 'https://api.openai.com/v1', fmt: 'openai', cap: 'video', model: 'sora-2', note: 'OpenAI 官方 /v1/videos 电影级视频生成' },
-  { id: 'minimax-video', brand: 'hailuo', name: '海螺 MiniMax Hailuo 02 视频', baseUrl: 'https://api.minimax.cn/v1', fmt: 'openai', cap: 'video', model: 'MiniMax-Hailuo-02', note: '官方 /v1/video_generation 导演运镜' },
-  { id: 'vidu', brand: 'vidu', name: '生数 Vidu Q2 Pro 视频', baseUrl: 'https://api.vidu.cn/ent/v2', fmt: 'openai', cap: 'video', model: 'viduq2-pro', note: '生数官方多主体锁脸/图生/首尾帧视频' },
-  { id: 'wan-video', brand: 'bailian', name: '阿里通义万相 Wan 2.6 视频', baseUrl: 'https://dashscope.aliyuncs.com/api/v1', fmt: 'openai', cap: 'video', model: 'wan2.6-i2v', note: '阿里云百炼官方图生视频 / 文生视频' },
-  { id: 'runway', brand: 'runway', name: 'Runway Gen-4 Turbo 视频', baseUrl: 'https://api.dev.runwayml.com/v1', fmt: 'openai', cap: 'video', model: 'gen4_turbo', note: 'Runway 官方图像转视频与视频编辑 API' },
-  { id: 'luma', brand: 'luma', name: 'Luma Ray 2（Dream Machine）', baseUrl: 'https://api.lumalabs.ai/dream-machine/v1', fmt: 'openai', cap: 'video', model: 'ray-2', note: 'Luma 官方关键帧平滑视频生成 API' },
-  { id: 'pika', brand: 'pika', name: 'Pika 2.2 视频特效', baseUrl: 'https://api.pika.art/v1', fmt: 'openai', cap: 'video', model: 'pika-2.2', note: 'Pika 官方图生视频与 Pikaffects 创意特效' },
-  { id: 'cogvideo', brand: 'cogvideo', name: '智谱清影 CogVideoX-3 视频', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', fmt: 'openai', cap: 'video', model: 'cogvideox-3', note: '智谱官方高清图生/文生视频（带音效）' },
-  { id: 'hunyuan-video', brand: 'hunyuan', name: '腾讯混元 HunyuanVideo 视频', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', fmt: 'openai', cap: 'video', model: 'hunyuan-video', note: '腾讯云官方高动态视频生成' },
+  { id: 'doubao-video', brand: 'seed', name: '即梦 Seedance（视频）', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', fmt: 'openai', cap: 'video', model: 'doubao-seedance', models: ['doubao-seedance-2-5', 'doubao-seedance-2-0', 'doubao-seedance-1-5-pro'], note: '火山方舟官方首尾帧/多图参考视频' },
+  { id: 'kling', brand: 'kling', name: '可灵 Kling（视频）', baseUrl: 'https://api-beijing.klingai.com/v1', fmt: 'openai', cap: 'video', model: 'kling-video', models: ['kling-v4-master', 'kling-v3-pro', 'kling-v2-master'], note: '文生/图生/首尾帧/动作控制官方接口' },
+  { id: 'veo-video', brand: 'gemini', name: 'Google Veo（视频）', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', fmt: 'gemini', cap: 'video', model: 'veo-generate', models: ['veo-3.0-generate-preview', 'veo-2.0-generate-001'], note: 'Google 官方音画同步电影视频生成' },
+  { id: 'sora-video', brand: 'sora', name: 'OpenAI Sora（视频）', baseUrl: 'https://api.openai.com/v1', fmt: 'openai', cap: 'video', model: 'sora-2', models: ['sora-2', 'sora'], note: 'OpenAI 官方 /v1/videos 电影级视频生成' },
+  { id: 'minimax-video', brand: 'hailuo', name: '海螺 MiniMax Hailuo（视频）', baseUrl: 'https://api.minimax.cn/v1', fmt: 'openai', cap: 'video', model: 'MiniMax-Hailuo', models: ['MiniMax-Hailuo-02', 'T2V-01-Director'], note: '官方 /v1/video_generation 导演运镜' },
+  { id: 'vidu', brand: 'vidu', name: '生数 Vidu（视频）', baseUrl: 'https://api.vidu.cn/ent/v2', fmt: 'openai', cap: 'video', model: 'viduq2-pro', models: ['viduq2-pro', 'vidu2.0'], note: '生数官方多主体锁脸/图生/首尾帧视频' },
+  { id: 'wan-video', brand: 'bailian', name: '阿里通义万相 Wan（视频）', baseUrl: 'https://dashscope.aliyuncs.com/api/v1', fmt: 'openai', cap: 'video', model: 'wan-i2v', models: ['wan2.6-i2v', 'wan2.5-t2v'], note: '阿里云百炼官方图生视频 / 文生视频' },
+  { id: 'runway', brand: 'runway', name: 'Runway（视频）', baseUrl: 'https://api.dev.runwayml.com/v1', fmt: 'openai', cap: 'video', model: 'gen4_turbo', models: ['gen4_turbo', 'gen3a_turbo'], note: 'Runway 官方图像转视频与视频编辑 API' },
+  { id: 'luma', brand: 'luma', name: 'Luma Dream Machine', baseUrl: 'https://api.lumalabs.ai/dream-machine/v1', fmt: 'openai', cap: 'video', model: 'ray-2', models: ['ray-2', 'ray-flash-2'], note: 'Luma 官方关键帧平滑视频生成 API' },
+  { id: 'pika', brand: 'pika', name: 'Pika（视频）', baseUrl: 'https://api.pika.art/v1', fmt: 'openai', cap: 'video', model: 'pika-video', models: ['pika-2.2', 'pika-2.0'], note: 'Pika 官方图生视频与创意特效' },
+  { id: 'cogvideo', brand: 'cogvideo', name: '智谱清影 CogVideoX（视频）', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', fmt: 'openai', cap: 'video', model: 'cogvideox', models: ['cogvideox-3', 'cogvideox-2'], note: '智谱官方高清图生/文生视频（带音效）' },
+  { id: 'hunyuan-video', brand: 'hunyuan', name: '腾讯混元（视频）', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', fmt: 'openai', cap: 'video', model: 'hunyuan-video', models: ['hunyuan-video'], note: '腾讯云官方高动态视频生成' },
 
   // 四、语音配音 & AI 音乐官方接口
-  { id: 'minimax-audio', brand: 'minimax', name: 'MiniMax 拟人语音（t2a_v2）', baseUrl: 'https://api.minimax.cn/v1', fmt: 'openai', cap: 'audio', model: 'speech-02-hd', note: '高拟真情绪配音 /v1/t2a_v2' },
-  { id: 'elevenlabs', brand: 'audio', name: 'ElevenLabs 电影级语音克隆', baseUrl: 'https://api.elevenlabs.io/v1', fmt: 'openai', cap: 'audio', model: 'eleven_multilingual_v2', note: '官方多语言 TTS 与声线克隆' },
-  { id: 'fishaudio', brand: 'fishaudio', name: 'Fish Audio S1 语音克隆', baseUrl: 'https://api.fish.audio/v1', fmt: 'openai', cap: 'audio', model: 'speech-1.6', note: '极速高自然度中文声线克隆与配音' },
-  { id: 'suno', brand: 'suno', name: 'Suno AI 音乐配乐', baseUrl: 'https://api.suno.ai/v1', fmt: 'openai', cap: 'audio', model: 'suno-v4.5', note: '原创背景音乐与人声歌曲生成' },
-  { id: 'udio', brand: 'udio', name: 'Udio AI 影视配乐', baseUrl: 'https://api.udio.com/v1', fmt: 'openai', cap: 'audio', model: 'udio-v1.5', note: '高保真商业配乐与影视原声生成' },
+  { id: 'minimax-audio', brand: 'minimax', name: 'MiniMax 拟人语音', baseUrl: 'https://api.minimax.cn/v1', fmt: 'openai', cap: 'audio', model: 'speech-02-hd', models: ['speech-02-hd', 'speech-02-turbo'], note: '高拟真情绪配音 /v1/t2a_v2' },
+  { id: 'elevenlabs', brand: 'audio', name: 'ElevenLabs 语音克隆', baseUrl: 'https://api.elevenlabs.io/v1', fmt: 'openai', cap: 'audio', model: 'eleven_multilingual_v2', models: ['eleven_multilingual_v2', 'eleven_flash_v2_5'], note: '官方多语言 TTS 与声线克隆' },
+  { id: 'fishaudio', brand: 'fishaudio', name: 'Fish Audio 语音克隆', baseUrl: 'https://api.fish.audio/v1', fmt: 'openai', cap: 'audio', model: 'fish-speech', models: ['fish-speech-s1', 'speech-1.6'], note: '极速高自然度中文声线克隆与配音' },
+  { id: 'suno', brand: 'suno', name: 'Suno AI 音乐', baseUrl: 'https://api.suno.ai/v1', fmt: 'openai', cap: 'audio', model: 'suno-music', models: ['suno-v4.5', 'suno-v4'], note: '原创背景音乐与人声歌曲生成' },
+  { id: 'udio', brand: 'udio', name: 'Udio AI 音乐', baseUrl: 'https://api.udio.com/v1', fmt: 'openai', cap: 'audio', model: 'udio-music', models: ['udio-v1.5'], note: '高保真商业配乐与影视原声生成' },
 
   // 五、主流模型聚合平台 & 本地推理引擎
-  { id: 'siliconflow', brand: 'siliconflow', name: '硅基流动 SiliconFlow（全模型聚合）', baseUrl: 'https://api.siliconflow.cn/v1', fmt: 'openai', cap: 'image', model: 'black-forest-labs/FLUX.1-schnell', note: '国内高速 OpenAI 兼容生图/文本/视频聚合' },
-  { id: 'openrouter', brand: 'openrouter', name: 'OpenRouter（300+ 全球模型）', baseUrl: 'https://openrouter.ai/api/v1', fmt: 'openai', cap: 'text', model: 'anthropic/claude-sonnet-4', note: '一站式聚合全球主流官方大模型' },
-  { id: 'modelscope', brand: 'modelscope', name: '魔搭 ModelScope API-Inference', baseUrl: 'https://api-inference.modelscope.cn/v1', fmt: 'openai', cap: 'text', model: 'Qwen/Qwen3-235B-A22B', note: '阿里魔搭社区开源大模型官方推理接口' },
-  { id: 'fal', brand: 'fal', name: 'fal.ai（高速生图/视频推理）', baseUrl: 'https://fal.run', fmt: 'openai', cap: 'image', model: 'fal-ai/flux-pro/v1.1', note: '全球低延迟 FLUX / Kling / Wan / Veo 托管' },
-  { id: 'replicate', brand: 'replicate', name: 'Replicate 开源视觉云推理', baseUrl: 'https://api.replicate.com/v1', fmt: 'openai', cap: 'image', model: 'black-forest-labs/flux-1.1-pro', note: '数千款开源图像/视频模型按次调用' },
-  { id: 'groq', brand: 'groq', name: 'Groq LPU 极速推理', baseUrl: 'https://api.groq.com/openai/v1', fmt: 'openai', cap: 'text', model: 'llama-3.3-70b-versatile', note: '超低延迟开源 Llama / Qwen 极速推理' },
-  { id: 'together', brand: 'together', name: 'Together AI（Meta Llama / FLUX）', baseUrl: 'https://api.together.xyz/v1', fmt: 'openai', cap: 'text', model: 'meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8', note: '主流开源大模型与 FLUX 高速托管' },
-  { id: 'ollama', brand: 'ollama', name: 'Ollama（本机离线大模型）', baseUrl: 'http://127.0.0.1:11434/v1', fmt: 'openai', cap: 'text', model: 'deepseek-r1:latest', note: '本机 11434 端口零成本运行 Qwen / DeepSeek / Llama' },
+  { id: 'siliconflow', brand: 'siliconflow', name: '硅基流动 SiliconFlow', baseUrl: 'https://api.siliconflow.cn/v1', fmt: 'openai', cap: 'image', model: 'black-forest-labs/FLUX.1-schnell', models: ['black-forest-labs/FLUX.1-schnell', 'deepseek-ai/DeepSeek-V3'], note: '国内高速 OpenAI 兼容生图/文本/视频聚合' },
+  { id: 'openrouter', brand: 'openrouter', name: 'OpenRouter（全模型聚合）', baseUrl: 'https://openrouter.ai/api/v1', fmt: 'openai', cap: 'text', model: 'anthropic/claude-sonnet-4', models: ['anthropic/claude-sonnet-4', 'openai/gpt-5', 'google/gemini-2.5-pro'], note: '一站式聚合全球主流官方大模型' },
+  { id: 'modelscope', brand: 'modelscope', name: '魔搭 ModelScope', baseUrl: 'https://api-inference.modelscope.cn/v1', fmt: 'openai', cap: 'text', model: 'Qwen/Qwen3-235B-A22B', note: '阿里魔搭社区开源大模型官方推理接口' },
+  { id: 'fal', brand: 'fal', name: 'fal.ai（高速视觉推理）', baseUrl: 'https://fal.run', fmt: 'openai', cap: 'image', model: 'fal-ai/flux-pro/v1.1', note: '全球低延迟 FLUX / Kling / Wan / Veo 托管' },
+  { id: 'replicate', brand: 'replicate', name: 'Replicate 开源云推理', baseUrl: 'https://api.replicate.com/v1', fmt: 'openai', cap: 'image', model: 'black-forest-labs/flux-1.1-pro', note: '数千款开源图像/视频模型按次调用' },
+  { id: 'groq', brand: 'groq', name: 'Groq 极速推理', baseUrl: 'https://api.groq.com/openai/v1', fmt: 'openai', cap: 'text', model: 'llama-3.3-70b-versatile', note: '超低延迟开源大模型极速推理' },
+  { id: 'together', brand: 'together', name: 'Together AI', baseUrl: 'https://api.together.xyz/v1', fmt: 'openai', cap: 'text', model: 'meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8', note: '主流开源大模型与 FLUX 高速托管' },
+  { id: 'ollama', brand: 'ollama', name: 'Ollama（本机离线模型）', baseUrl: 'http://127.0.0.1:11434/v1', fmt: 'openai', cap: 'text', model: 'deepseek-r1:latest', note: '本机 11434 端口运行任意已下载本地模型' },
   { id: 'lmstudio', brand: 'lmstudio', name: 'LM Studio（本机桌面推理）', baseUrl: 'http://127.0.0.1:1234/v1', fmt: 'openai', cap: 'text', model: 'local-model', note: '本机 1234 端口 OpenAI 兼容本地推理' },
-  { id: 'comfyui', brand: 'comfyui', name: 'ComfyUI（本地桌面 / 远程工作流）', baseUrl: 'http://127.0.0.1:8188', fmt: 'openai', cap: 'image', model: 'comfyui-workflow', note: '支持标准 :8188 与 Comfy Desktop :8000' },
-  { id: 'vllm', brand: 'vllm', name: 'vLLM（局域网 / GPU 集群推理）', baseUrl: 'http://127.0.0.1:8000/v1', fmt: 'openai', cap: 'text', model: 'qwen3-32b', note: '高吞吐自部署 OpenAI 兼容推理服务' },
+  { id: 'comfyui', brand: 'comfyui', name: 'ComfyUI（本地 / 远程工作流）', baseUrl: 'http://127.0.0.1:8188', fmt: 'openai', cap: 'image', model: 'comfyui-workflow', note: '支持标准 :8188 与 Comfy Desktop :8000' },
+  { id: 'vllm', brand: 'vllm', name: 'vLLM（自部署 GPU 集群）', baseUrl: 'http://127.0.0.1:8000/v1', fmt: 'openai', cap: 'text', model: 'local-vllm', note: '高吞吐自部署 OpenAI 兼容推理服务' },
   { id: 'newapi', brand: 'newapi', name: 'New API / OneAPI 统一网关', baseUrl: 'http://127.0.0.1:3000/v1', fmt: 'openai', cap: 'text', model: 'gpt-4o', note: '接入任意自建 OneAPI / NewAPI 中转分发站' },
-  { id: 'antigravity', brand: 'antigravity', name: 'Antigravity 接口 & 35 MCP 联动', baseUrl: 'http://127.0.0.1:8045/v1', fmt: 'openai', cap: 'text', model: 'gemini-2.5-pro', note: '兼容网关 + 造境工坊 35 画布 MCP 工具联动' },
+  { id: 'antigravity', brand: 'antigravity', name: 'Antigravity 接口 & 35 MCP', baseUrl: 'http://127.0.0.1:8045/v1', fmt: 'openai', cap: 'text', model: 'gemini-2.5-pro', note: '兼容网关 + Zaojing Studio 35 画布 MCP 工具联动' },
 ];
 
 const MAINSTREAM_QUICK_ENDPOINTS: { name: string; brand: BrandKey; baseUrl: string; defaultModel: string }[] = [
-  { name: 'DeepSeek (V3.2 / R1)', brand: 'deepseek', baseUrl: 'https://api.deepseek.com/v1', defaultModel: 'deepseek-chat' },
-  { name: 'OpenAI (GPT-5 / Image / Sora)', brand: 'openai', baseUrl: 'https://api.openai.com/v1', defaultModel: 'gpt-5' },
-  { name: 'Anthropic Claude (Opus / Sonnet)', brand: 'anthropic', baseUrl: 'https://api.anthropic.com/v1', defaultModel: 'claude-sonnet-4-6' },
-  { name: 'Google Gemini (2.5 / Veo)', brand: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', defaultModel: 'gemini-2.5-pro' },
-  { name: 'Google Nano Banana (商拍生图)', brand: 'nanobanana', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', defaultModel: 'gemini-2.5-flash-image' },
-  { name: 'xAI Grok 4', brand: 'xai', baseUrl: 'https://api.x.ai/v1', defaultModel: 'grok-4' },
-  { name: '火山方舟 (豆包 / 即梦 / Seedance)', brand: 'volcengine', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', defaultModel: 'doubao-1-5-pro-32k' },
-  { name: '阿里云百炼 (Qwen3 / 通义万相)', brand: 'bailian', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', defaultModel: 'qwen3-max' },
-  { name: 'Kimi (月之暗面 K2)', brand: 'kimi', baseUrl: 'https://api.moonshot.cn/v1', defaultModel: 'kimi-k2-0711-preview' },
-  { name: '智谱 BigModel (GLM / CogView / 清影)', brand: 'glm', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', defaultModel: 'glm-4.5' },
-  { name: '可灵 Kling (生图 / 视频)', brand: 'kling', baseUrl: 'https://api-beijing.klingai.com/v1', defaultModel: 'kling-v2-master' },
-  { name: '海螺 MiniMax (M1 / Hailuo / 语音)', brand: 'minimax', baseUrl: 'https://api.minimax.cn/v1', defaultModel: 'MiniMax-Hailuo-02' },
-  { name: '生数 Vidu (多主体视频)', brand: 'vidu', baseUrl: 'https://api.vidu.cn/ent/v2', defaultModel: 'viduq2-pro' },
-  { name: '腾讯混元 (文本 / 生图 / 视频)', brand: 'hunyuan', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', defaultModel: 'hunyuan-turbos-latest' },
+  { name: 'DeepSeek', brand: 'deepseek', baseUrl: 'https://api.deepseek.com/v1', defaultModel: 'deepseek-chat' },
+  { name: 'OpenAI', brand: 'openai', baseUrl: 'https://api.openai.com/v1', defaultModel: 'gpt-5' },
+  { name: 'Anthropic Claude', brand: 'anthropic', baseUrl: 'https://api.anthropic.com/v1', defaultModel: 'claude-sonnet-4-6' },
+  { name: 'Google Gemini', brand: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', defaultModel: 'gemini-2.5-pro' },
+  { name: 'Google Nano Banana', brand: 'nanobanana', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', defaultModel: 'nano-banana-3' },
+  { name: 'xAI Grok', brand: 'xai', baseUrl: 'https://api.x.ai/v1', defaultModel: 'grok-4' },
+  { name: '火山方舟（豆包 / 即梦 / Seedance）', brand: 'volcengine', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', defaultModel: 'doubao-pro' },
+  { name: '阿里云百炼（通义千问 / 万相）', brand: 'bailian', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', defaultModel: 'qwen-max' },
+  { name: '月之暗面 Kimi', brand: 'kimi', baseUrl: 'https://api.moonshot.cn/v1', defaultModel: 'kimi-k2' },
+  { name: '智谱 BigModel', brand: 'glm', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', defaultModel: 'glm-4.5' },
+  { name: '可灵 Kling', brand: 'kling', baseUrl: 'https://api-beijing.klingai.com/v1', defaultModel: 'kling-video' },
+  { name: '海螺 MiniMax', brand: 'minimax', baseUrl: 'https://api.minimax.cn/v1', defaultModel: 'MiniMax-Hailuo' },
+  { name: '生数 Vidu', brand: 'vidu', baseUrl: 'https://api.vidu.cn/ent/v2', defaultModel: 'viduq2-pro' },
+  { name: '腾讯混元', brand: 'hunyuan', baseUrl: 'https://api.hunyuan.cloud.tencent.com/v1', defaultModel: 'hunyuan-turbos-latest' },
   { name: '阶跃星辰 StepFun', brand: 'stepfun', baseUrl: 'https://api.stepfun.com/v1', defaultModel: 'step-2-16k' },
-  { name: '百度千帆 (文心 ERNIE)', brand: 'wenxin', baseUrl: 'https://qianfan.baidubce.com/v2', defaultModel: 'ernie-4.5-turbo-128k' },
+  { name: '百度千帆（文心）', brand: 'wenxin', baseUrl: 'https://qianfan.baidubce.com/v2', defaultModel: 'ernie-4.5-turbo-128k' },
   { name: '讯飞星火 Spark', brand: 'spark', baseUrl: 'https://spark-api-open.xf-yun.com/v1', defaultModel: '4.0Ultra' },
   { name: '零一万物 Yi', brand: 'yi', baseUrl: 'https://api.lingyiwanwu.com/v1', defaultModel: 'yi-lightning' },
-  { name: 'Black Forest Labs (FLUX)', brand: 'flux', baseUrl: 'https://api.bfl.ai/v1', defaultModel: 'flux-kontext-pro' },
-  { name: 'Runway (Gen-4 视频)', brand: 'runway', baseUrl: 'https://api.dev.runwayml.com/v1', defaultModel: 'gen4_turbo' },
-  { name: 'Luma (Ray 2 视频)', brand: 'luma', baseUrl: 'https://api.lumalabs.ai/dream-machine/v1', defaultModel: 'ray-2' },
+  { name: 'Black Forest Labs FLUX', brand: 'flux', baseUrl: 'https://api.bfl.ai/v1', defaultModel: 'flux-kontext-pro' },
+  { name: 'Runway', brand: 'runway', baseUrl: 'https://api.dev.runwayml.com/v1', defaultModel: 'gen4_turbo' },
+  { name: 'Luma Dream Machine', brand: 'luma', baseUrl: 'https://api.lumalabs.ai/dream-machine/v1', defaultModel: 'ray-2' },
   { name: '硅基流动 SiliconFlow', brand: 'siliconflow', baseUrl: 'https://api.siliconflow.cn/v1', defaultModel: 'deepseek-ai/DeepSeek-V3' },
-  { name: 'OpenRouter (300+ 模型)', brand: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', defaultModel: 'anthropic/claude-sonnet-4' },
+  { name: 'OpenRouter', brand: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', defaultModel: 'anthropic/claude-sonnet-4' },
   { name: '魔搭 ModelScope', brand: 'modelscope', baseUrl: 'https://api-inference.modelscope.cn/v1', defaultModel: 'Qwen/Qwen3-235B-A22B' },
-  { name: 'fal.ai (视觉推理)', brand: 'fal', baseUrl: 'https://fal.run', defaultModel: 'fal-ai/flux-pro/v1.1' },
+  { name: 'fal.ai', brand: 'fal', baseUrl: 'https://fal.run', defaultModel: 'fal-ai/flux-pro/v1.1' },
   { name: 'Mistral AI', brand: 'mistral', baseUrl: 'https://api.mistral.ai/v1', defaultModel: 'mistral-large-latest' },
-  { name: 'Groq (极速推理)', brand: 'groq', baseUrl: 'https://api.groq.com/openai/v1', defaultModel: 'llama-3.3-70b-versatile' },
+  { name: 'Groq', brand: 'groq', baseUrl: 'https://api.groq.com/openai/v1', defaultModel: 'llama-3.3-70b-versatile' },
   { name: '本机 Ollama (:11434)', brand: 'ollama', baseUrl: 'http://127.0.0.1:11434/v1', defaultModel: 'deepseek-r1:latest' },
   { name: '本机 LM Studio (:1234)', brand: 'lmstudio', baseUrl: 'http://127.0.0.1:1234/v1', defaultModel: 'local-model' },
   { name: '本机 ComfyUI (:8188)', brand: 'comfyui', baseUrl: 'http://127.0.0.1:8188', defaultModel: 'comfyui-workflow' },
-  { name: '本机 vLLM (:8000)', brand: 'vllm', baseUrl: 'http://127.0.0.1:8000/v1', defaultModel: 'qwen3-32b' },
+  { name: '本机 vLLM (:8000)', brand: 'vllm', baseUrl: 'http://127.0.0.1:8000/v1', defaultModel: 'local-vllm' },
   { name: 'New API / OneAPI 中转', brand: 'newapi', baseUrl: 'http://127.0.0.1:3000/v1', defaultModel: 'gpt-4o' },
 ];
 
@@ -124,6 +124,8 @@ export default function Config() {
   const { theme, toggle } = useTheme();
   const { locale, setLocale } = useLocale();
   const [form, setForm] = useState({ name: '', baseUrl: '', apiKey: '', apiFormat: 'openai' as any, model: '', capability: 'image' as any });
+  const [modelOptions, setModelOptions] = useState<string[]>(['nano-banana-3', 'nano-banana-pro', 'gpt-image-1', 'doubao-seedream-5-5', 'doubao-seedance-2-5', 'deepseek-chat', 'gpt-5', 'claude-sonnet-4-6', 'gemini-2.5-pro']);
+  const [fetchingModels, setFetchingModels] = useState(false);
   const [note, setNote] = useState('');
   const [storage, setStorage] = useState<any>(null);
 
@@ -169,7 +171,7 @@ export default function Config() {
   const poolHeaders = { Authorization: `Bearer ${POOL_KEY}`, 'Content-Type': 'application/json' };
 
   // 万能任意模型自动探测与配置（支持市面上全部主流模型 + 任意自定义中转/本地引擎）
-  const [anyName, setAnyName] = useState('DeepSeek (V3/R1)');
+  const [anyName, setAnyName] = useState('DeepSeek');
   const [anyBaseUrl, setAnyBaseUrl] = useState('https://api.deepseek.com/v1');
   const [anyApiKey, setAnyApiKey] = useState('');
   const [anyDefaultModel, setAnyDefaultModel] = useState('deepseek-chat');
@@ -434,7 +436,7 @@ export default function Config() {
         models,
       });
     }
-    setExtStatus((s) => ({ ...s, [kind]: r.ok ? (syncChannel ? '✓ 已保存并同步到 Potato 渠道列表' : '✓ 已保存配置') : '保存失败' }));
+    setExtStatus((s) => ({ ...s, [kind]: r.ok ? (syncChannel ? '✓ 已保存并同步到 Zaojing Studio 渠道列表' : '✓ 已保存配置') : '保存失败' }));
   };
 
   const testExt = async (kind: 'comfyui' | 'tela' | 'gemini' | 'antigravity' | 'deepseek_harness' | 'chatgpt') => {
@@ -500,7 +502,7 @@ export default function Config() {
 
   return (
     <main className="page">
-      <h1 className="page-title">造境工坊 · 模型与连接器配置</h1>
+      <h1 className="page-title">Zaojing Studio · 模型与连接器配置</h1>
       <p className="page-sub">统一管理市面 {PRESETS.length} 个主流大模型官方接口、Muse 账号池、9 大发布平台连接器、35 MCP 画布工具与本地推理引擎。</p>
 
       <div className="row" style={{ marginBottom: 14 }}>
@@ -913,15 +915,74 @@ export default function Config() {
               </div>
               <div><span className="label">接口地址</span><input className="input" value={form.baseUrl} onChange={(e) => setForm({ ...form, baseUrl: e.target.value })} placeholder="https://…/v1" /></div>
               <div><span className="label">API Key</span><input className="input" type="password" value={form.apiKey} onChange={(e) => setForm({ ...form, apiKey: e.target.value })} /></div>
-              <div><span className="label">模型名</span><input className="input" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} placeholder="例如 doubao-seedream-5-5-261028" /></div>
+              <div>
+                <span className="label">选择或自由输入模型名</span>
+                <div className="row" style={{ gap: 6 }}>
+                  <input
+                    className="input"
+                    list="zj-channel-model-list"
+                    value={form.model}
+                    onChange={(e) => setForm({ ...form, model: e.target.value })}
+                    placeholder="自选或手输，例如 nano-banana-3"
+                    style={{ flex: 1, minWidth: 0 }}
+                  />
+                  <datalist id="zj-channel-model-list">
+                    {modelOptions.map((m) => <option key={m} value={m} />)}
+                  </datalist>
+                  {modelOptions.length > 0 && (
+                    <select
+                      className="select"
+                      aria-label="快速选择模型"
+                      value={modelOptions.includes(form.model) ? form.model : ''}
+                      onChange={(e) => { if (e.target.value) setForm({ ...form, model: e.target.value }); }}
+                      style={{ maxWidth: 148 }}
+                    >
+                      <option value="">自选模型…</option>
+                      {modelOptions.map((m) => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                  )}
+                </div>
+              </div>
               <div><span className="label">能力</span>
                 <select className="select" value={form.capability} onChange={(e) => setForm({ ...form, capability: e.target.value as any })}>
                   {['image', 'video', 'text', 'audio'].map((c) => <option key={c}>{c}</option>)}
                 </select>
               </div>
             </div>
-            <div className="row" style={{ marginTop: 12 }}>
+            <div className="row" style={{ marginTop: 12, gap: 8, flexWrap: 'wrap' }}>
               <button className="btn primary" onClick={addChannel}>保存渠道</button>
+              <button
+                type="button"
+                className="btn"
+                disabled={fetchingModels || !form.baseUrl.trim()}
+                onClick={async () => {
+                  if (!form.baseUrl.trim()) { setNote('请先点选厂商或填入接口地址'); return; }
+                  setFetchingModels(true);
+                  setNote('正在从该接口拉取最新可用模型列表…');
+                  try {
+                    const r = await fetch('/api/potato/models/auto-discover', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ name: form.name.trim() || '自定义接口', baseUrl: form.baseUrl.trim(), apiKey: form.apiKey.trim(), defaultModel: form.model.trim() }),
+                    }).then((x) => x.json());
+                    const list: string[] = Array.isArray(r?.channel?.models) ? r.channel.models : [];
+                    if (list.length) {
+                      const merged = Array.from(new Set([...list, ...modelOptions]));
+                      setModelOptions(merged);
+                      if (!form.model.trim()) setForm((f) => ({ ...f, model: list[0] }));
+                      setNote(`✓ 已拉取 ${list.length} 个可用模型，可在下拉框自由选择或直接输入任意新模型名`);
+                    } else {
+                      setNote(r?.message || '未返回模型清单，可直接在输入框填写模型名（如 nano-banana-3）');
+                    }
+                  } catch (e: any) {
+                    setNote(`拉取提示：${e?.message || e}（可直接手动输入模型名）`);
+                  } finally {
+                    setFetchingModels(false);
+                  }
+                }}
+              >
+                {fetchingModels ? '拉取中…' : '↻ 拉取该接口可用模型'}
+              </button>
               {note && <span className="small muted">{note}</span>}
             </div>
           </section>
@@ -932,7 +993,12 @@ export default function Config() {
                 key={p.id}
                 className="card"
                 style={{ textAlign: 'left', cursor: 'pointer', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}
-                onClick={() => setForm({ name: p.name, baseUrl: p.baseUrl, apiKey: '', apiFormat: p.fmt as any, model: p.model, capability: p.cap as any })}
+                onClick={() => {
+                  const opts = Array.from(new Set([...(p.models || [p.model])]));
+                  setModelOptions(opts);
+                  setForm({ name: p.name, baseUrl: p.baseUrl, apiKey: '', apiFormat: p.fmt as any, model: opts[0] || p.model, capability: p.cap as any });
+                  setNote(`已选「${p.name}」：请填入 API Key，并在上方下拉选择、拉取或手输所需模型名`);
+                }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                   <BrandIcon brand={p.brand} size={28} />
@@ -1000,7 +1066,7 @@ export default function Config() {
       {/* ---------------- Tab 5: 提示词来源 ---------------- */}
       {tab === '提示词来源' && (
         <section className="card">
-          <h3>提示词来源（已内置 1747 条）</h3>
+          <h3>提示词来源（已内置 2,184 条）</h3>
           {sources.sources.map((s) => (
             <div key={s.id} className="row" style={{ justifyContent: 'space-between', borderTop: '1px solid var(--line)', padding: '10px 0' }}>
               <div>

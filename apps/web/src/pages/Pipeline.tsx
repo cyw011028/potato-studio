@@ -73,9 +73,9 @@ export default function Pipeline() {
   }, []);
 
   const generateLongformDramaScript = async (secOverride?: number) => {
-    const dur = secOverride ?? targetTotalSec;
+    const dur = Math.min(60, Math.max(20, secOverride ?? targetTotalSec));
     setLongPlanBusy(true);
-    setMsg(`正在用 DeepSeek 按「${formatDurationLabel(dur)}」工业规格自动拆分漫剧章节与对白…`);
+    setMsg(`正在按「${formatDurationLabel(dur)}」规格自动拆分漫剧分镜与对白…`);
     try {
       const topic = script.trim().split('\n')[0]?.slice(0, 60) || '都市职场反套路逆袭漫剧';
       const r = await fetch('/api/potato/video/longform-plan', {
@@ -93,10 +93,10 @@ export default function Pipeline() {
       }).then((x) => x.json());
       if (!r?.ok) throw new Error(r?.error || '规划失败');
       setScript(r.fullScript);
-      setMsg(`✓ 已生成 ${formatDurationLabel(dur)} 漫剧分章剧本（${r.chapters.length} 章 · 约 ${r.totalShots} 镜 · 约 ${r.estimatedWords} 字），已自动拆镜预览`);
+      setMsg(`✓ 已生成 ${formatDurationLabel(dur)} 分镜剧本（${r.chapters.length} 幕 · 约 ${r.totalShots} 镜 · 约 ${r.estimatedWords} 字），已自动拆镜预览`);
       await parsePreview(r.fullScript);
     } catch (e: any) {
-      setMsg(`长剧规划提示：${e?.message || e}`);
+      setMsg(`分镜规划提示：${e?.message || e}`);
     } finally {
       setLongPlanBusy(false);
     }
@@ -114,7 +114,7 @@ export default function Pipeline() {
       return;
     }
     setBusy(true);
-    setMsg('');
+    if (!overrideScript) setMsg('');
     try {
       const r = await fetch(`${PIPELINE_URL}/v1/storyboard/parse`, {
         method: 'POST',
@@ -306,11 +306,11 @@ export default function Pipeline() {
                     </div>
 
                     <div className="row" style={{ justifyContent: 'space-between', marginTop: 2 }}>
-                      <span style={{ fontSize: 12, fontWeight: 600 }}>目标成片总时长（20s–60s 短剧 &amp; 3–20 分钟长漫剧）</span>
+                      <span style={{ fontSize: 12, fontWeight: 600 }}>目标成片总时长（20s–60s）</span>
                       <span className="num small muted">当前：{formatDurationLabel(targetTotalSec)} · 约 {Math.max(1, Math.ceil(targetTotalSec / Math.max(3, seconds)))} 镜</span>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 11, background: 'var(--card-2)' }}>
-                      {[20, 25, 30, 35, 40, 45, 50, 55, 60, 180, 300, 600, 900, 1200].map((sec) => (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(9, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 11, background: 'var(--card-2)' }}>
+                      {[20, 25, 30, 35, 40, 45, 50, 55, 60].map((sec) => (
                         <button
                           key={sec}
                           type="button"
@@ -333,9 +333,9 @@ export default function Pipeline() {
                       className="btn"
                       disabled={longPlanBusy || busy}
                       style={{ width: '100%', justifyContent: 'center', height: 32, fontSize: 12 }}
-                      onClick={() => generateLongformDramaScript(Math.max(60, targetTotalSec))}
+                      onClick={() => generateLongformDramaScript(Math.min(60, Math.max(20, targetTotalSec)))}
                     >
-                      {longPlanBusy ? '规划中…' : '✦ 按时长自动分章写长剧'}
+                      {longPlanBusy ? '规划中…' : '✦ 按时长自动规划分镜剧本'}
                     </button>
                   </div>
 
@@ -395,7 +395,7 @@ export default function Pipeline() {
                     <div>
                       <label className="label">批量生图引擎</label>
                       <select className="select" value={imageProvider} onChange={(e) => setImageProvider(e.target.value as any)}>
-                        <option value="pool">Potato 生成池（Muse 50 账号池）</option>
+                        <option value="pool">Zaojing Studio 生成池（Muse 50 账号池）</option>
                         <option value="comfyui">本地 ComfyUI 批量工作流（:8188）</option>
                         <option value="custom">自定义兼容渠道（Seedream / Gemini / Tela）</option>
                       </select>
@@ -403,7 +403,7 @@ export default function Pipeline() {
                     <div>
                       <label className="label">批量生视频引擎</label>
                       <select className="select" value={videoProvider} onChange={(e) => setVideoProvider(e.target.value as any)}>
-                        <option value="pool">Potato 生成池（图生视频 Seedance / 可灵）</option>
+                        <option value="pool">Zaojing Studio 生成池（图生视频 Seedance / 可灵）</option>
                         <option value="custom">自定义视频渠道 API</option>
                         <option value="local-kenburns">纯本地 FFmpeg 关键帧运镜（零额度消耗）</option>
                       </select>

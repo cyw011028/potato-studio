@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CATEGORIES,
+  SUB_CATEGORIES,
   searchCatalog,
   type BoxArchetype,
   type HangStyle,
+  type PackagingCategory,
   type PackagingModel,
   type WindowStyle,
 } from '../packaging/catalog6970';
@@ -90,13 +92,15 @@ export default function PackagingStudio() {
   const [redoStack, setRedoStack] = useState<{ L: number; W: number; H: number; color: string; material: string }[]>([]);
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('全部');
+  const [subCategory, setSubCategory] = useState('全部');
   const [page, setPage] = useState(1);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [drawerTab, setDrawerTab] = useState<'all' | 'saved'>('all');
+  const catBarRef = useRef<HTMLDivElement>(null);
 
   const catalogRes = useMemo(
-    () => searchCatalog({ q, category, page, pageSize: 96 }),
-    [q, category, page]
+    () => searchCatalog({ q, category, subCategory, page, pageSize: 24 }),
+    [q, category, subCategory, page]
   );
 
   // 当前选中的盒型（默认洁净纯白，ZERO 强制 Logo/文字！）
@@ -470,13 +474,57 @@ export default function PackagingStudio() {
                 <button className={drawerTab === 'saved' ? 'on' : ''} onClick={() => setDrawerTab('saved')}>已保存 ({savedIds.length})</button>
               </div>
 
-              <div className="pkg-cat-pills">
-                {CATEGORIES.map((c) => (
-                  <button key={c} className={category === c ? 'on' : ''} onClick={() => { setCategory(c); setPage(1); }}>
-                    {c}
-                  </button>
-                ))}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <button
+                  type="button"
+                  title="向左滚动分类"
+                  onClick={() => catBarRef.current?.scrollBy({ left: -140, behavior: 'smooth' })}
+                  style={{ width: 22, height: 22, borderRadius: '50%', border: '1px solid var(--line)', background: 'var(--card)', color: 'var(--muted)', cursor: 'pointer', flexShrink: 0, fontSize: 11, padding: 0 }}
+                >
+                  ‹
+                </button>
+                <div ref={catBarRef} className="pkg-cat-pills" style={{ flex: 1 }}>
+                  {CATEGORIES.map((c) => (
+                    <button
+                      key={c}
+                      className={category === c ? 'on' : ''}
+                      onClick={() => { setCategory(c); setSubCategory('全部'); setPage(1); }}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  title="向右滚动分类"
+                  onClick={() => catBarRef.current?.scrollBy({ left: 140, behavior: 'smooth' })}
+                  style={{ width: 22, height: 22, borderRadius: '50%', border: '1px solid var(--line)', background: 'var(--card)', color: 'var(--muted)', cursor: 'pointer', flexShrink: 0, fontSize: 11, padding: 0 }}
+                >
+                  ›
+                </button>
               </div>
+
+              {/* 二级子分类筛选胶囊（1:1 对齐 AI Fantas 18 类细分结构） */}
+              {category !== '全部' && SUB_CATEGORIES[category as PackagingCategory] && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '6px 8px', borderRadius: 10, background: 'var(--card-2)', border: '1px solid var(--line)' }}>
+                  {SUB_CATEGORIES[category as PackagingCategory].map((sc) => (
+                    <button
+                      key={sc}
+                      type="button"
+                      onClick={() => { setSubCategory(sc); setPage(1); }}
+                      style={{
+                        padding: '3px 8px', borderRadius: 8, fontSize: 11, cursor: 'pointer',
+                        border: subCategory === sc ? '1px solid var(--cta-bg)' : '1px solid transparent',
+                        background: subCategory === sc ? 'var(--card)' : 'transparent',
+                        color: subCategory === sc ? 'var(--text)' : 'var(--muted)',
+                        fontWeight: subCategory === sc ? 600 : 400,
+                      }}
+                    >
+                      {sc}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <div className="pkg-meta-line">
                 <span>共 {catalogRes.total.toLocaleString()} 款样机/刀版</span>

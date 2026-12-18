@@ -2,9 +2,10 @@
   "name": "zaojing-studio",
   "private": true,
   "version": "1.9.2",
-  "author": "hhy928905-stack <hhy928905@gmail.com>",
+  "author": "cyw011028 <cyw20011028@gmail.com>",
+  "contributors": ["hhy928905-stack <hhy928905@gmail.com>"],
   "license": "MIT",
-  "description": "造境工坊 (Zaojing Studio) — 本地优先 AI 无限节点画布、包装刀版、室内设计、电商套图与漫剧创作工作台",
+  "description": "Zaojing Studio — 本地优先 AI 无限节点画布、包装刀版、室内设计、电商套图与漫剧创作工作台",
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "dev:web": "npm --workspace apps/web run dev",

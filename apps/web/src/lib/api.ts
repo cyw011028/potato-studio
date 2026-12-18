@@ -15,7 +15,6 @@ export const PIPELINE_URL: string = RUNTIME.pipelineUrl || '/pipeline';
 export const PROMPTS_URL: string = RUNTIME.promptsUrl || '/prompts-api';
 export const AID_WEB_URL: string = RUNTIME.aidWebUrl || 'http://127.0.0.1:3200';
 export const AID_ADMIN_URL: string = RUNTIME.aidAdminUrl || 'http://127.0.0.1:5173';
-export const MAITIAN_URL: string = RUNTIME.localBridgeUrl || 'http://127.0.0.1:8787';
 
 type Json = Record<string, unknown>;
 
@@ -48,11 +47,17 @@ export const agentApi = {
   threads: (engine = 'codex') => req(agentPath(`/agent/${engine}/threads`)),
   newThread: () => req(agentPath('/agent/codex/threads/new'), { method: 'POST', body: '{}' }),
   thread: (id: string) => req(agentPath(`/agent/codex/threads/${id}`)),
+  cliStatus: () => req(agentPath('/agent/cli/status')),
+  cliLogin: (engine: 'claude' | 'codex') => req(agentPath('/agent/cli/login'), { method: 'POST', body: JSON.stringify({ engine }) }),
+  cliInstall: (engine: 'claude' | 'codex') => req(agentPath('/agent/cli/install'), { method: 'POST', body: JSON.stringify({ engine }) }),
+  cliSelectPath: (engine: 'claude' | 'codex', path: string) => req(agentPath('/agent/cli/select'), { method: 'POST', body: JSON.stringify({ engine, path }) }),
   turn: async (body: {
     engine?: 'claude' | 'codex';
     threadId?: string;
     text: string;
     model?: string;
+    cliModel?: string;
+    useLocalCli?: boolean;
     thinking?: string;
     upstream?: { id?: string; name?: string; baseUrl: string; apiKey: string; apiFormat: string; model: string };
     canvasContext?: Record<string, unknown>;

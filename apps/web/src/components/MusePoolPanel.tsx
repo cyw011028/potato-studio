@@ -38,10 +38,10 @@ export default function MusePoolPanel() {
 
   // 代理与双接口网络
   const [vpnPorts, setVpnPorts] = useState<{ port: number; name: string; open: boolean }[]>([]);
-  const [quickPort, setQuickPort] = useState('');
+  const [quickPort, setQuickPort] = useState('7897');
   const [showFindHelp, setShowFindHelp] = useState(false);
   const [showAdvNet, setShowAdvNet] = useState(false);
-  const [oldProxy, setOldProxy] = useState('');
+  const [oldProxy, setOldProxy] = useState('http://127.0.0.1:7897');
   const [newProxy, setNewProxy] = useState('127.0.0.1:7897');
   const [cnPolicy, setCnPolicy] = useState<'warn' | 'block'>('warn');
   const [egress, setEgress] = useState<any>(null);
@@ -716,7 +716,7 @@ export default function MusePoolPanel() {
             </div>
           </section>
 
-          {/* 账号列表（实时同步 全部已登录账号 + 全套操作按钮） */}
+          {/* 账号列表（实时同步全部已登录账号 + 全套操作按钮） */}
           <section className="card">
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>

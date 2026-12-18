@@ -80,20 +80,29 @@ export type VideoDurationPreset = {
 };
 
 export const VIDEO_DURATION_PRESETS: VideoDurationPreset[] = [
-  { seconds: 5, label: '5 秒', isLongform: false, chapters: 1, clipSec: 5, note: '单镜头极速出片' },
-  { seconds: 10, label: '10 秒', isLongform: false, chapters: 1, clipSec: 10, note: '单镜长运镜' },
-  { seconds: 15, label: '15 秒', isLongform: false, chapters: 1, clipSec: 15, note: '爆款短视频单镜' },
-  { seconds: 60, label: '1 分钟', isLongform: true, chapters: 3, clipSec: 10, note: '3 章节 · 6 镜串联' },
-  { seconds: 180, label: '3 分钟', isLongform: true, chapters: 4, clipSec: 10, note: '4 章节 · 18 镜中视频' },
-  { seconds: 300, label: '5 分钟', isLongform: true, chapters: 5, clipSec: 10, note: '5 章节 · 30 镜标准长片' },
-  { seconds: 600, label: '10 分钟', isLongform: true, chapters: 8, clipSec: 10, note: '8 章节 · 60 镜深度解说/漫剧' },
-  { seconds: 900, label: '15 分钟', isLongform: true, chapters: 10, clipSec: 10, note: '10 章节 · 90 镜专题长片' },
-  { seconds: 1200, label: '20 分钟', isLongform: true, chapters: 12, clipSec: 10, note: '12 章节 · 120 镜完整剧集/纪录片' },
+  { seconds: 4, label: '4 秒', isLongform: false, chapters: 1, clipSec: 4, note: '极速短镜' },
+  { seconds: 5, label: '5 秒', isLongform: false, chapters: 1, clipSec: 5, note: '标准单镜头' },
+  { seconds: 6, label: '6 秒', isLongform: false, chapters: 1, clipSec: 6, note: '单镜头出片' },
+  { seconds: 7, label: '7 秒', isLongform: false, chapters: 1, clipSec: 7, note: '单镜头出片' },
+  { seconds: 8, label: '8 秒', isLongform: false, chapters: 1, clipSec: 8, note: '单镜头出片' },
+  { seconds: 9, label: '9 秒', isLongform: false, chapters: 1, clipSec: 9, note: '单镜头出片' },
+  { seconds: 10, label: '10 秒', isLongform: false, chapters: 1, clipSec: 10, note: '长运镜单镜' },
+  { seconds: 11, label: '11 秒', isLongform: false, chapters: 1, clipSec: 11, note: '长运镜单镜' },
+  { seconds: 12, label: '12 秒', isLongform: false, chapters: 1, clipSec: 12, note: '长运镜单镜' },
+  { seconds: 13, label: '13 秒', isLongform: false, chapters: 1, clipSec: 13, note: '长运镜单镜' },
+  { seconds: 14, label: '14 秒', isLongform: false, chapters: 1, clipSec: 14, note: '长运镜单镜' },
+  { seconds: 15, label: '15 秒', isLongform: false, chapters: 1, clipSec: 15, note: '完整短视频单镜' },
+  { seconds: 20, label: '20 秒', isLongform: true, chapters: 2, clipSec: 10, note: '多镜串联成片' },
+  { seconds: 25, label: '25 秒', isLongform: true, chapters: 2, clipSec: 10, note: '多镜串联成片' },
+  { seconds: 30, label: '30 秒', isLongform: true, chapters: 2, clipSec: 10, note: '30 秒标准短片' },
+  { seconds: 35, label: '35 秒', isLongform: true, chapters: 3, clipSec: 10, note: '多镜串联成片' },
+  { seconds: 40, label: '40 秒', isLongform: true, chapters: 3, clipSec: 10, note: '多镜串联成片' },
+  { seconds: 45, label: '45 秒', isLongform: true, chapters: 3, clipSec: 10, note: '多镜串联成片' },
+  { seconds: 50, label: '50 秒', isLongform: true, chapters: 3, clipSec: 10, note: '多镜串联成片' },
+  { seconds: 55, label: '55 秒', isLongform: true, chapters: 3, clipSec: 10, note: '多镜串联成片' },
+  { seconds: 60, label: '60 秒', isLongform: true, chapters: 3, clipSec: 10, note: '60 秒多镜完整成片' },
 ];
 
 export function formatDurationLabel(sec: number): string {
-  if (sec < 60) return `${sec} 秒`;
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return s ? `${m} 分 ${s} 秒` : `${m} 分钟`;
+  return `${Math.min(60, Math.max(1, Math.round(sec)))} 秒`;
 }

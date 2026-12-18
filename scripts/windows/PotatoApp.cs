@@ -33,7 +33,7 @@ class PotatoMainForm : Form {
         this.userDataDir = userDataDir;
         this.icoPath = icoPath;
 
-        this.Text = "造境工坊";
+        this.Text = "Zaojing Studio";
         this.Width = 1440;
         this.Height = 920;
         this.MinimumSize = new Size(1024, 680);
@@ -105,7 +105,7 @@ class PotatoMainForm : Form {
             };
             webView.Source = new Uri(url);
         } catch (Exception ex) {
-            MessageBox.Show("造境工坊 桌面视图初始化失败：" + ex.Message, "造境工坊", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("Zaojing Studio 桌面视图初始化失败：" + ex.Message, "Zaojing Studio", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

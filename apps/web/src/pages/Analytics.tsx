@@ -171,7 +171,7 @@ const AI_WORKFLOW_MODES: AiWorkflowMode[] = [
       { label: '保存跨平台对照结论', kind: 'save-memory', target: 'all' },
     ],
     buildPrompt: (scopeLine) =>
-      `对比我所有已连接社媒账号的内容表现，同时分析已关联的跨平台作品与站外发布但标题不同的疑似同题材作品（并查看它们的实际封面图）。诊断不同平台的语境错配（如搜索干货 vs. 30 秒情绪钩子 vs. 信息差好奇心），如有疑似投流或平台合规限制（如小红书不写工具名）请先向我核实，拿不到的指标请明确说明而不要猜测。按平台给出具体的重剪或再包装行动建议，并标出已关联的 造境工坊 项目，方便我直接打开修改。\n\n${scopeLine}`,
+      `对比我所有已连接社媒账号的内容表现，同时分析已关联的跨平台作品与站外发布但标题不同的疑似同题材作品（并查看它们的实际封面图）。诊断不同平台的语境错配（如搜索干货 vs. 30 秒情绪钩子 vs. 信息差好奇心），如有疑似投流或平台合规限制（如小红书不写工具名）请先向我核实，拿不到的指标请明确说明而不要猜测。按平台给出具体的重剪或再包装行动建议，并标出已关联的 Zaojing Studio 项目，方便我直接打开修改。\n\n${scopeLine}`,
   },
   {
     id: 'cover-title-diagnosis',
@@ -520,7 +520,7 @@ function buildStandaloneHtmlReport(title: string, metaLine: string, md: string, 
 
   return `<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · 造境工坊 分析报告</title>
+<title>${esc(title)} · Zaojing Studio 分析报告</title>
 <style>
   :root{--bg:#f8f7f4;--card:#fff;--fg:#18181b;--muted:#71717a;--line:#e4e4e7;--accent:#d97745;}
   *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.72 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;padding:28px 18px 64px;}
@@ -545,12 +545,12 @@ function buildStandaloneHtmlReport(title: string, metaLine: string, md: string, 
 </style></head><body>
 <div class="wrap">
   <div class="top">
-    <div><div class="brand">✦ 造境工坊 · 自媒体智能分析报告</div><div class="meta">${esc(metaLine)}</div></div>
+    <div><div class="brand">✦ Zaojing Studio · 自媒体智能分析报告</div><div class="meta">${esc(metaLine)}</div></div>
     <button onclick="window.print()" style="border:1px solid #e4e4e7;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:12px;">打印 / 存 PDF</button>
   </div>
   ${pillsHtml}
   ${parts.join('\n  ')}
-  <footer><span>由 造境工坊 本地工作台生成 · 严格零编造口径</span><span>${esc(new Date().toLocaleString('zh-CN'))}</span></footer>
+  <footer><span>由 Zaojing Studio 本地工作台生成 · 严格零编造口径</span><span>${esc(new Date().toLocaleString('zh-CN'))}</span></footer>
 </div></body></html>`;
 }
 
@@ -583,7 +583,7 @@ export default function Analytics() {
   const [syncing, setSyncing] = useState(false);
   const [note, setNote] = useState('');
 
-  // 造境工坊 7-Deliverable 分析面板
+  // Zaojing Studio 7-Deliverable 分析面板
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
   const [aiPanelOpen, setAiPanelOpen] = useState(false);
   const [aiModeId, setAiModeId] = useState<string>('account-diagnosis');
@@ -1165,12 +1165,12 @@ export default function Analytics() {
 
       {note && <div className="acc-toast">{note}</div>}
 
-      {/* 造境工坊 7 件真实交付物分析面板 */}
+      {/* Zaojing Studio 7 件真实交付物分析面板 */}
       {aiPanelOpen && (
         <section className="an-ai-box">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8, flexWrap: 'wrap' }}>
             <div>
-              <strong>✦ 造境工坊 工作流 · {aiModeTitle}</strong>
+              <strong>✦ Zaojing Studio 工作流 · {aiModeTitle}</strong>
               <span className="small muted" style={{ marginLeft: 10 }}>
                 {channelScopeLabel} · {dateScopeLabel} · 已注入真实数据 + {channelMemories.length} 条长期记忆
               </span>

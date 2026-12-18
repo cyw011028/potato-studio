@@ -1,5 +1,5 @@
 /**
- * Potato AI 统一工作台路由与双栏工作室框架
+ * Zaojing Studio 统一工作台路由与双栏工作室框架
  *  - 完整融合：对话创作台 / 无限画布 / 电商设计 / 包装刀版 / 室内设计 / 视频生成与复刻 / 自动漫剧工厂 / 生图台 / 导演台 / 项目 / 素材 / 提示词社区 / 数据仪表盘 / 发布账号 / 配置
  */
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -28,13 +28,14 @@ import PotatoLogo from './components/PotatoLogo';
 
 // 按需代码分割重型模块（Three.js 3D 包装刀版 + 无限画布），首页首屏 JS 体积直降 60%+，秒开无白屏！
 const PackagingStudio = lazy(() => import('./pages/PackagingStudio'));
+const GraphicStudio = lazy(() => import('./pages/GraphicStudio'));
 const CanvasEditor = lazy(() => import('./pages/CanvasEditor'));
 const LazyWrap = ({ children }: { children: React.ReactNode }) => (
   <Suspense fallback={<div style={{ padding: 32, color: 'var(--muted)', fontSize: 13 }}>正在加载工作台模块…</div>}>{children}</Suspense>
 );
 
 type NavIconId =
-  | 'chat' | 'canvas' | 'ecommerce' | 'packaging' | 'interior' | 'video' | 'pipeline' | 'image'
+  | 'chat' | 'canvas' | 'ecommerce' | 'design' | 'packaging' | 'interior' | 'video' | 'pipeline' | 'image'
   | 'projects' | 'assets' | 'prompts' | 'analytics' | 'usage' | 'accounts' | 'config';
 
 type NavEntry = {
@@ -50,6 +51,7 @@ function NavIcon({ name, size = 15 }: { name: NavIconId | 'wish' | 'sun' | 'moon
     case 'chat': return <svg {...p}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>;
     case 'canvas': return <svg {...p}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>;
     case 'ecommerce': return <svg {...p}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>;
+    case 'design': return <svg {...p}><path d="M12 19l7-7 3 3-7 7-3-3z" /><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" /><path d="M2 2l7.586 7.586" /><circle cx="11" cy="11" r="2" /></svg>;
     case 'packaging': return <svg {...p}><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>;
     case 'interior': return <svg {...p}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>;
     case 'video': return <svg {...p}><rect x="2" y="4" width="20" height="16" rx="2" /><polygon points="10 9 16 12 10 15 10 9" /></svg>;
@@ -74,6 +76,7 @@ const NAV_CREATE: NavEntry[] = [
   { to: '/', label: '对话', labelEn: 'Chat', icon: 'chat' },
   { to: '/canvas', label: '画布', labelEn: 'Canvas', icon: 'canvas' },
   { to: '/ecommerce', label: '电商设计', labelEn: 'E-Commerce', icon: 'ecommerce' },
+  { to: '/design', label: '平面设计', labelEn: 'Graphic Design', icon: 'design' },
   { to: '/packaging', label: '包装刀版', labelEn: 'Packaging', icon: 'packaging' },
   { to: '/interior', label: '室内设计', labelEn: 'Interior', icon: 'interior' },
   { to: '/video', label: '视频生成/复刻', labelEn: 'Video Studio', icon: 'video' },
@@ -92,9 +95,10 @@ const NAV_MANAGE: NavEntry[] = [
 ];
 
 const ROUTE_TITLES: Record<string, [string, string]> = {
-  '/': ['造境工坊 · 创作对话台', 'Zaojing Studio · Creative Chat'],
+  '/': ['Zaojing Studio · 创作对话台', 'Zaojing Studio · Creative Chat'],
   '/canvas': ['无限画布', 'Infinite Canvas'],
   '/ecommerce': ['智能电商设计工作台', 'E-Commerce Design Studio'],
+  '/design': ['平面设计与海报工作台', 'Graphic Design Studio'],
   '/packaging': ['参数化包装刀版台（2D/3D）', 'Parametric Packaging Studio (2D/3D)'],
   '/interior': ['室内设计工作台', 'Interior Design Studio'],
   '/video': ['视频生成与爆款复刻', 'Video Generation & Replica'],
@@ -103,7 +107,7 @@ const ROUTE_TITLES: Record<string, [string, string]> = {
   '/drama': ['漫剧导演台', 'Drama Director'],
   '/projects': ['全部项目中心', 'All Projects'],
   '/assets': ['全工作流素材库', 'Asset Library'],
-  '/prompts': ['1747 条提示词库', '1,747 Prompt Library'],
+  '/prompts': ['2,184 条提示词库', '2,184 Prompt Library'],
   '/analytics': ['自媒体数据仪表盘', 'Creator Analytics Dashboard'],
   '/usage': ['模型用量与配额看板', 'Model Usage & Quota'],
   '/accounts': ['多平台发布账号', 'Publish Channels'],
@@ -117,6 +121,7 @@ function Shell() {
   const isEn = locale === 'en';
   const loc = useLocation();
   const inCanvas = loc.pathname.startsWith('/canvas/') && loc.pathname !== '/canvas';
+  const inDesign = loc.pathname === '/design';
   const inPackaging = loc.pathname === '/packaging';
   const [collapsed, setCollapsed] = useState(false);
 
@@ -150,7 +155,7 @@ function Shell() {
       .catch(() => {});
   }, []);
 
-  if (inCanvas) {
+  if (inCanvas || inDesign) {
     return (
       <div className="studio-main full-canvas">
         <Outlet />
@@ -162,9 +167,9 @@ function Shell() {
     <div className="studio-shell">
       <aside className={`studio-sidebar ${collapsed ? 'collapsed' : ''}`}>
         <div className="sb-head">
-          <Link to="/" className="sb-brand" title="造境工坊">
+          <Link to="/" className="sb-brand" title="Zaojing Studio">
             <PotatoLogo size={24} />
-            {!collapsed && <span>{isEn ? 'Zaojing Studio' : '造境工坊'}</span>}
+            {!collapsed && <span>{isEn ? 'Zaojing Studio' : 'Zaojing Studio'}</span>}
           </Link>
           <button
             className="sb-icon-btn"
@@ -278,7 +283,7 @@ function Shell() {
         {!inPackaging && (
         <header className="studio-topbar">
           <div className="crumb">
-            <span>{(ROUTE_TITLES[loc.pathname] ? ROUTE_TITLES[loc.pathname][isEn ? 1 : 0] : (isEn ? 'Zaojing Studio' : '造境工坊'))}</span>
+            <span>{(ROUTE_TITLES[loc.pathname] ? ROUTE_TITLES[loc.pathname][isEn ? 1 : 0] : (isEn ? 'Zaojing Studio' : 'Zaojing Studio'))}</span>
           </div>
           <div className="tools">
             <button className="pill" onClick={() => setWishOpen((v) => !v)} title={isEn ? 'Open Wish Pool (Claude / Codex Canvas Assistant)' : '打开全局许愿池（Claude / Codex 画布助手）'}>
@@ -317,6 +322,7 @@ export const router = createBrowserRouter([
       { path: 'image', element: <ImageWorkbench /> },
       { path: 'video', element: <VideoWorkbench /> },
       { path: 'ecommerce', element: <EcommerceStudio /> },
+      { path: 'design', element: <LazyWrap><GraphicStudio /></LazyWrap> },
       { path: 'packaging', element: <LazyWrap><PackagingStudio /></LazyWrap> },
       { path: 'interior', element: <InteriorStudio /> },
       { path: 'projects', element: <Projects /> },

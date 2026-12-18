@@ -1,30 +1,30 @@
-# 造境工坊 · Windows / macOS 本地部署版
+# Zaojing Studio · Windows / macOS
 
 <p>
-  <img src="branding/potato-logo-256x256.png" width="40" height="40" align="absmiddle" alt="造境工坊" />
+  <img src="branding/potato-logo-256x256.png" width="40" height="40" align="absmiddle" alt="Zaojing Studio" />
   &nbsp;&nbsp;
-  <strong>作者：<code>hhy928905-stack</code></strong> · 邮箱：<code>hhy928905@gmail.com</code> · MIT 开源 ·
-  <a href="https://cyw011028.github.io/potato-studio/">官网主页</a> ·
-  <a href="https://cyw011028.github.io/potato-studio/guide.html">完整文档</a> ·
-  <a href="https://github.com/cyw011028/potato-studio/releases/latest">Releases 下载</a> ·
+  <strong>作者：<code>cyw011028</code></strong>（<code>cyw20011028@gmail.com</code> · <a href="https://x.com/cyw1028">X: @cyw1028</a>）· <strong>联合作者：<code>hhy928905-stack</code></strong>（<code>hhy928905@gmail.com</code>）· MIT 开源 ·
+  <a href="https://cyw011028.github.io/zaojing-studio/">官网主页</a> ·
+  <a href="https://cyw011028.github.io/zaojing-studio/guide.html">完整文档</a> ·
+  <a href="https://github.com/cyw011028/zaojing-studio/releases/latest">Releases 下载</a> ·
   <a href="README.en.md">English</a>
 </p>
 
-本地优先的多模态视觉与设计生产工作台：将 **非线性节点管线（DAG）**、**参数化包装结构 CAD**、**建筑室内空间可视化**、**商业电商制图** 与 **分镜驱动视频/漫剧制片** 统一在同一本机工作台内，打通从创意推演、结构打样、资产一致性控制到成片封装交付的完整生产链路。
+本地优先的多模态视觉与设计生产工作台：将 **非线性节点管线（DAG）**、**平面海报排版引擎**、**商业电商制图（156 工具）**、**参数化包装结构 CAD**、**建筑室内空间可视化** 与 **分镜驱动视频/漫剧制片（4s–60s）** 统一在同一本机工作台内，打通从创意推演、结构打样、资产一致性控制到成片封装交付的完整生产链路。
 
-- **异构模型统一路由（BYOK）**：统一抽象 OpenAI、Anthropic Claude、Google Gemini / Nano Banana、DeepSeek、火山方舟（即梦）、可灵、阿里通义万相、海螺 MiniMax、Vidu、FLUX、Runway、硅基流动、OpenRouter 以及本机 Ollama / LM Studio / vLLM / ComfyUI 推理端点；按模态（LLM / T2I / I2I / T2V / I2V / TTS）自动路由，同时兼容本机多账号池与直连协议。
+- **异构模型统一路由（BYOK）**：统一抽象 OpenAI、Anthropic Claude、Google Gemini / Nano Banana、DeepSeek、火山方舟（即梦）、可灵、阿里通义万相、海螺 MiniMax、Vidu、FLUX、Runway、硅基流动、OpenRouter 以及本机 Ollama / LM Studio / vLLM / ComfyUI 推理端点；按模态（LLM / T2I / I2I / T2V / I2V / TTS）自动路由，同时兼容本机 Claude Code / OpenAI Codex 会员 CLI 与直连协议。
 - **非线性节点画布（DAG 多模态管线）**：以有向无环图组织剧本、参考图、线稿草图、图像生成、4s–60s 视频与多音色配音节点，上游资产沿拓扑自动继承，支持跨镜头角色一致性锚定与节点局部重跑。
-- **工业与商业垂类工作流**：面向真实印刷与商业交付——参数化包装结构内置 18 行业大类 79 款独立盒型，支持模切/压痕分离图层与 `.SVG / .DXF / .GLB` 工业导出；室内管线涵盖 2D/3D 白模联动、正投影彩平与透视保持局部重绘；电商工作台提供棚拍置景、虚拟试穿与标准主图拼版。
-- **Agent 协议化自动编排**：内置 35 个标准化画布 MCP 控制原语，支持自然语言拆解分镜与任务拓扑、批量驱动生成并由 FFmpeg 完成音画轨合成。
+- **全垂类工业与商业工作流**：覆盖 **平面设计工作台**（16 分类模板、多图层编辑、2K PNG/SVG 导出）、**电商设计 9 大板块 156 项专属工具**（商品图/模特图/POD/爆款衍生/跨境上架 + 1200×1200 拼版）、**参数化包装结构 CAD**（18 大行业品类二级子分类、79 款独立 3D 结构 / 6,970 规格库与 `.SVG/.DXF/.GLB` 工业导出）与 **室内可视化 12 模式**。
+- **Agent 协议化自动编排**：内置 35 个标准化画布 MCP 控制原语，支持自然语言拆解分镜与任务拓扑、许愿池直连本机 Claude / Codex 会员额度、批量驱动生成并由 FFmpeg 完成音画轨合成。
 - **本地数据主权（Local-First）**：核心 10 服务仅监听本机回环地址 `127.0.0.1`，API 密钥、工程文件、资产与运营数据全部留存本机目录，零预置个人凭证、零遥测上报。
 
-**Windows 最新版本 v1.9.2**：[下载安装包 (`造境工坊-Windows-x64`)](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip)，解压后顶层仅含单个 `造境工坊/` 目录，双击 `造境工坊.exe` 启动原生桌面端（或运行 `启动-造境工坊.bat`）。
+**Windows 最新版本 v1.9.2**：[下载安装包 (`Zaojing Studio-Windows-x64`)](https://github.com/cyw011028/zaojing-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip)，解压后顶层仅含单个 `Zaojing Studio/` 目录，双击 `Zaojing Studio.exe` 启动原生桌面端（或运行 `启动-Zaojing Studio.bat`）。
 
-**macOS 最新版本 v1.9.2（Apple Silicon M1–M4 & Intel）**：[下载安装包 (`造境工坊-macOS`)](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz)，解压后首次双击 `首次运行一键授权与启动.command` 解除系统隔离并初始化环境，此后直接双击 `造境工坊.app`。
+**macOS 最新版本 v1.9.2（Apple Silicon M1–M4 & Intel）**：[下载安装包 (`Zaojing Studio-macOS`)](https://github.com/cyw011028/zaojing-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz)，解压后首次双击 `首次运行一键授权与启动.command` 解除系统隔离并初始化环境，此后直接双击 `Zaojing Studio.app`。
 
-**全新安装与覆盖升级使用同一发行包**：配置、自定义渠道、工程与导出资产独立存放在 `data/` 与 `exports/` 目录中。升级前先等待在途任务结束、关闭界面并执行 `停止-造境工坊.bat`（macOS 执行 `停止-造境工坊.command`），再覆盖程序文件即可完整保留历史数据。详细流程见 [完整文档](https://cyw011028.github.io/potato-studio/guide.html) 与 [`DEPLOY.md`](DEPLOY.md)。
+**全新安装与覆盖升级使用同一发行包**：配置、自定义渠道、工程与导出资产独立存放在 `data/` 与 `exports/` 目录中。升级前先等待在途任务结束、关闭界面并执行 `停止-Zaojing Studio.bat`（macOS 执行 `停止-Zaojing Studio.command`），再覆盖程序文件即可完整保留历史数据。详细流程见 [完整文档](https://cyw011028.github.io/zaojing-studio/guide.html) 与 [`DEPLOY.md`](DEPLOY.md)。
 
-**杀软误报拦截处理**：自编译开源 `造境工坊.exe` 未购买商业代码签名证书，可能触发 Windows Defender / 360 等拦截，请选择「允许」或将 `造境工坊` 目录加入信任区；亦可通过 `启动-造境工坊.bat` 启动后在浏览器访问 `http://127.0.0.1:3100`。
+**杀软误报拦截处理**：自编译开源 `Zaojing Studio.exe` 未购买商业代码签名证书，可能触发 Windows Defender / 360 等拦截，请选择「允许」或将 `Zaojing Studio` 目录加入信任区；亦可通过 `启动-Zaojing Studio.bat` 启动后在浏览器访问 `http://127.0.0.1:3100`。
 
 > 验收边界声明：本版本已通过端到端自动化回归、画布交互测试、离线几何/音视频引擎验证及零私钥脱敏审计；云端大模型的实际生成表现取决于你本人配置的 API Key、账户配额与网络连通性，不得以「界面已启动」或「端点已保存」替代云端账号的实测验收。
 
@@ -35,7 +35,7 @@
 使用 Antigravity / Codex / Claude Code / Cursor 等 AI 编程代理时，复制以下指令即可自动完成下载、校验、解压安装与服务健康检查：
 
 ```text
-请读取 https://github.com/cyw011028/potato-studio 的 DEPLOY.md 和 manifest.json，在我的电脑上完成造境工坊的下载、SHA-256 校验、解压安装、启动与健康检查，不要覆盖我已有的 data 和 exports 目录。
+请读取 https://github.com/cyw011028/zaojing-studio 的 DEPLOY.md 和 manifest.json，在我的电脑上完成 Zaojing Studio 的下载、SHA-256 校验、解压安装、启动与健康检查，不要覆盖我已有的 data 和 exports 目录。
 ```
 
 ---
@@ -43,13 +43,20 @@
 ## 全功能实机交互演示
 
 <div align="center">
-  <img src="docs/screenshots/hero-showcase.png" width="940" alt="造境工坊纯白界面总览" />
+  <img src="docs/screenshots/hero-showcase.png" width="940" alt="Zaojing Studio纯白界面总览" />
   <br /><br />
-  <img src="docs/demo/potato-studio-preview.gif" width="840" alt="造境工坊全功能演示录屏" />
+  <img src="docs/demo/zaojing-studio-preview.gif" width="840" alt="Zaojing Studio 全功能演示录屏" />
   <br />
   <sub>
-    纯白亮面实机录屏：DAG 节点画布 → 上下文连线编排 → 4s–60s 视频参数 → 18 类 79 款参数化包装 CAD → 室内 12 模式 → 电商 13 工具 → 漫剧流水线 → 4K 生图 → 异构模型路由 ·
-    <a href="docs/demo/potato-studio-demo.mp4">观看 1280×720 高清 MP4 演示</a>
+    纯白亮面实机录屏：DAG 节点画布 → 上下文连线编排 → 4s–60s 视频参数 → 平面设计工作台 → 电商 156 工具 → 参数化包装 CAD → 室内 12 模式 → 漫剧流水线 → 4K 生图 → 异构模型路由 ·
+    <a href="docs/demo/zaojing-studio-demo.mp4">观看 1280×720 高清 MP4 演示</a>
+  </sub>
+  <br /><br />
+  <img src="docs/demo/zaojing-manju-preview.gif" width="840" alt="Zaojing Studio 漫剧全流程实机演示录屏" />
+  <br />
+  <sub>
+    漫剧专项实机演示：剧本自动拆解 3 角色连戏锁 + 6 镜分镜 → 6 句本机 Edge-TTS 情绪配音 → 无限画布漫剧预设连线 → 本机 Muse 实测漫剧成片实拍 ·
+    <a href="docs/demo/zaojing-manju-demo.mp4">观看 1280×720 带原声漫剧成片 MP4 演示</a>
   </sub>
 </div>
 
@@ -114,8 +121,8 @@
   </tr>
   <tr>
     <td width="45%" valign="middle">
-      <h3>参数化包装结构 CAD 与印前刀版工程</h3>
-      <p>面向包装结构工程师与品牌视觉设计师，涵盖折叠纸盒、精装礼盒、手提袋、封套卡片、瓦楞纸箱、软包装、内衬、展示架、异形盒、瓶罐器皿、杯管、印刷品、服装、数码与家居周边 <b>18 大行业品类、79 款独立结构</b>（零重复克隆）。</p>
+      <h3>参数化包装结构 CAD 与印前刀版工程（18 类 · 6,970 规格库）</h3>
+      <p>面向包装结构工程师与品牌视觉设计师，涵盖折叠纸盒、精装礼盒、手提袋、封套卡片、瓦楞纸箱、软包装、内衬、展示架、异形盒、瓶罐器皿、杯管、印刷品、服装、数码与家居周边 <b>18 大行业品类（支持二级子分类筛选）</b>，内置 <b>79 款独立参数化 3D 母版衍生 6,970 款工业规格刀版</b>。</p>
       <ul>
         <li>按毫米级内尺寸 <code>L × W × H</code> 与基材克重/厚薄实时重算展开几何，严格分离 <b>模切实线（Cut）</b>、<b>压痕虚线（Crease）</b> 与 <b>印前出血位（Bleed）</b></li>
         <li>直出印刷厂与割样机标准矢量 <code>.SVG / .DXF</code> 刀版文件、透明底 <code>.PNG</code> 与通用 <code>.GLB</code> 三维模型</li>
@@ -152,11 +159,20 @@
   </tr>
   <tr>
     <td width="45%" valign="middle">
-      <h3>商业电商视觉生产体系（13 专属工作流）</h3>
-      <p>针对电商高频商业视觉交付，整合商品精抠与光影一致性置景、模特虚拟试穿、多机位卖点延展与详情页视觉排版，并内置本地 <code>1200×1200</code> 标准主图拼版合成引擎。</p>
+      <h3>商业电商视觉生产体系（9 大板块 · 156 项专属工具）</h3>
+      <p>覆盖商品图（31）、模特图（24）、图片 POD（19）、图片工具（31）、爆款衍生（12）、跨境上架（7）、营销场景（14）、平面设计（5）与电商素材生成（13）全链路，内置 <code>1200×1200</code> 标准主图拼版引擎。</p>
     </td>
     <td width="55%" align="center">
       <img src="docs/screenshots/ecommerce-studio.png" width="520" alt="商业电商视觉工作台" />
+    </td>
+  </tr>
+  <tr>
+    <td width="45%" valign="middle">
+      <h3>平面设计排版与多图层编辑器</h3>
+      <p>面向海报、小红书封面、电商主图、公众号首图与活动横幅的独立平面工作台：提供 8 项专业工具轨、16 行业分类模板、矢量装饰素材与多图层属性控制，支持离线无水印 <code>2K PNG / 矢量 SVG</code> 导出与 AI 妙笔补图。</p>
+    </td>
+    <td width="55%" align="center">
+      <img src="docs/screenshots/design-studio.png" width="520" alt="平面设计工作台" />
     </td>
   </tr>
   <tr>
@@ -179,8 +195,8 @@
   </tr>
   <tr>
     <td width="45%" valign="middle">
-      <h3>结构化提示词资产库（1,747 条双语模板）</h3>
-      <p>按摄影布光、材质表现、镜头语言与业务垂类编目的 1,747 条中英双语生产级提示词及预览索引，支持全文检索、本地沉淀与一键注入工作流节点。</p>
+      <h3>结构化提示词资产库（2,184 条双语模板）</h3>
+      <p>按摄影布光、材质表现、镜头语言与业务垂类编目的 2,184 条中英双语生产级提示词及预览索引，支持全文检索、本地沉淀与一键注入工作流节点。</p>
     </td>
     <td width="55%" align="center">
       <img src="docs/screenshots/prompts-hub.png" width="520" alt="结构化提示词资产库" />
@@ -215,7 +231,7 @@
 <br />
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/home-chat.png" width="440" alt="造境工坊多模态创作台" /><br /><sub>多模态推理创作台（支持 4 档思考深度与结构化提示词扩写）</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/home-chat.png" width="440" alt="Zaojing Studio多模态创作台" /><br /><sub>多模态推理创作台（支持 4 档思考深度与结构化提示词扩写）</sub></td>
     <td width="50%" align="center"><img src="docs/screenshots/canvas-draw.png" width="440" alt="草图构图引导节点" /><br /><sub>无限画布 HTML5 线稿草图构图节点（Lineart Guidance）</sub></td>
   </tr>
   <tr>
@@ -229,19 +245,19 @@
 
 ## 手动安装
 
-1. 前往 [Releases](https://github.com/cyw011028/potato-studio/releases/latest) 下载对应发行包（Windows：`Zaojing-Studio-Windows-x64.zip`；macOS：`Zaojing-Studio-macOS.tar.gz`），对照 [`manifest.json`](manifest.json) 核验文件字节数与 SHA-256，解压至剩余空间充足的非系统盘目录（包内顶层仅含单个 `造境工坊/` 目录，不会散落文件）。
-2. **Windows 启动**：进入 `造境工坊/` 双击 `造境工坊.exe`（或 `启动-造境工坊.bat`）。首次运行会自动在 `data\venv` 初始化独立 Python 虚拟环境并拉起全部 10 个本机微服务。命令行启动：
+1. 前往 [Releases](https://github.com/cyw011028/zaojing-studio/releases/latest) 下载对应发行包（Windows：`Zaojing-Studio-Windows-x64.zip`；macOS：`Zaojing-Studio-macOS.tar.gz`），对照 [`manifest.json`](manifest.json) 核验文件字节数与 SHA-256，解压至剩余空间充足的非系统盘目录（包内顶层仅含单个 `Zaojing Studio/` 目录，不会散落文件）。
+2. **Windows 启动**：进入 `Zaojing Studio/` 双击 `Zaojing Studio.exe`（或 `启动-Zaojing Studio.bat`）。首次运行会自动在 `data\venv` 初始化独立 Python 虚拟环境并拉起全部 10 个本机微服务。命令行启动：
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\start-windows.ps1
    ```
-3. **macOS 启动**：先执行 `brew install node python@3.11 ffmpeg` 准备基础运行时，解压后首次双击 `首次运行一键授权与启动.command` 解除未签名隔离并初始化虚拟环境，此后直接双击 `造境工坊.app`。
+3. **macOS 启动**：先执行 `brew install node python@3.11 ffmpeg` 准备基础运行时，解压后首次双击 `首次运行一键授权与启动.command` 解除未签名隔离并初始化虚拟环境，此后直接双击 `Zaojing Studio.app`。
 4. 启动后打开左侧 **「配置与连接器」**，填入自有模型 API Key 或配置本机 Ollama / LM Studio / ComfyUI 端点即可投入生产。
 
 ### 开发者源码构建
 
 ```bash
-git clone https://github.com/cyw011028/potato-studio.git 造境工坊
-cd 造境工坊
+git clone https://github.com/cyw011028/zaojing-studio.git "Zaojing Studio"
+cd "Zaojing Studio"
 npm install && npm --prefix apps/web run build
 python -m venv .venv
 pip install -r requirements.txt
@@ -249,7 +265,7 @@ pip install -r requirements.txt
 # macOS:   bash scripts/macos/start-mac.sh
 ```
 
-> 详细 10 端口服务架构、局域网访问与故障排查请参阅 [`DEPLOY.md`](DEPLOY.md) 与 [完整文档](https://cyw011028.github.io/potato-studio/guide.html)。
+> 详细 10 端口服务架构、局域网访问与故障排查请参阅 [`DEPLOY.md`](DEPLOY.md) 与 [完整文档](https://cyw011028.github.io/zaojing-studio/guide.html)。
 
 ---
 
@@ -257,7 +273,7 @@ pip install -r requirements.txt
 
 | 功能模块 | 运行前提 |
 | :--- | :--- |
-| 非线性节点画布、草图引导、AB 审片对比、角色库、1,747 提示词资产库 | 发行包内置，完全离线开箱可用 |
+| 非线性节点画布、平面设计编辑器（PNG/SVG 导出）、草图引导、AB 审片对比、2,184 提示词资产库 | 发行包内置，完全离线开箱可用 |
 | 参数化包装结构 CAD（18 类 79 款 2D/3D + `.SVG / .DXF / .PNG / .GLB` 导出） | 内置参数化几何与 WebGL 引擎，完全离线可用 |
 | 建筑室内 2D/3D 白模联动、正投影彩平对比、透视保持画笔遮罩 | 内置交互引擎离线可用；云端 AI 实景渲染需配置生图模型 API Key |
 | 电商 1200×1200 主图拼版、本地 Edge-TTS 配音、FFmpeg 混音与多平台转码 | 宿主机具备 Python 3.10+ 与 FFmpeg（推荐安装） |
@@ -279,6 +295,7 @@ pip install -r requirements.txt
 
 ## 作者与开源协议
 
-- **作者**：`hhy928905-stack`（`hhy928905@gmail.com`）
+- **作者**：`cyw011028`（`cyw20011028@gmail.com` · [X: @cyw1028](https://x.com/cyw1028)）
+- **联合作者**：`hhy928905-stack`（`hhy928905@gmail.com`）
 - **开源协议**：[MIT License](LICENSE)
-- **反馈与贡献**：欢迎通过 [Issue](https://github.com/cyw011028/potato-studio/issues) 或 [Pull Request](CONTRIBUTING.md) 参与共建。
+- **反馈与贡献**：欢迎通过 [Issue](https://github.com/cyw011028/zaojing-studio/issues) 或 [Pull Request](CONTRIBUTING.md) 参与共建。

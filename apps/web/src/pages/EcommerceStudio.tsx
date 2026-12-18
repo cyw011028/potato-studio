@@ -3,46 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { generateImage } from '../canvas/generate';
 import ModelPicker from '../components/ModelPicker';
 import { useAiConfig, useAssets } from '../lib/store';
+import { ECOM_SECTIONS, ECOM_TOOLS_156, type EcomSection, type EcomToolSpec } from '../ecommerce/ecomCatalog156';
 
-type EcomToolId =
-  | 'product-suite'
-  | 'detail-page'
-  | 'main-image'
-  | 'main-collage'
-  | 'ztc-ad'
-  | 'viral-clone'
-  | 'detail-clone'
-  | 'sku-grid'
-  | 'cover-edit'
-  | 'model-tryon'
-  | 'model-scene'
-  | 'studio-retouch'
-  | 'combo-workflow';
-
-type EcomTool = {
-  id: EcomToolId;
-  name: string;
-  cat: '商品图' | '模特图' | '组合工作流';
-  icon: string;
-  desc: string;
-  workflowTag: string;
-};
-
-const TOOLS: EcomTool[] = [
-  { id: 'product-suite', name: '商品套图', cat: '商品图', icon: '⊞', desc: '一张商品图，自动输出 01 棚拍白底 + 02 卖点海报 + 03 场景海报 + 04 细节特写四件套。', workflowTag: '四件套' },
-  { id: 'detail-page', name: '电商详情页', cat: '商品图', icon: '▤', desc: '按详情页营销结构勾选模块切片（首屏/材质/对比/场景/参数/售后），批量出长图。', workflowTag: '长图切片' },
-  { id: 'main-image', name: '商品主图', cat: '商品图', icon: '✦', desc: '按天猫/京东/拼多多/小红书/亚马逊平台尺寸规范，一键生成高点击率首图。', workflowTag: '平台首图' },
-  { id: 'main-collage', name: '主图拼图', cat: '商品图', icon: '◫', desc: '多图自动排版拼图（2/3/4/6/9 宫格），支持间距、圆角、底色实时预览与导出。', workflowTag: '智能拼版' },
-  { id: 'ztc-ad', name: '商品直通车图', cat: '商品图', icon: '◈', desc: '点击率（CTR）爆款钩子公式：大促角标、利益点标题与高反差构图。', workflowTag: '高点击' },
-  { id: 'viral-clone', name: '爆款图复刻', cat: '商品图', icon: '◎', desc: '上传本店商品 + 对标爆款参考图，严格锁定商品结构并复刻爆款光影构图。', workflowTag: '1:1复刻' },
-  { id: 'detail-clone', name: '详情图复刻', cat: '商品图', icon: '▥', desc: '拆解竞品高转化详情切片版式，替换成自己商品并自动改写本店卖点。', workflowTag: '版式复刻' },
-  { id: 'sku-grid', name: '商品 SKU 图', cat: '商品图', icon: '❖', desc: '按颜色/规格/组合装清单批量出统一光影与机位的整套 SKU 缩略图。', workflowTag: '多规格' },
-  { id: 'cover-edit', name: '修改封面', cat: '商品图', icon: '✎', desc: '针对已有封面做局部改字、换背景色、去水印与多平台画幅无损延展。', workflowTag: '局部精修' },
-  { id: 'model-tryon', name: '模特上身图', cat: '模特图', icon: '◉', desc: '上传服装/配饰平铺图，定制模特人设、身材姿势与实拍外景，真实自然上身。', workflowTag: '虚拟试穿' },
-  { id: 'model-scene', name: '模特换景', cat: '模特图', icon: '◐', desc: '保持人物面部、姿态与服装纹理完全不变，一键切换法式街拍/咖啡馆/海边棚拍。', workflowTag: '锁脸换景' },
-  { id: 'studio-retouch', name: '棚拍精修', cat: '模特图', icon: '✧', desc: '针对手机实拍图做智能去褶皱、金属玻璃去反光、商业布光重塑与 4K 超清锐化。', workflowTag: '光影精修' },
-  { id: 'combo-workflow', name: '组合工作流', cat: '组合工作流', icon: '⬡', desc: '串联「抠图去底 → 商品套图 → 详情页切片 → SKU 图 → 5 秒带货视频」全自动上新流水线。', workflowTag: '5步全链' },
-];
+type EcomToolId = string;
+const TOOLS: EcomToolSpec[] = ECOM_TOOLS_156;
 
 const SAMPLE_PRODUCTS = [
   { label: '纯棉 T 恤', prompt: '极简浅灰纯棉重磅短袖 T 恤' },
@@ -113,10 +77,15 @@ export default function EcommerceStudio() {
   const ai = useAiConfig();
   const assetsStore = useAssets();
 
-  const [cat, setCat] = useState<'全部' | '商品图' | '模特图' | '组合工作流'>('全部');
+  const [cat, setCat] = useState<'全部' | EcomSection>('商品图');
   const [search, setSearch] = useState('');
   const [activeId, setActiveId] = useState<EcomToolId>('product-suite');
   const [rightTab, setRightTab] = useState<'results' | 'showcase'>('showcase');
+  const [endorseScene, setEndorseScene] = useState('居家客厅自然日光手持展示');
+  const [angleList, setAngleList] = useState<string[]>(['正面标准机位', '45° 黄金斜角', '侧面轮廓机位', '顶视俯拍机位']);
+  const [fabricType, setFabricType] = useState('重磅精梳棉 / 清晰织纹');
+  const [crossMarket, setCrossMarket] = useState('Amazon 北美 (EN · 2000×2000)');
+  const [podPatternMode, setPodPatternMode] = useState('四方连续无缝平铺 (300DPI)');
 
   // 共享上传状态
   const [productImgs, setProductImgs] = useState<string[]>([]);
@@ -187,10 +156,14 @@ export default function EcommerceStudio() {
 
   const activeTool = TOOLS.find((t) => t.id === activeId) || TOOLS[0];
   const filteredTools = TOOLS.filter((t) => {
-    if (cat !== '全部' && t.cat !== cat) return false;
-    if (search.trim() && !`${t.name} ${t.desc}`.toLowerCase().includes(search.trim().toLowerCase())) return false;
+    if (t.id === 'combo-workflow') return false;
+    if (search.trim()) {
+      return `${t.name} ${t.group} ${t.section} ${t.desc}`.toLowerCase().includes(search.trim().toLowerCase());
+    }
+    if (cat !== '全部' && t.section !== cat) return false;
     return true;
   });
+  const activeGroups = Array.from(new Set(filteredTools.map((t) => t.group)));
 
   const readFiles = async (files: FileList | null, setter: React.Dispatch<React.SetStateAction<string[]>>) => {
     if (!files?.length) return;
@@ -259,10 +232,10 @@ export default function EcommerceStudio() {
 
   // 构建每个工具独有的提示词并调用真实模型生成
   const runTool = async () => {
-    if (activeId === 'main-collage') {
-      await exportRealCollage();
-      return;
-    }
+      if (activeId === 'main-collage' || activeId === 'local-collage') {
+        await exportRealCollage();
+        return;
+      }
     setBusy(true);
     setRightTab('results');
     const name = productName.trim() || '高端电商核心商品';
@@ -347,11 +320,36 @@ export default function EcommerceStudio() {
           ratio: '3:4',
           prompt: `严格保持原图人物面部、发型、动作和服装细节完全一致，仅把背景自然替换为「${sceneTarget}」，背景景深虚化 ${sceneBlur}%，环境光影真实融合，${extraNote}`,
         }];
+      } else if (activeId === 'one-click-endorse') {
+        tasks = [{
+          label: `一键代言·${endorseScene.slice(0, 10)}`,
+          ratio: '3:4',
+          prompt: `真实生活方式商业代言摄影，真人手持并自然使用商品「${name}」，场景：${endorseScene}，柔和自然窗光，严格锁定商品外形与瓶身/包装细节，${extraNote}`,
+        }];
+      } else if (activeId === 'multi-angle' || activeId === 'three-view') {
+        const shots = activeId === 'three-view' ? ['标准正视图', '标准侧视图', '标准背视图'] : (angleList.length ? angleList : ['正面标准机位', '45° 黄金斜角']);
+        tasks = shots.map((ang) => ({
+          label: `${activeTool.name}·${ang}`,
+          ratio: '1:1',
+          prompt: `同一商品「${name}」的${ang}，纯白/浅灰商业棚拍背景，严格保持外形结构、颜色比例与材质完全一致，${extraNote}`,
+        }));
+      } else if (activeId === 'product-compose' || activeId === 'product-bg-swap' || activeId === 'one-click-selling' || activeId === 'product-detail-macro' || activeId === 'one-click-detail') {
+        tasks = [{
+          label: activeTool.name,
+          ratio: '1:1',
+          prompt: `商业电商「${activeTool.name}」：主体「${name}」，${activeTool.desc}，严格保留原商品结构、颜色与品牌细节，${extraNote}`,
+        }];
+      } else if (activeId === 'photo-to-flatlay' || activeId === 'apparel-variety' || activeId === 'flatlay-to-3d' || activeId === 'fabric-tryon' || activeId === 'material-enhance') {
+        tasks = [{
+          label: `${activeTool.name}·${fabricType.slice(0, 8)}`,
+          ratio: '3:4',
+          prompt: `服装电商「${activeTool.name}」：服装主体「${name}」，面料材质特征：${fabricType}，${activeTool.desc}，${extraNote}`,
+        }];
       } else {
         tasks = [{
-          label: `棚拍精修·${retouchSurface}`,
-          ratio: '1:1',
-          prompt: `高端商业产品棚拍精修：执行 ${retouchItems.join('、')}，底座材质：${retouchSurface}，主体：${name}，严格保留原商品形态与 Logo，${extraNote}`,
+          label: `${activeTool.name} (${activeTool.section})`,
+          ratio: activeTool.ratio || '1:1',
+          prompt: `专业电商「${activeTool.section} · ${activeTool.name}」：商品「${name}」，${activeTool.desc}${activeTool.section === '跨境上架' ? `，目标市场：${crossMarket}` : ''}${activeTool.section === '图片POD' ? `，印花工艺：${podPatternMode}` : ''}，严格锁定原商品结构与细节，${extraNote}`,
         }];
       }
 
@@ -428,39 +426,91 @@ export default function EcommerceStudio() {
       <input ref={prodFileRef} type="file" multiple accept="image/*" style={{ display: 'none' }} onChange={(e) => { readFiles(e.target.files, setProductImgs); e.target.value = ''; }} />
       <input ref={refFileRef} type="file" multiple accept="image/*" style={{ display: 'none' }} onChange={(e) => { readFiles(e.target.files, setRefImgs); e.target.value = ''; }} />
 
-      {/* 顶部标题 + 分类筛选 */}
-      <div className="ec-top-row">
-        <div>
-          <div className="small muted mono" style={{ letterSpacing: 0.6 }}>E-COMMERCE DESIGN STUDIO · {activeTool.workflowTag}</div>
-          <h1 className="page-title" style={{ margin: '4px 0 4px' }}>电商设计 · {activeTool.name}</h1>
-          <p className="page-sub" style={{ margin: 0 }}>{activeTool.desc}</p>
+      {/* 顶部标题 + 9 大设计板块切换（完整覆盖 156 项电商工具） */}
+      <div className="ec-top-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
+          <div>
+            <div className="small muted mono" style={{ letterSpacing: 0.6 }}>E-COMMERCE DESIGN STUDIO · {activeTool.section} / {activeTool.group} · {activeTool.workflowTag}</div>
+            <h1 className="page-title" style={{ margin: '4px 0 4px' }}>电商设计 · {activeTool.name}</h1>
+            <p className="page-sub" style={{ margin: 0 }}>{activeTool.desc}</p>
+          </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {activeTool.section === '平面设计' && (
+              <Link to="/design" className="btn primary" style={{ fontSize: 12.5 }}>打开全屏平面设计台精编 →</Link>
+            )}
+            {(activeId.includes('pack') || activeId === 'mat-ai-pack') && (
+              <Link to="/packaging" className="btn primary" style={{ fontSize: 12.5 }}>打开参数化包装刀版台 →</Link>
+            )}
+          </div>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {(['全部', '商品图', '模特图', '组合工作流'] as const).map((c) => (
-            <button key={c} className={`btn ${cat === c ? 'primary' : ''}`} style={{ borderRadius: 999, padding: '6px 14px' }} onClick={() => setCat(c)}>
-              {c === '全部' ? '全部功能' : c}
-            </button>
-          ))}
+          {ECOM_SECTIONS.map((sec) => {
+            const cnt = TOOLS.filter((t) => t.section === sec && t.id !== 'combo-workflow').length;
+            return (
+              <button
+                key={sec}
+                className={`btn ${cat === sec ? 'primary' : ''}`}
+                style={{ borderRadius: 999, padding: '5px 12px', fontSize: 12 }}
+                onClick={() => {
+                  setCat(sec);
+                  setSearch('');
+                  const first = TOOLS.find((t) => t.section === sec && t.id !== 'combo-workflow');
+                  if (first) setActiveId(first.id);
+                }}
+              >
+                {sec} <span className="num" style={{ opacity: 0.72, marginLeft: 3 }}>{cnt}</span>
+              </button>
+            );
+          })}
+          <button
+            className={`btn ${cat === '全部' ? 'primary' : ''}`}
+            style={{ borderRadius: 999, padding: '5px 12px', fontSize: 12 }}
+            onClick={() => setCat('全部')}
+          >
+            全部工具 <span className="num" style={{ opacity: 0.72, marginLeft: 3 }}>{TOOLS.length - 1}</span>
+          </button>
         </div>
       </div>
 
-      {/* 3 栏核心工作室布局：左 13 工具菜单 | 中 专属差异化工作流表单 | 右 可视化效果预览/真实成图 */}
+      {/* 3 栏核心工作室布局：左 9 板块 27 分组 156 工具树 | 中 专属工作流表单 | 右 各工具差异化可视化效果舞台 */}
       <div className="ec-layout">
-        {/* 左栏：功能列表 */}
+        {/* 左栏：分组功能列表 + 底部固定「组合工作流 / 我的生成记录」 */}
         <aside className="ec-nav-col">
-          <input className="input" style={{ marginBottom: 10, padding: '7px 10px' }} placeholder="🔍 搜索功能..." value={search} onChange={(e) => setSearch(e.target.value)} />
-          <div className="ec-tool-list">
-            {filteredTools.map((t) => (
-              <button
-                key={t.id}
-                className={`ec-tool-btn ${activeId === t.id ? 'on' : ''}`}
-                onClick={() => { setActiveId(t.id); setStatusMsg(''); }}
-              >
-                <span className="ic">{t.icon}</span>
-                <span className="nm">{t.name}</span>
-                <span className="tg">{t.workflowTag}</span>
-              </button>
-            ))}
+          <input className="input" style={{ marginBottom: 10, padding: '7px 10px' }} placeholder="搜索全部 156 项电商功能..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <div className="ec-tool-list" style={{ maxHeight: 590, overflowY: 'auto', paddingRight: 2 }}>
+            {activeGroups.map((grp) => {
+              const items = filteredTools.filter((t) => t.group === grp);
+              if (!items.length) return null;
+              return (
+                <div key={grp} style={{ marginBottom: 10 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 6px', fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+                    <span>{grp}</span>
+                    <span className="num">{items.length}</span>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                    {items.map((t) => (
+                      <button
+                        key={t.id}
+                        className={`ec-tool-btn ${activeId === t.id ? 'on' : ''}`}
+                        onClick={() => { setActiveId(t.id); setStatusMsg(''); }}
+                      >
+                        <span className="ic">{t.icon}</span>
+                        <span className="nm">{t.name}</span>
+                        <span className="tg">{t.workflowTag}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <button className={`ec-tool-btn ${activeId === 'combo-workflow' ? 'on' : ''}`} onClick={() => setActiveId('combo-workflow')}>
+              <span className="ic">⟐</span><span className="nm">组合工作流</span><span className="tg">5步全链</span>
+            </button>
+            <button className={`ec-tool-btn ${rightTab === 'results' ? 'on' : ''}`} onClick={() => setRightTab('results')}>
+              <span className="ic">◔</span><span className="nm">我的生成记录</span><span className="tg">{results.length}</span>
+            </button>
           </div>
         </aside>
 
@@ -700,6 +750,89 @@ export default function EcommerceStudio() {
             </div>
           )}
 
+          {(activeId === 'one-click-endorse' || activeId === 'product-compose' || activeId === 'product-bg-swap' || activeId === 'one-click-selling') && (
+            <>
+              {activeId === 'one-click-endorse' && renderUploadBlock('02', 'REFERENCE', '人物 / 姿势参考图（选填）', '上传理想代言人姿势或生活场景参考图，未上传则自动匹配高质感自然手持画面', refImgs, setRefImgs, refFileRef)}
+              <div className="ec-step-card">
+                <div className="ec-step-head">
+                  <div><span className="ec-step-num">{activeId === 'one-click-endorse' ? '03' : '02'}</span><span className="ec-step-eng">SCENE &amp; STYLE</span><strong className="ec-step-title">{activeTool.name}专属参数</strong></div>
+                </div>
+                <div className="ec-check-grid">
+                  {(activeId === 'one-click-endorse'
+                    ? ['居家客厅自然日光手持展示', '极简护肤梳妆台涂抹体验', '户外咖啡厅休闲种草实拍', '商业影棚纯色背景品牌代言']
+                    : activeId === 'one-click-selling'
+                      ? ['核心成分/参数气泡拆解', '前后实测对比卖点卡', '防水/防摔极端工况示意', '细节局部放大圈注标注']
+                      : ['莫兰迪洞石日光展台', '纯净白底柔和接触投影', '高端黑曜石倒影棚拍', '温暖原木桌自然家居光']
+                  ).map((opt) => (
+                    <button key={opt} className={`ec-opt-card ${endorseScene === opt ? 'on' : ''}`} onClick={() => setEndorseScene(opt)}>
+                      <strong>{opt}</strong>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {(activeId === 'multi-angle' || activeId === 'three-view' || activeId === 'product-detail-macro' || activeId === 'one-click-detail') && (
+            <div className="ec-step-card">
+              <div className="ec-step-head">
+                <div><span className="ec-step-num">02</span><span className="ec-step-eng">CAMERA ANGLES</span><strong className="ec-step-title">{activeId === 'three-view' ? '标准正 / 侧 / 背三视图比例锁定' : '勾选输出机位与微距特写节点'}</strong></div>
+              </div>
+              <div className="ec-check-grid">
+                {(activeId === 'product-detail-macro' || activeId === 'one-click-detail'
+                  ? ['拉丝金属/倒角微距', '透明玻璃/液体折射特写', '走线/接口/按键细节', '品牌浮雕/包装纹理特写']
+                  : ['正面标准机位', '45° 黄金斜角', '侧面轮廓机位', '顶视俯拍机位']
+                ).map((ang) => (
+                  <button key={ang} className={`ec-opt-card ${angleList.includes(ang) ? 'on' : ''}`} onClick={() => toggleIn(angleList, ang, setAngleList)}>
+                    <strong>{ang}</strong>
+                    <span className="small muted">保持结构与材质 100% 统一</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(activeId === 'photo-to-flatlay' || activeId === 'apparel-variety' || activeId === 'flatlay-to-3d' || activeId === 'fabric-tryon' || activeId === 'material-enhance') && (
+            <div className="ec-step-card">
+              <div className="ec-step-head">
+                <div><span className="ec-step-num">02</span><span className="ec-step-eng">APPAREL ENGINE</span><strong className="ec-step-title">{activeTool.name} · 面料与廓形控制</strong></div>
+              </div>
+              <div className="ec-check-grid">
+                {['重磅精梳棉 / 清晰织纹', '法式亚麻 / 自然垂坠褶皱', '真丝缎面 / 柔和流动光泽', '双面羊绒呢 / 细腻绒感'].map((fb) => (
+                  <button key={fb} className={`ec-opt-card ${fabricType === fb ? 'on' : ''}`} onClick={() => setFabricType(fb)}>
+                    <strong>{fb}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTool.section === '图片POD' && (
+            <div className="ec-step-card">
+              <div className="ec-step-head">
+                <div><span className="ec-step-num">02</span><span className="ec-step-eng">POD PRINT ENGINE</span><strong className="ec-step-title">{activeTool.name} · 印花与履约参数</strong></div>
+              </div>
+              <div className="ec-check-grid">
+                {['四方连续无缝平铺 (300DPI)', '透明底无白边直喷 PNG', '全幅满印热转印版型', '多载体样机自动贴合 (T恤/杯/抱枕)'].map((m) => (
+                  <button key={m} className={`ec-opt-card ${podPatternMode === m ? 'on' : ''}`} onClick={() => setPodPatternMode(m)}><strong>{m}</strong></button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTool.section === '跨境上架' && (
+            <div className="ec-step-card">
+              <div className="ec-step-head">
+                <div><span className="ec-step-num">02</span><span className="ec-step-eng">CROSS-BORDER SPEC</span><strong className="ec-step-title">目标跨境站点与本地化规范</strong></div>
+              </div>
+              <div className="ec-check-grid">
+                {['Amazon 北美 (EN · 2000×2000)', 'Amazon 欧洲站 (DE/FR/ES)', 'TikTok Shop 东南亚/美区', 'Shopify 独立站品牌视觉'].map((mk) => (
+                  <button key={mk} className={`ec-opt-card ${crossMarket === mk ? 'on' : ''}`} onClick={() => setCrossMarket(mk)}><strong>{mk}</strong></button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {activeId === 'studio-retouch' && (
             <div className="ec-step-card">
               <div className="ec-step-head">
@@ -781,73 +914,225 @@ export default function EcommerceStudio() {
               <div className="ec-showcase-box">
                 <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 14.5, marginBottom: 12 }}>{activeTool.name} · 专属版式效果示例</div>
 
-                {/* 1. 电商详情页 & 详情图复刻：真实竖向多屏长图详情排版 */}
-                {(activeId === 'detail-page' || activeId === 'detail-clone') ? (
-                  <div style={{ maxHeight: 460, overflowY: 'auto', borderRadius: 12, border: '1px solid var(--line)', background: '#fff', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {[
-                      { tag: `01 首屏核心卖点 · ${detailWidth}`, img: '/ecommerce/ecom-poster.jpg', cap: `${detailStyle} · 高点击率首屏主视觉` },
-                      { tag: '02 材质工艺微距特写', img: '/ecommerce/ecom-detail.jpg', cap: '微距滴管折射质感 + 核心成分卖点拆解' },
-                      { tag: '03 多场景使用氛围', img: '/ecommerce/ecom-scene.jpg', cap: '极简大理石卫浴日光实景 · 真实代入感' },
-                      { tag: '04 极简白底与规格参数', img: '/ecommerce/ecom-white.jpg', cap: '洁净棚拍无阴影 + 净含量/保质期/质检承诺' },
-                    ].map((s) => (
-                      <div key={s.tag} style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)' }}>
-                        <span className="ec-demo-tag">{s.tag}</span>
-                        <img src={s.img} alt={s.tag} style={{ width: '100%', height: 155, objectFit: 'cover', display: 'block' }} />
-                        <div style={{ padding: '6px 10px', fontSize: 11.5, color: '#52525b', background: '#fafafa' }}>{s.cap}</div>
+                {/* 按 activeTool.showcase 自动分发 15 套差异化可视化示意舞台，覆盖全部 156 项工具 */}
+                {activeTool.showcase === 'detail-strip' ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: '0.32fr 0.06fr 1fr', gap: 8, alignItems: 'center', background: '#f8fafc', borderRadius: 14, padding: 12, border: '1px solid var(--line)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {['/ecommerce/ecom-orig.jpg', '/ecommerce/ecom-white.jpg', '/ecommerce/ecom-detail.jpg'].map((u, idx) => (
+                        <div key={idx} style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--line)', background: '#fff' }}>
+                          {idx === 0 && <span className="ec-demo-tag">原图</span>}
+                          <img src={u} alt="" style={{ width: '100%', height: 78, objectFit: 'cover', display: 'block' }} />
+                        </div>
+                      ))}
+                      <div style={{ textAlign: 'center', fontSize: 10.5, fontWeight: 600, color: '#52525b' }}>上传产品图</div>
+                    </div>
+                    <div style={{ textAlign: 'center', fontSize: 18, color: '#94a3b8' }}>→</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+                      {[
+                        { tag: `01 首屏 · ${detailWidth}`, img: '/ecommerce/ecom-poster.jpg' },
+                        { tag: '02 卖点拆解', img: '/ecommerce/ecom-black.jpg' },
+                        { tag: '03 AI 作品', img: '/ecommerce/ecom-scene.jpg' },
+                        { tag: '04 材质微距', img: '/ecommerce/ecom-detail.jpg' },
+                        { tag: '05 场景体验', img: '/ecommerce/ecom-model2.jpg' },
+                        { tag: '06 规范规格', img: '/ecommerce/ecom-white.jpg' },
+                      ].map((s) => (
+                        <div key={s.tag} style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--line)' }}>
+                          <span className="ec-demo-tag" style={{ fontSize: 9.5 }}>{s.tag}</span>
+                          <img src={s.img} alt={s.tag} style={{ width: '100%', height: 118, objectFit: 'cover', display: 'block' }} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : activeTool.showcase === 'hero-banner' ? (
+                  /* 2. 商品主图：高转化营销主图横卡（1:1 对齐标杆红框） */
+                  <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid var(--line)', background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)', padding: 18, display: 'grid', gridTemplateColumns: '0.95fr 1.15fr', gap: 16, alignItems: 'center' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div style={{ fontSize: 24, fontWeight: 800, color: '#ea580c', lineHeight: 1.2 }}>商品主图<br />一键生成</div>
+                      <div style={{ fontSize: 12.5, color: '#7c2d12', fontWeight: 500 }}>海量版式 · 高转化 · {mainBadge}</div>
+                      <span style={{ alignSelf: 'flex-start', padding: '5px 14px', borderRadius: 999, background: '#dc2626', color: '#fff', fontSize: 12, fontWeight: 700 }}>
+                        爆款主图规范
+                      </span>
+                    </div>
+                    <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', background: '#fff', border: '1px solid rgba(0,0,0,0.06)', padding: 10, boxShadow: '0 10px 24px rgba(15,23,42,0.08)' }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: '#111113', marginBottom: 6 }}>{mainHeadline || '商业旗舰 · 沉浸质感'}</div>
+                      <img src="/ecommerce/ecom-white.jpg" alt="商品主图" style={{ width: '100%', height: 156, objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+                        <span style={{ fontSize: 11, color: '#15803d', fontWeight: 600 }}>✓ 多平台合规尺寸</span>
+                        <span style={{ padding: '2px 10px', borderRadius: 999, background: '#dc2626', color: '#fff', fontSize: 12, fontWeight: 700 }}>高点击首图</span>
+                      </div>
+                    </div>
+                  </div>
+                ) : activeTool.showcase === 'ctr-close' ? (
+                  /* 3. 商品直通车图：大画幅高点击率特写构图舞台（1:1 对齐标杆红框） */
+                  <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid var(--line)', background: '#f4f4f5', padding: 12 }}>
+                    <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--line)' }}>
+                      <span className="ec-demo-tag">{ctrTheme} · 高点击 CTR</span>
+                      <span style={{ position: 'absolute', top: 8, right: 8, background: '#111113', color: '#fff', fontSize: 10.5, padding: '3px 9px', borderRadius: 999, zIndex: 2 }}>AI 作品</span>
+                      <img src="/ecommerce/ecom-model2.jpg" alt="商品直通车图" style={{ width: '100%', height: 278, objectFit: 'cover', objectPosition: 'center 20%', display: 'block' }} />
+                    </div>
+                    <div style={{ textAlign: 'center', fontSize: 11.5, color: '#52525b', marginTop: 8 }}>
+                      七分身居中 / 上半身特写 / 黄金三分构图 · 7 大高点击率直通车构图
+                    </div>
+                  </div>
+                ) : activeTool.showcase === 'endorse' ? (
+                  /* 4. 一键代言图：真人生活方式代言大片（1:1 对齐标杆红框） */
+                  <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid var(--line)', background: '#fafaf9', padding: 12 }}>
+                    <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--line)' }}>
+                      <span className="ec-demo-tag">原图融合</span>
+                      <span style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(255,255,255,0.92)', color: '#111113', fontSize: 10.5, fontWeight: 600, padding: '3px 9px', borderRadius: 999, zIndex: 2 }}>AI 作品</span>
+                      <img src="/ecommerce/ecom-scene.jpg" alt="一键代言图" style={{ width: '100%', height: 276, objectFit: 'cover', display: 'block' }} />
+                    </div>
+                    <div style={{ textAlign: 'center', fontSize: 11.5, color: '#52525b', marginTop: 8 }}>
+                      真人使用中，一键出代言图 · 当前场景：{endorseScene}
+                    </div>
+                  </div>
+                ) : activeTool.showcase === 'collage-live' ? (
+                  /* 5. 主图拼图：左 3 竖图原材 -> 右实时响应版式拼图（1:1 对齐标杆红框） */
+                  <div style={{ display: 'grid', gridTemplateColumns: '0.88fr 0.08fr 1.12fr', gap: 8, alignItems: 'center', background: '#fff7ed', padding: 14, borderRadius: 14, border: '1px solid var(--line)' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5 }}>
+                      {[productImgs[0] || '/ecommerce/ecom-model2.jpg', productImgs[1] || '/ecommerce/ecom-poster.jpg', productImgs[2] || '/ecommerce/ecom-scene.jpg'].map((s, i) => (
+                        <div key={i} style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.08)' }}>
+                          {i === 0 && <span className="ec-demo-tag" style={{ fontSize: 9.5 }}>原图</span>}
+                          <img src={s} alt="" style={{ width: '100%', height: 148, objectFit: 'cover', display: 'block' }} />
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ textAlign: 'center', fontSize: 18, color: '#f97316', fontWeight: 700 }}>→</div>
+                    <div style={{ background: collageBg, padding: Math.min(12, collageGap + 4), borderRadius: 12, border: '1px solid var(--line)', boxShadow: '0 8px 20px rgba(15,23,42,0.08)' }}>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: collageLayout === '2col' ? '1fr 1fr' : collageLayout === '6grid' ? 'repeat(3, 1fr)' : '1fr 1fr',
+                          gap: Math.min(10, collageGap),
+                        }}
+                      >
+                        {[
+                          productImgs[0] || '/ecommerce/ecom-model2.jpg',
+                          productImgs[1] || '/ecommerce/ecom-scene.jpg',
+                          productImgs[2] || '/ecommerce/ecom-detail.jpg',
+                          productImgs[3] || '/ecommerce/ecom-white.jpg',
+                          ...(collageLayout === '6grid' ? ['/ecommerce/ecom-black.jpg', '/ecommerce/ecom-poster.jpg'] : []),
+                        ]
+                          .slice(0, collageLayout === '2col' ? 2 : collageLayout === '3hero' ? 3 : collageLayout === '6grid' ? 6 : 4)
+                          .map((src, i) => (
+                            <div
+                              key={i}
+                              style={{
+                                gridRow: collageLayout === '3hero' && i === 0 ? 'span 2' : undefined,
+                                borderRadius: Math.min(14, collageRadius),
+                                overflow: 'hidden',
+                                aspectRatio: collageLayout === '3hero' && i === 0 ? 'auto' : '1 / 1',
+                              }}
+                            >
+                              <img src={src} alt={`拼图${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (activeTool.showcase === 'three-view' || activeTool.showcase === 'multi-angle') ? (
+                  /* 6. 多视角 / 三视图 / 微距细节：专属 3~4 机位规范展示 */
+                  <div style={{ display: 'grid', gridTemplateColumns: activeId === 'three-view' ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)', gap: 8 }}>
+                    {(activeId === 'three-view'
+                      ? [
+                          { t: '正视图 Front', img: '/ecommerce/ecom-white.jpg' },
+                          { t: '侧视图 Side', img: '/ecommerce/ecom-orig.jpg' },
+                          { t: '背视图 Back', img: '/ecommerce/ecom-black.jpg' },
+                        ]
+                      : [
+                          { t: '01 质感微距', img: '/ecommerce/ecom-detail.jpg' },
+                          { t: '02 45° 斜视', img: '/ecommerce/ecom-poster.jpg' },
+                          { t: '03 局部高光', img: '/ecommerce/ecom-black.jpg' },
+                          { t: '04 场景特写', img: '/ecommerce/ecom-scene.jpg' },
+                        ]
+                    ).map((c) => (
+                      <div key={c.t} style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)', background: '#fff' }}>
+                        <span className="ec-demo-tag">{c.t}</span>
+                        <img src={c.img} alt={c.t} style={{ width: '100%', height: activeId === 'three-view' ? 190 : 140, objectFit: 'cover', display: 'block' }} />
                       </div>
                     ))}
                   </div>
-                ) : (activeId === 'main-image' || activeId === 'ztc-ad' || activeId === 'cover-edit') ? (
-                  /* 2. 商品主图 / 直通车测图 / 修改封面：多平台比例 + 角标卖点实拍对比 */
+                ) : activeTool.showcase === 'pod-pattern' ? (
+                  /* POD 印花专属：提取/四方连续平铺 -> 实穿样机贴合预览 */
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.12fr 1fr', gap: 10, alignItems: 'center', background: '#f8fafc', padding: 14, borderRadius: 14, border: '1px solid var(--line)' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: 8, borderRadius: 10, background: '#fff', border: '1px dashed var(--line)' }}>
+                      {[0, 1, 2, 3].map((k) => (
+                        <img key={k} src="/ecommerce/ecom-detail.jpg" alt="" style={{ width: '100%', height: 92, objectFit: 'cover', borderRadius: 6 }} />
+                      ))}
+                    </div>
+                    <div style={{ textAlign: 'center', fontSize: 18, color: '#0284c7', fontWeight: 700 }}>→</div>
+                    <div className="ec-demo-orig">
+                      <span className="ec-demo-tag">{activeTool.name} · 300DPI</span>
+                      <img src="/packaging-thumbs/tshirt_mockup-white.png" alt={activeTool.name} style={{ height: 204, objectFit: 'contain', background: '#fff' }} />
+                    </div>
+                  </div>
+                ) : activeTool.showcase === 'crossborder-aplus' ? (
+                  /* 跨境 A+ / 横幅宽屏专属展示 */
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#f8fafc', padding: 12, borderRadius: 14, border: '1px solid var(--line)' }}>
+                    <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)' }}>
+                      <span className="ec-demo-tag">{crossMarket} · 宽屏 A+ 模块</span>
+                      <img src="/interior/after-vintage.jpg" alt="" style={{ width: '100%', height: 150, objectFit: 'cover', display: 'block' }} />
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                      {[
+                        { t: '01 Pure White 85%', img: '/ecommerce/ecom-white.jpg' },
+                        { t: '02 Lifestyle Scene', img: '/ecommerce/ecom-scene.jpg' },
+                        { t: '03 Feature Spec', img: '/ecommerce/ecom-poster.jpg' },
+                      ].map((c) => (
+                        <div key={c.t} style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--line)' }}>
+                          <span className="ec-demo-tag" style={{ fontSize: 9.5 }}>{c.t}</span>
+                          <img src={c.img} alt="" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : activeTool.showcase === 'copy-spec' ? (
+                  /* 文案 / 尺码 / 参数 / 投前合规质检卡 */
+                  <div style={{ background: '#ffffff', border: '1px solid var(--line)', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}>
+                      <strong style={{ fontSize: 13.5 }}>{activeTool.name} · 结构化输出示意</strong>
+                      <span className="tag ok">{activeTool.workflowTag}</span>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 12, alignItems: 'center', padding: 10, borderRadius: 10, background: 'var(--card-2)' }}>
+                      <img src="/ecommerce/ecom-white.jpg" alt="" style={{ width: 110, height: 110, borderRadius: 8, objectFit: 'cover' }} />
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12 }}>
+                        <div><b>核心标题/合规项：</b>自动提取高权重类目词与结构化规格参数</div>
+                        <div className="muted">✓ 主体占比 ≥ 80% · 无违禁水印 · 清晰对比层级</div>
+                        <div className="muted">✓ 支持一键复制文案或生成标准尺寸/参数信息图</div>
+                      </div>
+                    </div>
+                  </div>
+                ) : activeTool.showcase === 'before-after' ? (
+                  /* 前后对比转译舞台（爆款复刻 / 服装转化 / AI改图 / 换景 / 精修） */
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.12fr 1fr', gap: 8, alignItems: 'center', background: '#f8fafc', padding: 12, borderRadius: 14, border: '1px solid var(--line)' }}>
+                    <div className="ec-demo-orig">
+                      <span className="ec-demo-tag">原始素材</span>
+                      <img src={p0} alt="原图" style={{ height: 224, objectFit: 'cover' }} />
+                    </div>
+                    <div style={{ textAlign: 'center', fontSize: 18, color: '#0284c7', fontWeight: 700 }}>→</div>
+                    <div className="ec-demo-orig">
+                      <span className="ec-demo-tag">{activeTool.name} · AI 作品</span>
+                      <img src={activeId.includes('white') || activeId.includes('flatlay') ? '/ecommerce/ecom-white.jpg' : activeId.includes('model') || activeId.includes('tryon') || activeId.includes('swap') ? '/ecommerce/ecom-model2.jpg' : '/ecommerce/ecom-poster.jpg'} alt={activeTool.name} style={{ height: 224, objectFit: 'cover' }} />
+                    </div>
+                  </div>
+                ) : activeTool.showcase === 'quad-grid' ? (
+                  /* 8. 修改封面 / 商品合成 / 换背景 / 一键卖点图 */
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                     {[
-                      { badge: activeId === 'ztc-ad' ? ctrTheme : mainBadge, ratioLbl: '天猫/京东 1:1', img: '/ecommerce/ecom-white.jpg', title: mainHeadline || ctrTitle || '极简纯净白底首图' },
-                      { badge: '高转化测图', ratioLbl: '小红书 3:4', img: '/ecommerce/ecom-poster.jpg', title: '日光洞石杂志质感首图' },
-                      { badge: '暗黑强对比', ratioLbl: '直通车 CTR', img: '/ecommerce/ecom-black.jpg', title: '高反差吸睛主视觉' },
-                      { badge: coverTargetRatio, ratioLbl: '场景首图', img: '/ecommerce/ecom-scene.jpg', title: '真实生活场景高点击版' },
+                      { badge: activeTool.workflowTag, ratioLbl: '极简白底', img: '/ecommerce/ecom-white.jpg', title: '纯净棚拍构图' },
+                      { badge: '高转化版', ratioLbl: '洞石日光', img: '/ecommerce/ecom-poster.jpg', title: '核心卖点视觉' },
+                      { badge: '暗黑强对比', ratioLbl: '高反差', img: '/ecommerce/ecom-black.jpg', title: '质感细节聚焦' },
+                      { badge: coverTargetRatio, ratioLbl: '场景融合', img: '/ecommerce/ecom-scene.jpg', title: '真实光影置景' },
                     ].map((card) => (
                       <div key={card.ratioLbl} style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--card-2)' }}>
                         <span className="ec-demo-tag">{card.ratioLbl}</span>
                         <span style={{ position: 'absolute', top: 6, right: 6, background: '#141416', color: '#fff', fontSize: 10, padding: '2px 7px', borderRadius: 6, zIndex: 2 }}>{card.badge}</span>
-                        <img src={card.img} alt={card.title} style={{ width: '100%', height: 150, objectFit: 'cover', display: 'block' }} />
+                        <img src={card.img} alt={card.title} style={{ width: '100%', height: 142, objectFit: 'cover', display: 'block' }} />
                         <div style={{ padding: '7px 9px', fontSize: 11.5, fontWeight: 600 }}>{card.title}</div>
                       </div>
                     ))}
                   </div>
-                ) : activeId === 'main-collage' ? (
-                  /* 3. 主图拼图：实时响应左侧拼图网格/间距/圆角/底色 */
-                  <div style={{ background: collageBg, padding: collageGap + 6, borderRadius: 14, border: '1px solid var(--line)' }}>
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: collageLayout === '2col' ? '1fr 1fr' : collageLayout === '6grid' ? 'repeat(3, 1fr)' : '1fr 1fr',
-                        gap: collageGap,
-                      }}
-                    >
-                      {[
-                        productImgs[0] || '/ecommerce/ecom-poster.jpg',
-                        productImgs[1] || '/ecommerce/ecom-scene.jpg',
-                        productImgs[2] || '/ecommerce/ecom-detail.jpg',
-                        productImgs[3] || '/ecommerce/ecom-white.jpg',
-                        ...(collageLayout === '6grid' ? ['/ecommerce/ecom-black.jpg', '/ecommerce/ecom-model2.jpg'] : []),
-                      ]
-                        .slice(0, collageLayout === '2col' ? 2 : collageLayout === '3hero' ? 3 : collageLayout === '6grid' ? 6 : 4)
-                        .map((src, i) => (
-                          <div
-                            key={i}
-                            style={{
-                              gridRow: collageLayout === '3hero' && i === 0 ? 'span 2' : undefined,
-                              borderRadius: collageRadius,
-                              overflow: 'hidden',
-                              aspectRatio: collageLayout === '3hero' && i === 0 ? 'auto' : '1 / 1',
-                            }}
-                          >
-                            <img src={src} alt={`拼图${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                ) : activeId === 'sku-grid' ? (
+                ) : activeTool.showcase === 'sku-matrix' ? (
                   /* 4. 商品 SKU 图：实时响应左侧 skuRows 规格清单 */
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                     {skuRows.map((row, idx) => {
@@ -863,31 +1148,7 @@ export default function EcommerceStudio() {
                       );
                     })}
                   </div>
-                ) : (activeId === 'model-tryon' || activeId === 'model-scene') ? (
-                  /* 5. 模特上身图 / 模特换景：时尚模特全身大片对比 */
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.15fr', gap: 10 }}>
-                    <div className="ec-demo-orig">
-                      <span className="ec-demo-tag">{activeId === 'model-scene' ? '原模特实拍' : '商品原图'}</span>
-                      <img src={productImgs[0] || '/ecommerce/ecom-orig.jpg'} alt="原图" />
-                    </div>
-                    <div className="ec-demo-orig" style={{ aspectRatio: '4 / 5' }}>
-                      <span className="ec-demo-tag">{activeId === 'model-scene' ? `换景 · ${sceneTarget.slice(0, 8)}` : `AI 试穿 · ${modelPersona.slice(0, 6)}`}</span>
-                      <img src="/ecommerce/ecom-model2.jpg" alt="模特上身效果" />
-                    </div>
-                  </div>
-                ) : (activeId === 'viral-clone' || activeId === 'studio-retouch') ? (
-                  /* 6. 爆款图复刻 / 棚拍精修：前后精修大片 1:1 对比 */
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                    <div className="ec-demo-orig">
-                      <span className="ec-demo-tag">实拍原图</span>
-                      <img src={p0} alt="原图" />
-                    </div>
-                    <div className="ec-demo-orig">
-                      <span className="ec-demo-tag">{activeId === 'viral-clone' ? `爆款复刻 · 锁形 ${cloneStructLock}%` : '4K 棚拍光影精修'}</span>
-                      <img src={activeId === 'viral-clone' ? '/ecommerce/ecom-black.jpg' : '/ecommerce/ecom-poster.jpg'} alt="精修后" />
-                    </div>
-                  </div>
-                ) : activeId === 'combo-workflow' ? (
+                ) : activeTool.showcase === 'workflow-chain' ? (
                   /* 7. 组合工作流：5 步全自动上新流水线卡片 */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {[

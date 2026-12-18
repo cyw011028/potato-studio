@@ -25,15 +25,28 @@ type QuickProvider = {
   model: string;
 };
 
+type CliEngineStatus = {
+  engine: 'claude' | 'codex';
+  installed: boolean;
+  path: string | null;
+  version: string;
+  loggedIn: boolean;
+  authMode: 'subscription' | 'apikey' | 'none';
+  authLabel: string;
+  ready: boolean;
+  installCmd: string;
+  loginCmd: string;
+};
+
 const QUICK_APIS: QuickProvider[] = [
-  { id: 'muse-local', label: 'Muse Spark (本机免费)', format: 'openai', baseUrl: '/pool-api/v1', model: 'muse-spark' },
+  { id: 'local-codex', label: 'Codex 本机会员额度 (CLI)', format: 'openai', baseUrl: 'local-cli://codex', model: 'local-cli::codex' },
+  { id: 'local-claude', label: 'Claude 本机会员额度 (CLI)', format: 'anthropic', baseUrl: 'local-cli://claude', model: 'local-cli::claude' },
   { id: 'deepseek', label: 'DeepSeek', format: 'openai', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
   { id: 'kimi', label: 'Kimi (月之暗面)', format: 'openai', baseUrl: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-128k' },
   { id: 'glm', label: '智谱 GLM', format: 'openai', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-plus' },
   { id: 'gemini', label: 'Google Gemini', format: 'gemini', baseUrl: 'https://generativelanguage.googleapis.com', model: 'gemini-2.5-pro' },
-  { id: 'antigravity', label: 'Antigravity', format: 'openai', baseUrl: 'http://127.0.0.1:8045/v1', model: 'gemini-2.5-pro' },
-  { id: 'tela', label: 'Tela 接口', format: 'openai', baseUrl: 'https://api.tela.ai/v1', model: 'tela-video' },
-  { id: 'anthropic', label: 'Anthropic 官方 API', format: 'anthropic', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5' },
+  { id: 'anthropic', label: 'Anthropic 官方 API', format: 'anthropic', baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-6' },
+  { id: 'ollama', label: '本机 Ollama', format: 'openai', baseUrl: 'http://127.0.0.1:11434/v1', model: 'qwen2.5:14b' },
   { id: 'custom', label: '自定义填写', format: 'openai', baseUrl: '', model: '' },
 ];
 
@@ -74,6 +87,10 @@ export default function WishPoolDrawer({
   const [messages, setMessages] = useState<WishMessage[]>([]);
   const [online, setOnline] = useState(true);
   const [museBadge, setMuseBadge] = useState('');
+  const [cliMap, setCliMap] = useState<{ claude?: CliEngineStatus; codex?: CliEngineStatus }>({});
+  const [cliTip, setCliTip] = useState('');
+  const [customCliPath, setCustomCliPath] = useState('');
+  const [useSubMode, setUseSubMode] = useState(true);
 
   // 添加模型表单
   const [apiKey, setApiKey] = useState('');
@@ -89,23 +106,33 @@ export default function WishPoolDrawer({
     if (initialPrompt) setInput((prev) => (prev ? `${prev} ${initialPrompt}` : initialPrompt));
   }, [initialPrompt]);
 
+  const refreshCliStatus = async () => {
+    try {
+      const r: any = await agentApi.cliStatus();
+      if (r?.ok) setCliMap({ claude: r.claude, codex: r.codex });
+    } catch { /* ignore */ }
+  };
+
   useEffect(() => {
     if (!open) return;
     fetch('/agent-api/health')
       .then((r) => setOnline(r.ok))
       .catch(() => setOnline(false));
+    refreshCliStatus();
     fetch('/protocol-api/health')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         const acc = (d?.accounts || []).find((a: any) => a.logged_in && !a.auth_failed);
-        setMuseBadge(acc ? `Muse 已连 · ${acc.name}` : '');
+        setMuseBadge(acc ? `账号池已连 · ${acc.name}` : '');
       })
       .catch(() => {});
   }, [open]);
 
   if (!open) return null;
 
-  const activeTextModel = ai.textModel || ai.model || 'muse-local::muse-spark';
+  const curCli = cliMap[engine];
+  const activeTextModel = ai.textModel || ai.model || `local-cli::${engine}`;
+  const isUsingCliSub = useSubMode && (activeTextModel.startsWith('local-cli::') || Boolean(curCli?.ready));
 
   const resolveUpstream = (ref: string) => {
     if (!ref || /muse-spark|muse-local/i.test(ref)) {
@@ -148,15 +175,17 @@ export default function WishPoolDrawer({
           }
         : undefined;
       const upstream = resolveUpstream(activeTextModel);
+      const runCli = activeTextModel === `local-cli::${engine}` || (useSubMode && Boolean(curCli?.ready) && (!upstream || upstream.id === 'muse-local'));
       const r: any = await agentApi.turn({
         engine,
         text,
         thinking,
-        model: upstream?.model || activeTextModel,
-        upstream,
+        useLocalCli: runCli,
+        model: runCli ? `local-cli::${engine}` : (upstream?.model || activeTextModel),
+        upstream: runCli ? undefined : upstream,
         canvasContext,
         json: true,
-        fallbackMuse: true,
+        fallbackMuse: !runCli,
       });
       if (r?.ok === false) throw new Error(r.error || 'Agent 返回异常');
       setMessages((m) => [
@@ -243,16 +272,45 @@ export default function WishPoolDrawer({
   };
 
   const applyQuickApi = (p: QuickProvider) => {
+    if (p.id === 'local-codex' || p.id === 'local-claude') {
+      const targetEng: WishEngine = p.id === 'local-claude' ? 'claude' : 'codex';
+      setEngine(targetEng);
+      setUseSubMode(true);
+      ai.update({ textModel: `local-cli::${targetEng}`, model: `local-cli::${targetEng}` });
+      setModelStatus(`已切换为本机 ${targetEng === 'claude' ? 'Claude Code' : 'OpenAI Codex'} 订阅会员直连 ✓`);
+      setTimeout(() => setView('chat'), 350);
+      return;
+    }
+    setUseSubMode(false);
     setApiFormat(p.format);
     setBaseUrl(p.baseUrl);
     setModelName(p.model);
     setCustomName(p.id === 'custom' ? '' : p.label);
-    if (p.id === 'muse-local') {
-      ai.update({ textModel: 'muse-local::muse-spark', model: 'muse-local::muse-spark' });
-      setModelStatus('已切换至本机免费 Muse Spark，无需 API Key 即可直接对话 ✓');
-      setTimeout(() => setView('chat'), 450);
-    } else {
-      setModelStatus(`已填充 ${p.label} 模板，填入 API Key 即可测试并保存`);
+    setModelStatus(`已填充 ${p.label} 模板，填入 API Key 即可测试并保存`);
+  };
+
+  const triggerCliAction = async (kind: 'login' | 'install') => {
+    setCliTip(kind === 'login' ? '正在终端打开官方会员登录窗口…' : '正在终端启动官方 CLI 安装…');
+    try {
+      const r: any = kind === 'login' ? await agentApi.cliLogin(engine) : await agentApi.cliInstall(engine);
+      setCliTip(r?.message || r?.error || '已发送终端命令');
+      setTimeout(refreshCliStatus, 1800);
+    } catch (e: any) {
+      setCliTip(`操作失败：${e?.message || e}`);
+    }
+  };
+
+  const saveCustomCliPath = async () => {
+    try {
+      const r: any = await agentApi.cliSelectPath(engine, customCliPath.trim());
+      if (r?.ok) {
+        setCliTip(`已保存 ${engine} CLI 路径 ✓`);
+        refreshCliStatus();
+      } else {
+        setCliTip(r?.error || '路径保存失败');
+      }
+    } catch (e: any) {
+      setCliTip(e?.message || '路径保存失败');
     }
   };
 
@@ -325,16 +383,61 @@ export default function WishPoolDrawer({
         </div>
       </div>
 
-      {/* Claude / Codex 引擎切换 */}
+      {/* Claude / Codex 会员引擎切换 */}
       <div className="wp-eng-tabs">
-        <button className={engine === 'claude' ? 'on' : ''} onClick={() => setEngine('claude')}>✦ Claude</button>
-        <button className={engine === 'codex' ? 'on' : ''} onClick={() => setEngine('codex')}>◫ Codex</button>
+        <button
+          className={engine === 'claude' ? 'on' : ''}
+          onClick={() => {
+            setEngine('claude');
+            if (activeTextModel.startsWith('local-cli::')) ai.update({ textModel: 'local-cli::claude', model: 'local-cli::claude' });
+          }}
+        >
+          ✦ Claude {cliMap.claude?.ready ? '· 会员' : ''}
+        </button>
+        <button
+          className={engine === 'codex' ? 'on' : ''}
+          onClick={() => {
+            setEngine('codex');
+            if (activeTextModel.startsWith('local-cli::')) ai.update({ textModel: 'local-cli::codex', model: 'local-cli::codex' });
+          }}
+        >
+          ◫ Codex {cliMap.codex?.ready ? '· 会员' : ''}
+        </button>
       </div>
+
+      {/* 本机 Claude / Codex 会员额度直连状态条 */}
+      <div style={{ padding: '7px 12px', borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, fontSize: 11.5, background: 'var(--card-2)' }}>
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: curCli?.ready ? '#15803d' : 'var(--muted)' }}>
+          {curCli?.ready
+            ? `● ${curCli.authLabel}已就绪`
+            : curCli?.installed
+              ? `◐ 已装 ${engine} CLI · 待登录会员`
+              : curCli?.loggedIn
+                ? `◐ 已有 ${curCli.authLabel}凭证 · 缺 ${engine} CLI`
+                : `○ 未检测到本机 ${engine === 'claude' ? 'Claude Code' : 'Codex'} CLI`}
+        </span>
+        <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+          {!curCli?.installed && (
+            <button type="button" onClick={() => triggerCliAction('install')} style={{ fontSize: 11, padding: '2px 7px', borderRadius: 6, border: '1px solid var(--line)', background: 'var(--card)', color: 'var(--text)', cursor: 'pointer' }}>
+              装 CLI
+            </button>
+          )}
+          {curCli?.installed && !curCli?.loggedIn && (
+            <button type="button" onClick={() => triggerCliAction('login')} style={{ fontSize: 11, padding: '2px 7px', borderRadius: 6, border: '1px solid var(--line)', background: 'var(--cta-bg)', color: 'var(--cta-fg)', cursor: 'pointer' }}>
+              登录会员
+            </button>
+          )}
+          <button type="button" title="重新检测本机 CLI 与会员状态" onClick={refreshCliStatus} style={{ fontSize: 11, padding: '2px 6px', borderRadius: 6, border: '1px solid var(--line)', background: 'var(--card)', color: 'var(--muted)', cursor: 'pointer' }}>
+            ↻
+          </button>
+        </div>
+      </div>
+      {cliTip && <div style={{ padding: '5px 12px', fontSize: 11, color: '#0284c7', borderBottom: '1px solid var(--line)', background: 'var(--card)' }}>{cliTip}</div>}
 
       {/* 当前模型条 */}
       <div className="wp-model-bar">
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 230 }}>
-          ⚙ 模型: <b>{activeTextModel === 'muse-local::muse-spark' ? 'Muse Spark (本机免费)' : activeTextModel}</b>
+          ⚙ 模型: <b>{isUsingCliSub ? `${engine === 'claude' ? 'Claude Code' : 'OpenAI Codex'} 本机会员额度` : activeTextModel === 'muse-local::muse-spark' ? 'Muse Spark (本机)' : activeTextModel}</b>
         </span>
         <button onClick={() => setView(view === 'model' ? 'chat' : 'model')}>
           {view === 'model' ? '返回聊天' : '切换 / 添加模型'}
@@ -479,18 +582,38 @@ export default function WishPoolDrawer({
         <div className="wp-body wp-model-view">
           <div className="wp-sec-card">
             <div className="wp-sec-head">
-              <strong>→] 有账号？直接登录（不用 API）</strong>
+              <strong>→] 已有 Claude / Codex 会员？直接调用本机订阅额度（免 API 计费）</strong>
             </div>
-            <p className="wp-muted">使用独立持久化 Chrome 窗口直接登录你的 Google Gemini 或 AI Studio，或直接选用本机免费 Muse Spark 账号池。</p>
+            <p className="wp-muted">
+              通过本机官方 CLI（<code>claude</code> / <code>codex</code>）直接复用你的 Claude Pro/Max 或 ChatGPT Plus/Pro 订阅会员 OAuth 登录态，执行时自动剥离 API Key 环境变量避免误扣 API 余额。
+            </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
               <button className="pm-btn amber" style={{ justifyContent: 'center' }} onClick={() => applyQuickApi(QUICK_APIS[0])}>
-                ✦ 一键切换至本机免费 Muse Spark（零 Key 直连）
+                ◫ 启用本机 OpenAI Codex 会员额度 {cliMap.codex?.ready ? '(已就绪 ✓)' : cliMap.codex?.loggedIn ? '(已登录 · 待装 CLI)' : '(待配置)'}
               </button>
+              <button className="pm-btn amber" style={{ justifyContent: 'center' }} onClick={() => applyQuickApi(QUICK_APIS[1])}>
+                ✦ 启用本机 Claude Code 会员额度 {cliMap.claude?.ready ? '(已就绪 ✓)' : cliMap.claude?.loggedIn ? '(已登录 · 待装 CLI)' : '(待配置)'}
+              </button>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button className="pm-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={() => triggerCliAction('install')}>
+                  一键安装 {engine === 'claude' ? 'Claude' : 'Codex'} CLI
+                </button>
+                <button className="pm-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={() => triggerCliAction('login')}>
+                  终端登录 {engine === 'claude' ? 'Claude' : 'Codex'} 会员
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <input
+                  className="pm-input"
+                  style={{ flex: 1 }}
+                  placeholder={`手动指定 ${engine}.exe / ${engine} 路径（选填）`}
+                  value={customCliPath}
+                  onChange={(e) => setCustomCliPath(e.target.value)}
+                />
+                <button className="pm-btn" onClick={saveCustomCliPath}>保存路径</button>
+              </div>
               <button className="pm-btn" style={{ justifyContent: 'center' }} onClick={() => openGeminiBrowser('gemini')}>
                 登录 Google Gemini（独立浏览器持久态）
-              </button>
-              <button className="pm-btn" style={{ justifyContent: 'center' }} onClick={() => openGeminiBrowser('aistudio')}>
-                打开 Google AI Studio 获取免费 Key
               </button>
             </div>
           </div>

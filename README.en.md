@@ -1,32 +1,32 @@
-# Zaojing Studio (造境工坊) · Local-First Multimodal Creative & Design Workstation
+# Zaojing Studio · Local-First Multimodal Creative & Design Workstation
 
 <p>
   <img src="branding/potato-logo-256x256.png" width="40" height="40" align="absmiddle" alt="Zaojing Studio" />
   &nbsp;&nbsp;
-  <strong>Author: <code>hhy928905-stack</code></strong> · Email: <code>hhy928905@gmail.com</code> · MIT License ·
-  <a href="https://cyw011028.github.io/potato-studio/">Homepage</a> ·
-  <a href="https://cyw011028.github.io/potato-studio/guide.html">Documentation</a> ·
-  <a href="https://github.com/cyw011028/potato-studio/releases/latest">Releases</a> ·
+  <strong>Author: <code>cyw011028</code></strong> (<code>cyw20011028@gmail.com</code> · <a href="https://x.com/cyw1028">X: @cyw1028</a>) · <strong>Co-Author: <code>hhy928905-stack</code></strong> (<code>hhy928905@gmail.com</code>) · MIT License ·
+  <a href="https://cyw011028.github.io/zaojing-studio/">Homepage</a> ·
+  <a href="https://cyw011028.github.io/zaojing-studio/guide.html">Documentation</a> ·
+  <a href="https://github.com/cyw011028/zaojing-studio/releases/latest">Releases</a> ·
   <a href="README.md">简体中文</a>
 </p>
 
-A local-first multimodal production workstation unifying a **DAG node-based AI workflow canvas**, **parametric structural packaging CAD**, **architectural & interior visualization pipelines**, **commercial e-commerce studio tooling**, and **script-driven episodic video synthesis** — with zero bundled credentials and full local data sovereignty.
+A local-first multimodal production workstation unifying a **DAG node-based AI workflow canvas**, **multi-layer graphic design editor**, **156-tool commercial e-commerce studio**, **parametric structural packaging CAD**, **architectural & interior visualization pipelines**, and **script-driven episodic video synthesis (4s–60s)** — with zero bundled credentials and full local data sovereignty.
 
-- **Unified Heterogeneous Model Router (BYOK)**: Abstracts OpenAI, Anthropic Claude, Google Gemini / Nano Banana, DeepSeek, Seedream/Seedance, Kling, Qwen/Wan, MiniMax Hailuo, Vidu, FLUX, Runway, SiliconFlow, OpenRouter, plus local Ollama / LM Studio / vLLM / ComfyUI endpoints with capability-based routing (LLM / T2I / I2I / T2V / I2V / TTS).
-- **Non-Linear DAG Node Canvas**: Expresses script, sketch/lineart guidance, reference assets, image/video synthesis, and voiceover as explicit dependency graphs with downstream context inheritance, character consistency locking, and 35 MCP canvas control primitives.
-- **Production-Ready Vertical Pipelines**: Parametric packaging CAD (18 categories, 79 distinct structures, separated Cut/Crease/Bleed layers, real `.SVG / .DXF / .PNG / .GLB` exports & Three.js folding simulation); 12-mode architectural/interior visualization (2D↔3D white model, orthographic colorplans, perspective-preserving inpainting); 13 e-commerce studio tools + 1,747 structured prompts.
+- **Unified Heterogeneous Model Router (BYOK)**: Abstracts OpenAI, Anthropic Claude, Google Gemini / Nano Banana, DeepSeek, Seedream/Seedance, Kling, Qwen/Wan, MiniMax Hailuo, Vidu, FLUX, Runway, SiliconFlow, OpenRouter, plus local Ollama / LM Studio / vLLM / ComfyUI endpoints and local Claude Code / OpenAI Codex CLI subscriptions.
+- **Non-Linear DAG Node Canvas**: Expresses script, sketch/lineart guidance, reference assets, image/video synthesis (4s–60s), and voiceover as explicit dependency graphs with downstream context inheritance, character consistency locking, and 35 MCP canvas control primitives.
+- **Production-Ready Vertical Pipelines**: Graphic design editor (16 template categories, multi-layer PNG/SVG export); 156 e-commerce studio tools across 9 suites; parametric packaging CAD (18 categories with sub-category filters, 79 distinct 3D structures / 6,970 specs, `.SVG / .DXF / .PNG / .GLB`); 12-mode interior visualization; 2,184 structured prompts.
 - **100% Local-First Sovereignty**: All 10 microservices bind strictly to `127.0.0.1` loopback with zero telemetry, zero forced licensing calls, and zero bundled personal keys.
 
-**Windows v1.9.2**: [Download `Zaojing-Studio-Windows-x64.zip`](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip) — extracts to a single `造境工坊/` directory; launch `造境工坊.exe` or `启动-造境工坊.bat`.
+**Windows v1.9.2**: [Download `Zaojing-Studio-Windows-x64.zip`](https://github.com/cyw011028/zaojing-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip) — extracts to a single `Zaojing Studio/` directory; launch `Zaojing Studio.exe` or `启动-Zaojing Studio.bat`.
 
-**macOS v1.9.2 (Apple Silicon & Intel)**: [Download `Zaojing-Studio-macOS.tar.gz`](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz) — run `首次运行一键授权与启动.command` once to clear quarantine & initialize venv, then launch `造境工坊.app`.
+**macOS v1.9.2 (Apple Silicon & Intel)**: [Download `Zaojing-Studio-macOS.tar.gz`](https://github.com/cyw011028/zaojing-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz) — run `首次运行一键授权与启动.command` once to clear quarantine & initialize venv, then launch `Zaojing Studio.app`.
 
 ---
 
 ## One-Line Prompt for AI Coding Agents
 
 ```text
-Please read DEPLOY.md and manifest.json from https://github.com/cyw011028/potato-studio, verify the SHA-256 checksum, install and launch Zaojing Studio locally without overwriting existing data/ or exports/ directories, and confirm http://127.0.0.1:3100 is healthy.
+Please read DEPLOY.md and manifest.json from https://github.com/cyw011028/zaojing-studio, verify the SHA-256 checksum, install and launch Zaojing Studio locally without overwriting existing data/ or exports/ directories, and confirm http://127.0.0.1:3100 is healthy.
 ```
 
 ---
@@ -36,9 +36,13 @@ Please read DEPLOY.md and manifest.json from https://github.com/cyw011028/potato
 <div align="center">
   <img src="docs/screenshots/hero-showcase.png" width="940" alt="Zaojing Studio Overview" />
   <br /><br />
-  <img src="docs/demo/potato-studio-preview.gif" width="840" alt="Zaojing Studio Interactive Demo" />
+  <img src="docs/demo/zaojing-studio-preview.gif" width="840" alt="Zaojing Studio Interactive Demo" />
   <br />
-  <sub><a href="docs/demo/potato-studio-demo.mp4">Watch 1280×720 HD MP4 Walkthrough</a></sub>
+  <sub><a href="docs/demo/zaojing-studio-demo.mp4">Watch 1280×720 HD Full Workstation Walkthrough (MP4)</a></sub>
+  <br /><br />
+  <img src="docs/demo/zaojing-manju-preview.gif" width="840" alt="Zaojing Studio Comic-Drama Production Demo" />
+  <br />
+  <sub><a href="docs/demo/zaojing-manju-demo.mp4">Watch 1280×720 Comic-Drama Pipeline &amp; Real Local Muse Output Walkthrough (MP4 with Audio)</a></sub>
 </div>
 
 ---
@@ -82,7 +86,7 @@ Please read DEPLOY.md and manifest.json from https://github.com/cyw011028/potato
 
 | Capability | Requirements |
 | :--- | :--- |
-| DAG Canvas, Lineart Sketch Pad, 79 Packaging CAD + `.SVG/.DXF/.GLB`, Interior CAD/Colorplan/Mask, 1,747 Prompts | Built-in; runs 100% offline out of the box |
+| DAG Canvas, Lineart Sketch Pad, 79 Packaging CAD + `.SVG/.DXF/.GLB`, Interior CAD/Colorplan/Mask, 2,184 Prompts | Built-in; runs 100% offline out of the box |
 | 1200×1200 Main-Image Collage, Local Edge-TTS, FFmpeg Mixing & Platform Transcoding | Node.js ≥ 20, Python ≥ 3.10, FFmpeg (recommended) |
 | Cloud Multimodal Generation (Image / Video / Script / Autopilot) | Your own API key configured in `/config` (or local Ollama / ComfyUI) |
 
@@ -90,4 +94,4 @@ Please read DEPLOY.md and manifest.json from https://github.com/cyw011028/potato
 
 - All runtime credentials, custom channels, projects, and exports stay under local `data/` and `exports/`. Never commit or publish your runtime `data/` directory.
 - Official release bundles pass automated zero-secret auditing and bind exclusively to `127.0.0.1`. Third-party open-source notices are listed in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
-- **Author**: `hhy928905-stack` (`hhy928905@gmail.com`) · **License**: [MIT](LICENSE)
+- **Author**: `cyw011028` (`cyw20011028@gmail.com` · [X: @cyw1028](https://x.com/cyw1028)) · **Co-Author**: `hhy928905-stack` (`hhy928905@gmail.com`) · **License**: [MIT](LICENSE)

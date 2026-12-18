@@ -118,7 +118,7 @@ export default function Accounts() {
   const [statusMsg, setStatusMsg] = useState('');
   const [checkingAll, setCheckingAll] = useState(false);
 
-  // 可展开直接发片区（支持 Potato Studio 成品库 + 本地电脑视频 + AI 自动生成分平台标题与话题标签）
+  // 可展开直接发片区（支持 Zaojing Studio 成品库 + 本地电脑视频 + AI 自动生成分平台标题与话题标签）
   const [pubOpen, setPubOpen] = useState(false);
   const [selectedAccounts, setSelectedAccounts] = useState<Record<string, boolean>>({});
   const [videoPath, setVideoPath] = useState('');
@@ -306,7 +306,7 @@ export default function Accounts() {
     try {
       const r: any = await publishApi.publish({
         videoPath: videoPath.trim(),
-        title: title.trim() || '造境工坊 作品',
+        title: title.trim() || 'Zaojing Studio 作品',
         desc: desc.trim(),
         tags: tags.split(/[,，\s#]+/).filter(Boolean),
         targets: picked.map((a) => ({ platform: a.platform, account: a.account, mode: 'confirm' })),
@@ -630,7 +630,7 @@ export default function Accounts() {
         <div>
           <h1 className="page-title" style={{ marginBottom: 4 }}>{isEn ? 'Publish Channels & Accounts' : '发布渠道与连接器'}</h1>
           <p className="page-sub" style={{ margin: 0 }}>
-            {isEn ? 'Connect social media creator accounts to publish and sync real-time analytics directly in Zaojing Studio.' : '连接自媒体发布平台账号，在 造境工坊 中一键发布并自动同步实时数据。'}
+            {isEn ? 'Connect social media creator accounts to publish and sync real-time analytics directly in Zaojing Studio.' : '连接自媒体发布平台账号，在 Zaojing Studio 中一键发布并自动同步实时数据。'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -690,7 +690,7 @@ export default function Accounts() {
                 if (hit) { setVideoPath(hit.fullPath); setVideoPreviewUrl(hit.url); }
               }}
             >
-              <option value="">选择 造境工坊 已生成的成片视频（{studioVideos.length} 个）…</option>
+              <option value="">选择 Zaojing Studio 已生成的成片视频（{studioVideos.length} 个）…</option>
               {studioVideos.map((v) => (
                 <option key={v.fullPath} value={v.fullPath}>
                   [{v.source === 'studio' ? '站内成品' : '本地导入'}] {v.name} ({v.sizeMB} MB)

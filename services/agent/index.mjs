@@ -1,5 +1,5 @@
 /**
- * services/agent —— Potato AI 本机 Agent 桥（端口 27371）
+ * services/agent —— Zaojing Studio 本机 Agent 桥（端口 27371）
  *
  * 支持：
  *   - 鉴权：?token= 或 Authorization: Bearer
@@ -9,8 +9,10 @@
  */
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { spawn, spawnSync } from 'node:child_process';
 
 const PORT = Number(process.env.PORT || 17371);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -28,8 +30,258 @@ fs.mkdirSync(STATE_DIR, { recursive: true });
 const DB_FILE = path.join(STATE_DIR, 'agent-db.json');
 const db = fs.existsSync(DB_FILE)
   ? JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))
-  : { threads: [], logs: [], skills: [], origins: [], workspace: { activeThreadId: null } };
+  : { threads: [], logs: [], skills: [], origins: [], workspace: { activeThreadId: null }, cliPaths: {} };
+if (!db.cliPaths || typeof db.cliPaths !== 'object') db.cliPaths = {};
 const save = () => fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+
+/* ---------------- 本机 Claude Code / OpenAI Codex CLI 会员直连探测与执行 ---------------- */
+function scanExtensionCli(names) {
+  const home = os.homedir();
+  const roots = [
+    path.join(home, '.vscode', 'extensions'),
+    path.join(home, '.antigravity', 'extensions'),
+    path.join(home, '.cursor', 'extensions'),
+  ];
+  for (const r of roots) {
+    if (!fs.existsSync(r)) continue;
+    try {
+      const entries = fs.readdirSync(r).filter((d) => /openai\.chatgpt|anthropic\.claude/i.test(d)).sort().reverse();
+      for (const d of entries) {
+        const base = path.join(r, d);
+        const subCands = [
+          path.join(base, 'bin', 'windows-x86_64'),
+          path.join(base, 'bin', 'darwin-arm64'),
+          path.join(base, 'bin', 'darwin-x86_64'),
+          path.join(base, 'bin', 'linux-x86_64'),
+          path.join(base, 'bin'),
+          path.join(base, 'resources', 'native-binary'),
+        ];
+        for (const sc of subCands) {
+          for (const nm of names) {
+            const fp = path.join(sc, nm);
+            if (fs.existsSync(fp)) return fp;
+          }
+        }
+      }
+    } catch { /* ignore */ }
+  }
+  return null;
+}
+
+function findInPath(cmdName) {
+  try {
+    const tool = process.platform === 'win32' ? 'where.exe' : 'which';
+    const r = spawnSync(tool, [cmdName], { encoding: 'utf8', timeout: 3000, windowsHide: true });
+    if (r.status === 0 && r.stdout) {
+      const first = r.stdout.split(/\r?\n/).map((s) => s.trim()).find((s) => s && fs.existsSync(s));
+      if (first) return first;
+    }
+  } catch { /* ignore */ }
+  return null;
+}
+
+function detectLocalCli(engine) {
+  const isWin = process.platform === 'win32';
+  const home = os.homedir();
+  const custom = db.cliPaths?.[engine];
+  if (custom && fs.existsSync(custom)) return custom;
+
+  const fromPath = findInPath(engine);
+  if (fromPath) return fromPath;
+
+  const candidates = engine === 'claude'
+    ? (isWin
+      ? [
+          path.join(home, '.local', 'bin', 'claude.exe'),
+          path.join(process.env.LOCALAPPDATA || '', 'Programs', 'claude', 'claude.exe'),
+          path.join(process.env.APPDATA || '', 'npm', 'claude.cmd'),
+          path.join(home, '.claude', 'local', 'claude.exe'),
+        ]
+      : [
+          path.join(home, '.local', 'bin', 'claude'),
+          '/opt/homebrew/bin/claude',
+          '/usr/local/bin/claude',
+          path.join(home, '.npm-global', 'bin', 'claude'),
+        ])
+    : (isWin
+      ? [
+          path.join(process.env.APPDATA || '', 'npm', 'codex.cmd'),
+          path.join(home, '.local', 'bin', 'codex.exe'),
+          path.join(home, '.cargo', 'bin', 'codex.exe'),
+          path.join(process.env.LOCALAPPDATA || '', 'Programs', 'codex', 'codex.exe'),
+        ]
+      : [
+          '/opt/homebrew/bin/codex',
+          '/usr/local/bin/codex',
+          path.join(home, '.local', 'bin', 'codex'),
+          path.join(home, '.npm-global', 'bin', 'codex'),
+          path.join(home, '.cargo', 'bin', 'codex'),
+        ]);
+
+  for (const fp of candidates) {
+    if (fp && fs.existsSync(fp)) return fp;
+  }
+  return scanExtensionCli(
+    engine === 'claude'
+      ? (isWin ? ['claude.exe', 'claude.cmd'] : ['claude'])
+      : (isWin ? ['codex.exe', 'codex.cmd'] : ['codex'])
+  );
+}
+
+function detectCliAuth(engine) {
+  const home = os.homedir();
+  if (engine === 'codex') {
+    const authFp = path.join(home, '.codex', 'auth.json');
+    if (fs.existsSync(authFp)) {
+      try {
+        const j = JSON.parse(fs.readFileSync(authFp, 'utf8'));
+        const hasOauth = Boolean(j?.tokens?.access_token || j?.tokens?.refresh_token || j?.auth_mode === 'chatgpt');
+        const hasKey = Boolean(j?.OPENAI_API_KEY);
+        if (hasOauth) return { loggedIn: true, authMode: 'subscription', label: 'ChatGPT Plus/Pro 订阅会员' };
+        if (hasKey) return { loggedIn: true, authMode: 'apikey', label: 'Codex 本地 Key 配置' };
+      } catch { /* ignore */ }
+    }
+    return { loggedIn: false, authMode: 'none', label: '未登录 Codex 会员' };
+  }
+  const credFp = path.join(home, '.claude', '.credentials.json');
+  const claudeJson = path.join(home, '.claude.json');
+  if (fs.existsSync(credFp)) {
+    try {
+      const j = JSON.parse(fs.readFileSync(credFp, 'utf8'));
+      const sub = j?.claudeAiOauth?.subscriptionType || j?.subscriptionType || '';
+      if (j?.claudeAiOauth?.accessToken || j?.claudeAiOauth?.refreshToken || sub) {
+        return { loggedIn: true, authMode: 'subscription', label: sub ? `Claude ${sub} 会员` : 'Claude Pro/Max 订阅会员' };
+      }
+    } catch { /* ignore */ }
+  }
+  if (fs.existsSync(claudeJson)) {
+    try {
+      const j = JSON.parse(fs.readFileSync(claudeJson, 'utf8'));
+      if (j?.oauthAccount?.emailAddress || j?.oauthAccount?.accountUuid) {
+        return { loggedIn: true, authMode: 'subscription', label: 'Claude Code OAuth 会员' };
+      }
+    } catch { /* ignore */ }
+  }
+  return { loggedIn: false, authMode: 'none', label: '未登录 Claude 会员' };
+}
+
+function getCliStatus(engine) {
+  const binPath = detectLocalCli(engine);
+  const auth = detectCliAuth(engine);
+  let version = '';
+  if (binPath) {
+    try {
+      const r = spawnSync(binPath, ['--version'], { encoding: 'utf8', timeout: 4000, windowsHide: true, shell: /\.cmd$|\.bat$/i.test(binPath) });
+      if (r.status === 0) version = String(r.stdout || r.stderr || '').trim().split(/\r?\n/)[0].slice(0, 48);
+    } catch { /* ignore */ }
+  }
+  return {
+    engine,
+    installed: Boolean(binPath),
+    path: binPath || null,
+    version,
+    loggedIn: auth.loggedIn,
+    authMode: auth.authMode,
+    authLabel: auth.label,
+    ready: Boolean(binPath && auth.loggedIn),
+    installCmd: engine === 'claude' ? 'npm install -g @anthropic-ai/claude-code' : 'npm install -g @openai/codex',
+    loginCmd: engine === 'claude' ? 'claude' : 'codex login',
+  };
+}
+
+function launchTerminalCmd(title, command) {
+  if (process.platform === 'win32') {
+    spawn('cmd.exe', ['/c', 'start', title, 'cmd.exe', '/k', command], { detached: true, stdio: 'ignore' }).unref();
+    return { ok: true, launched: true, command };
+  }
+  if (process.platform === 'darwin') {
+    const script = `tell application "Terminal" to do script "${command.replace(/"/g, '\\"')}"`;
+    spawn('osascript', ['-e', script], { detached: true, stdio: 'ignore' }).unref();
+    return { ok: true, launched: true, command };
+  }
+  return { ok: true, launched: false, command };
+}
+
+async function callLocalCli(engine, messages, opts = {}) {
+  const st = getCliStatus(engine);
+  if (!st.installed || !st.path) {
+    throw new Error(`本机未检测到 ${engine === 'claude' ? 'Claude Code (claude)' : 'OpenAI Codex (codex)'} CLI，请先在许愿池点「安装 CLI」或指定可执行路径`);
+  }
+  const sysText = messages.filter((m) => m.role === 'system').map((m) => String(m.content || '')).join('\n').trim();
+  const convo = messages
+    .filter((m) => m.role !== 'system')
+    .map((m) => `${m.role === 'assistant' ? '助手' : '用户'}：${String(m.content || '')}`)
+    .join('\n\n');
+  const fullPrompt = `${sysText ? `[系统指令]\n${sysText}\n\n` : ''}${convo}\n\n请直接给出最终回复（简体中文）：`;
+
+  // 严格剥离 API Key 环境变量，确保消费的是用户本机 Claude Pro/Max 或 ChatGPT Plus/Pro 订阅会员 OAuth 额度
+  const childEnv = { ...process.env };
+  if (engine === 'claude' && st.authMode === 'subscription') delete childEnv.ANTHROPIC_API_KEY;
+  if (engine === 'codex' && st.authMode === 'subscription') delete childEnv.OPENAI_API_KEY;
+
+  const useShell = process.platform === 'win32' && /\.cmd$|\.bat$/i.test(st.path);
+  const tmpOut = path.join(os.tmpdir(), `zaojing-${engine}-${crypto.randomUUID()}.txt`);
+  const cliModel = String(opts.cliModel || '').trim();
+
+  let args;
+  if (engine === 'claude') {
+    args = ['-p', '--output-format', 'text'];
+    if (cliModel && !/^local-cli|muse/i.test(cliModel)) args.push('--model', cliModel);
+  } else {
+    args = ['exec', '--skip-git-repo-check', '--output-last-message', tmpOut];
+    if (cliModel && !/^local-cli|muse/i.test(cliModel)) args.push('--model', cliModel);
+    const effortMap = { '极速': 'low', '默认': 'medium', '深度': 'high' };
+    const ef = effortMap[String(opts.thinking || '')] || 'medium';
+    args.push('-c', `model_reasoning_effort="${ef}"`, '-');
+  }
+
+  return await new Promise((resolve, reject) => {
+    const child = spawn(st.path, args, {
+      env: childEnv,
+      cwd: STATE_DIR,
+      shell: useShell,
+      windowsHide: true,
+    });
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      try { child.kill(); } catch { /* ignore */ }
+      reject(new Error(`${engine} CLI 执行超时（120s），请检查本机登录状态或网络代理`));
+    }, 120000);
+
+    child.stdout.on('data', (d) => { stdout += d.toString('utf8'); });
+    child.stderr.on('data', (d) => { stderr += d.toString('utf8'); });
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      try { if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut); } catch { /* ignore */ }
+      reject(err);
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      let finalText = '';
+      if (engine === 'codex' && fs.existsSync(tmpOut)) {
+        try { finalText = fs.readFileSync(tmpOut, 'utf8').trim(); } catch { /* ignore */ }
+        try { fs.unlinkSync(tmpOut); } catch { /* ignore */ }
+      }
+      if (!finalText) finalText = stdout.trim();
+      if (code !== 0 && !finalText) {
+        return reject(new Error(`${engine} CLI 退出码 ${code}: ${(stderr || stdout).trim().slice(0, 220)}`));
+      }
+      if (!finalText) {
+        return reject(new Error(`${engine} CLI 返回为空，请确认已完成会员登录（${st.loginCmd}）`));
+      }
+      resolve({
+        text: finalText,
+        provider: engine === 'claude' ? `Claude Code (${st.authLabel})` : `OpenAI Codex (${st.authLabel})`,
+        model: cliModel && !/^local-cli|muse/i.test(cliModel) ? cliModel : `${engine}-subscription`,
+      });
+    });
+    try {
+      child.stdin.write(fullPrompt, 'utf8');
+      child.stdin.end();
+    } catch { /* ignore */ }
+  });
+}
 
 /* ---------------- MCP 工具面（与逆向一致） ---------------- */
 const T = (name, description, props = {}, required = []) => ({
@@ -223,12 +475,23 @@ async function callConfiguredUpstream(messages, onDelta, upstream) {
 async function callUpstream(messages, onDelta, opts = {}) {
   const up = opts.upstream || null;
   const reqModel = String(opts.model || up?.model || '').trim();
+  const eng = opts.engine === 'claude' ? 'claude' : 'codex';
+  const wantsLocalCli = Boolean(opts.useLocalCli) || /^local-cli::(claude|codex)/i.test(reqModel) || /^local-cli::/i.test(String(up?.id || ''));
+
+  if (wantsLocalCli) {
+    const targetEng = /claude/i.test(reqModel) || opts.engine === 'claude' ? 'claude' : 'codex';
+    const resCli = await callLocalCli(targetEng, messages, { cliModel: opts.cliModel, thinking: opts.thinking });
+    if (onDelta && resCli.text) onDelta(resCli.text);
+    return resCli;
+  }
+
   const wantsMuse =
     !up && !UP.baseUrl ||
     /muse-spark/i.test(reqModel) ||
     /muse-local|muse-spark/i.test(String(up?.id || ''));
 
   if (wantsMuse) {
+    // 若用户本机已安装且登录对应 Claude/Codex 会员 CLI 且未指定 Muse，则优先提示或按需直连
     return await callMuseSpark(messages, onDelta);
   }
 
@@ -282,8 +545,8 @@ async function handleAgentTurn(req, res, engine) {
     ? `当前画布「${ctx.projectTitle || '未命名'}」，共 ${ctx.nodeCount || 0} 个节点${ctx.summary ? `（${ctx.summary}）` : ''}。`
     : '';
   const systemPrompt = [
-    `你是 Potato AI 许愿池创作助手（当前模式：${engine === 'claude' ? 'Claude 创作导演' : 'Codex 编排执行'}，思考深度：${b.thinking || '默认'}）。`,
-    '能力覆盖：漫剧剧本拆镜与首尾帧续接、电商主图/套图设计、包装 2D/3D 刀版、室内设计改造、视频复刻、本机 Muse 生图/生视频与 Edge-TTS 情绪配音。',
+    `你是 Zaojing Studio 许愿池创作助手（当前模式：${engine === 'claude' ? 'Claude 创作导演' : 'Codex 编排执行'}，思考深度：${b.thinking || '默认'}）。`,
+    '能力覆盖：漫剧剧本拆镜与首尾帧续接、电商主图/套图设计、参数化包装 2D/3D 刀版、室内设计改造、视频复刻、生图/4s-60s 视频生成与 Edge-TTS 情绪配音。',
     ctxLine,
     '请直接用简洁清晰的简体中文给出可执行方案、分镜/提示词或下一步动作；如果用户让你写提示词或脚本，给出可以直接用于画布/生图/生视频的成品内容，不要空谈。',
   ].filter(Boolean).join('\n');
@@ -297,7 +560,11 @@ async function handleAgentTurn(req, res, engine) {
   if (wantJson) {
     try {
       const result = await callUpstream(messages, null, {
+        engine,
         model: b.model,
+        cliModel: b.cliModel,
+        thinking: b.thinking,
+        useLocalCli: b.useLocalCli,
         upstream: b.upstream,
         fallbackMuse: b.fallbackMuse,
       });
@@ -480,23 +747,85 @@ route('POST', '/agent/codex/skills/draft', async (req, res) => {
 route('GET', '/agent/skill-suggestions', (req, res) => json(res, 200, { ok: true, suggestions: db.skills.slice(0, 5).map((s) => ({ id: s.name, name: s.name, description: s.description })) }));
 route('POST', '/agent/skill-suggestions/:id', (req, res) => json(res, 200, { ok: true }));
 
-/* Claude 侧（同构简化） */
-route('GET', '/agent/claude/cli', (req, res) => json(res, 200, { ok: true, installed: false, path: null }));
-route('POST', '/agent/claude/cli/install', (req, res) => json(res, 200, { ok: false, error: 'claude_cli_missing' }));
-route('POST', '/agent/claude/cli/redetect', (req, res) => json(res, 200, { ok: true, installed: false }));
-route('POST', '/agent/claude/cli/select', (req, res) => json(res, 200, { ok: true }));
-route('GET', '/agent/claude/login/status', (req, res) => json(res, 200, { ok: true, loggedIn: false }));
-route('POST', '/agent/claude/login', (req, res) => json(res, 200, { ok: false, error: 'claude_cli_missing' }));
-route('POST', '/agent/claude/login/code', (req, res) => json(res, 200, { ok: false, error: 'claude_cli_missing' }));
+/* 本机 Claude Code / OpenAI Codex 会员 CLI 统一探测、登录、安装与自定义路径 */
+route('GET', '/agent/cli/status', (req, res) => json(res, 200, {
+  ok: true,
+  claude: getCliStatus('claude'),
+  codex: getCliStatus('codex'),
+}));
+route('POST', '/agent/cli/select', async (req, res) => {
+  const b = await body(req);
+  const eng = b.engine === 'claude' ? 'claude' : 'codex';
+  const p = String(b.path || '').trim();
+  if (!p) {
+    delete db.cliPaths[eng];
+    save();
+    return json(res, 200, { ok: true, status: getCliStatus(eng) });
+  }
+  if (!fs.existsSync(p)) return json(res, 400, { ok: false, error: `路径不存在：${p}` });
+  db.cliPaths[eng] = p;
+  save();
+  json(res, 200, { ok: true, status: getCliStatus(eng) });
+});
+route('POST', '/agent/cli/login', async (req, res) => {
+  const b = await body(req);
+  const eng = b.engine === 'claude' ? 'claude' : 'codex';
+  const st = getCliStatus(eng);
+  if (!st.installed || !st.path) {
+    return json(res, 200, { ok: false, error: `未检测到 ${eng} CLI，请先安装（${st.installCmd}）`, installCmd: st.installCmd });
+  }
+  const cmd = eng === 'claude' ? `"${st.path}"` : `"${st.path}" login`;
+  const r = launchTerminalCmd(eng === 'claude' ? 'Claude Code 会员登录' : 'OpenAI Codex 会员登录', cmd);
+  json(res, 200, { ...r, message: `已在终端启动 ${eng === 'claude' ? 'Claude Code' : 'OpenAI Codex'} 官方会员登录，请在弹出窗口完成浏览器 OAuth 授权后点「刷新状态」` });
+});
+route('POST', '/agent/cli/install', async (req, res) => {
+  const b = await body(req);
+  const eng = b.engine === 'claude' ? 'claude' : 'codex';
+  const cmd = eng === 'claude' ? 'npm install -g @anthropic-ai/claude-code' : 'npm install -g @openai/codex';
+  const r = launchTerminalCmd(eng === 'claude' ? '安装 Claude Code CLI' : '安装 OpenAI Codex CLI', cmd);
+  json(res, 200, { ...r, message: `已在终端启动安装命令：${cmd}，安装完成后点「刷新状态」并登录你的会员账号` });
+});
+
+/* Claude 侧（真实探测本机 Claude Code CLI 与会员状态） */
+route('GET', '/agent/claude/cli', (req, res) => json(res, 200, { ok: true, ...getCliStatus('claude') }));
+route('POST', '/agent/claude/cli/install', (req, res) => {
+  const r = launchTerminalCmd('安装 Claude Code CLI', 'npm install -g @anthropic-ai/claude-code');
+  json(res, 200, { ...r, message: '已在终端启动 Claude Code 官方安装命令' });
+});
+route('POST', '/agent/claude/cli/redetect', (req, res) => json(res, 200, { ok: true, ...getCliStatus('claude') }));
+route('POST', '/agent/claude/cli/select', async (req, res) => {
+  const b = await body(req);
+  if (b.path && fs.existsSync(b.path)) { db.cliPaths.claude = b.path; save(); }
+  json(res, 200, { ok: true, ...getCliStatus('claude') });
+});
+route('GET', '/agent/claude/login/status', (req, res) => json(res, 200, { ok: true, ...getCliStatus('claude') }));
+route('POST', '/agent/claude/login', (req, res) => {
+  const st = getCliStatus('claude');
+  if (!st.installed || !st.path) return json(res, 200, { ok: false, error: 'claude_cli_missing', installCmd: st.installCmd });
+  const r = launchTerminalCmd('Claude Code 会员登录', `"${st.path}"`);
+  json(res, 200, { ...r });
+});
+route('POST', '/agent/claude/login/code', (req, res) => json(res, 200, { ok: true }));
 route('POST', '/agent/claude/login/cancel', (req, res) => json(res, 200, { ok: true }));
-route('GET', '/agent/claude/models', (req, res) => json(res, 200, { ok: true, models: [], activeId: null }));
+route('GET', '/agent/claude/models', (req, res) => json(res, 200, {
+  ok: true,
+  models: [
+    { id: 'local-cli::claude', name: 'Claude Code 本机会员额度 (CLI)', default: true },
+    { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6' },
+    { id: 'claude-opus-4-6', name: 'Claude Opus 4.6' },
+  ],
+  activeId: 'local-cli::claude',
+}));
 route('POST', '/agent/claude/models/active', (req, res) => json(res, 200, { ok: true }));
-route('POST', '/agent/claude/models/test', (req, res) => json(res, 200, { ok: true }));
+route('POST', '/agent/claude/models/test', (req, res) => json(res, 200, { ok: true, ...getCliStatus('claude') }));
 route('POST', '/agent/claude/models/delete', (req, res) => json(res, 200, { ok: true }));
 route('GET', '/agent/claude/options', (req, res) => json(res, 200, { ok: true, options: { effort: ['low', 'medium', 'high'] } }));
 route('POST', '/agent/claude/turn', async (req, res) => handleAgentTurn(req, res, 'claude'));
 route('POST', '/agent/claude/interrupt', (req, res) => json(res, 200, { ok: true }));
-route('GET', '/agent/:engine/account', (req, res, p) => json(res, 200, { ok: true, engine: p.engine, loggedIn: false }));
+route('GET', '/agent/:engine/account', (req, res, p) => {
+  const eng = p.engine === 'claude' ? 'claude' : 'codex';
+  json(res, 200, { ok: true, ...getCliStatus(eng) });
+});
 
 /* 其它 */
 route('GET', '/agent/skill-suggestions/:id', (req, res) => json(res, 200, { ok: true }));

@@ -59,12 +59,56 @@ let sources = fs.existsSync(SOURCES)
 const saveStore = () => fs.writeFileSync(STORE, JSON.stringify(items), 'utf8');
 const saveSources = () => fs.writeFileSync(SOURCES, JSON.stringify(sources, null, 2), 'utf8');
 
-/* ---------------- 索引 ---------------- */
+/* ---------------- 索引与语义标签匹配 ---------------- */
 const norm = (s) => String(s || '').toLowerCase();
+const TAG_SYNONYMS = {
+  '3d': ['3d', '手办', '潮玩', '立体', '盲盒', 'c4d', 'blender', '渲染', '粘土', '雕塑'],
+  '写实': ['写实', '摄影', '实拍', '真实', '照片', 'photo', 'realistic', '人像'],
+  '商业': ['商业', '电商', '广告', '商品', '产品', '棚拍', '品牌', '海报'],
+  '电商': ['电商', '商品', '主图', '产品', '商拍', '详情页', '棚拍'],
+  '产品': ['产品', '商品', '工业设计', '包装', '香水', '耳机', '护肤', '瓶'],
+  '海报': ['海报', '广告', '文字排版', '封面', '宣传', 'poster', 'banner'],
+  '插画': ['插画', '绘本', '手绘', '水彩', '油画', '扁平', 'illustration'],
+  '动漫': ['动漫', '漫画', '漫剧', '二次元', '手办', '国漫', 'anime', '分镜'],
+  '漫剧': ['漫剧', '漫画', '分镜', '动漫', '国漫', '角色三视图', '四宫格'],
+  '品牌': ['品牌', 'logo', 'vi', '标志', '包装', '视觉识别'],
+  '包装': ['包装', '礼盒', '刀版', '纸盒', '瓶身', '标签', 'packaging'],
+  '室内': ['室内', '家居', '客厅', '软装', '建筑', '空间', 'interior'],
+  '建筑': ['建筑', '场景建筑', '室内', '空间', '街景', 'architecture'],
+  '人像': ['人像', '写真', '模特', '肖像', '穿搭', 'portrait'],
+  '摄影': ['摄影', '棚拍', '光影', '胶片', '电影', '静物', 'photo'],
+  'ui': ['ui', '界面', '图标', 'icon', 'app', '网页', '卡片', '仪表盘'],
+  '国风': ['国风', '国潮', '中式', '水墨', '古风', '仙侠'],
+  '极简': ['极简', '留白', '简约', 'minimal', '纯白'],
+};
+
 function buildIndex() {
+  const rawTags = items.flatMap((x) => x.tags || []);
+  const tagCanon = new Map();
+  const tagCounts = {};
+  for (const raw of rawTags) {
+    const t = String(raw || '').trim();
+    if (!t) continue;
+    const key = t.toLowerCase();
+    if (!tagCanon.has(key)) tagCanon.set(key, t === '3d' ? '3D' : t === 'ui' ? 'UI' : t);
+    const label = tagCanon.get(key);
+    tagCounts[label] = (tagCounts[label] || 0) + 1;
+  }
+  // 补充高频语义分类统计，保证左侧常用标签真实可见且命中丰富
+  for (const [k, syns] of Object.entries(TAG_SYNONYMS)) {
+    const label = k === '3d' ? '3D' : k === 'ui' ? 'UI' : k;
+    if ((tagCounts[label] || 0) < 15) {
+      let c = 0;
+      for (const it of items) {
+        const hay = norm(`${it.category_zh || ''} ${it.title_zh || it.title || ''} ${(it.tags || []).join(' ')} ${(it.prompt_zh || it.prompt || '').slice(0, 160)}`);
+        if (syns.some((w) => hay.includes(w))) c++;
+      }
+      if (c > (tagCounts[label] || 0)) tagCounts[label] = c;
+    }
+  }
   return {
     categories: countBy(items.map((x) => x.category_zh || x.category || '其他')),
-    tags: countBy(items.flatMap((x) => x.tags || [])),
+    tags: tagCounts,
     bySource: countBy(items.map((x) => x.sourceId || 'unknown')),
   };
 }
@@ -123,7 +167,16 @@ function query(q) {
   const pageSize = Math.min(200, Number(q.get('pageSize') || 24));
   let list = items;
   if (cat && cat !== '全部') list = list.filter((x) => (x.category_zh || x.category || '其他') === cat);
-  if (tag && tag !== '全部') list = list.filter((x) => (x.tags || []).includes(tag));
+  if (tag && tag !== '全部') {
+    const tLow = norm(tag);
+    const syns = TAG_SYNONYMS[tLow] || [tLow];
+    list = list.filter((x) => {
+      const tagHit = (x.tags || []).some((tg) => norm(tg) === tLow || syns.some((s) => norm(tg).includes(s)));
+      if (tagHit) return true;
+      const hay = norm(`${x.category_zh || ''} ${x.title_zh || x.title || ''} ${(x.prompt_zh || x.prompt || '').slice(0, 220)}`);
+      return syns.some((s) => hay.includes(s));
+    });
+  }
   if (Q) {
     list = list.filter((x) =>
       norm(x.title_zh || x.title).includes(Q) ||

@@ -118,9 +118,9 @@ for ($i = 0; $i -lt 45; $i++) {
   Start-Sleep -Seconds 1
 }
 
-Write-Host '[3/3] 造境工坊 (Zaojing Studio) is ready: http://127.0.0.1:3100' -ForegroundColor Green
+Write-Host '[3/3] Zaojing Studio is ready: http://127.0.0.1:3100' -ForegroundColor Green
 if (-not $NoBrowser) {
-  $NativeExe = Join-Path $Root '造境工坊.exe'
+  $NativeExe = Join-Path $Root 'Zaojing Studio.exe'
   if (Test-Path $NativeExe) {
     Start-Process $NativeExe -ArgumentList @('http://127.0.0.1:3100')
   } else {

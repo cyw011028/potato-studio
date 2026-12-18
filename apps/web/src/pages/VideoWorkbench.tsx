@@ -109,18 +109,19 @@ export default function VideoWorkbench() {
   }, []);
 
   const buildLongformPlan = async () => {
-    const topic = prompt.trim() || '高端科技新品与都市叙事长视频';
+    const topic = prompt.trim() || '商业产品视觉与分镜叙事短片';
+    const clampedSec = Math.min(60, Math.max(20, seconds));
     setLongBusy(true);
-    setNote(`正在用 DeepSeek 规划「${formatDurationLabel(seconds)}」长视频章节与分镜…`);
+    setNote(`正在规划「${formatDurationLabel(clampedSec)}」多镜头脚本与分镜…`);
     try {
       const r = await fetch('/api/potato/video/longform-plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, totalSeconds: Math.max(60, seconds), clipSeconds: 10, ratio, resolution, engine: 'deepseek-chat', reasoningEffort: 'max' }),
+        body: JSON.stringify({ topic, totalSeconds: clampedSec, clipSeconds: 10, ratio, resolution, engine: 'deepseek-chat', reasoningEffort: 'max' }),
       }).then((x) => x.json());
-      if (!r?.ok) throw new Error(r?.error || '长视频规划失败');
+      if (!r?.ok) throw new Error(r?.error || '分镜规划失败');
       setLongPlan(r);
-      setNote(`✓ 已完成 ${formatDurationLabel(r.totalSeconds)} 长视频分章规划（${r.chapters.length} 章 · ${r.totalShots} 个 10s 分镜 · 约 ${r.estimatedWords} 字脚本）`);
+      setNote(`✓ 已完成 ${formatDurationLabel(r.totalSeconds)} 分镜规划（${r.chapters.length} 幕 · ${r.totalShots} 个分镜 · 约 ${r.estimatedWords} 字脚本）`);
     } catch (e: any) {
       setNote(`规划提示：${e?.message || e}`);
     } finally {
@@ -139,20 +140,21 @@ export default function VideoWorkbench() {
       '4K': { '9:16': [2160, 3840], '16:9': [3840, 2160], '3:4': [2160, 2880], '4:3': [2880, 2160], '1:1': [2160, 2160] },
     };
     const [w, h] = dims[resolution]?.[ratio] || [1920, 1080];
-    setNote(`正在调用本机 FFmpeg 装配 ${formatDurationLabel(seconds)} (${w}×${h}) 长视频母版…`);
+    const clampedSec = Math.min(60, Math.max(4, seconds));
+    setNote(`正在调用本机 FFmpeg 合成 ${formatDurationLabel(clampedSec)} (${w}×${h}) 成片母版…`);
     try {
       const r = await fetch('/api/potato/video/longform-assemble', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clipPaths: [src], targetSeconds: seconds, width: w, height: h, fps: 24 }),
+        body: JSON.stringify({ clipPaths: [src], targetSeconds: clampedSec, width: w, height: h, fps: 24 }),
       }).then((x) => x.json());
-      if (!r?.ok) throw new Error(r?.error || '装配失败');
-      setResults((prev) => [{ url: r.url, prompt: `【${formatDurationLabel(r.durationSec)} 长片】${prompt.trim() || r.name}`, model: `FFmpeg ${w}×${h}`, at: Date.now() }, ...prev]);
+      if (!r?.ok) throw new Error(r?.error || '合成失败');
+      setResults((prev) => [{ url: r.url, prompt: `【${formatDurationLabel(r.durationSec)} 成片】${prompt.trim() || r.name}`, model: `FFmpeg ${w}×${h}`, at: Date.now() }, ...prev]);
       setRightTab('mine');
       addAsset({ kind: 'video', title: r.name, url: r.url });
-      setNote(`✓ ${formatDurationLabel(r.durationSec)} 长视频装配完成：${r.name}（${r.sizeMB} MB · ${w}×${h}），已存入「我的创作」`);
+      setNote(`✓ ${formatDurationLabel(r.durationSec)} 成片合成完成：${r.name}（${r.sizeMB} MB · ${w}×${h}），已存入「我的创作」`);
     } catch (e: any) {
-      setNote(`长视频装配失败：${e?.message || e}`);
+      setNote(`成片合成失败：${e?.message || e}`);
     } finally {
       setLongBusy(false);
     }
@@ -178,7 +180,7 @@ export default function VideoWorkbench() {
   const subjInputRef = useRef<HTMLInputElement>(null);
 
   const previewAvatarTts = async () => {
-    const txt = prompt.trim() || '欢迎来到 造境工坊 演播室，这款琥珀修护精华液质地轻盈、三秒吸收、光感透亮！';
+    const txt = prompt.trim() || '欢迎来到 Zaojing Studio 演播室，这款琥珀修护精华液质地轻盈、三秒吸收、光感透亮！';
     setTtsBusy(true);
     setNote('正在用本机 Edge-TTS 合成情绪口播试听音频…');
     try {
@@ -635,7 +637,7 @@ export default function VideoWorkbench() {
               </select>
             </div>
             <div>
-              <label className="label">时长（支持 5/10/15/20 分钟长视频）</label>
+              <label className="label">时长（4s–60s）</label>
               <select className="select" value={seconds} onChange={(e) => setSeconds(Number(e.target.value))}>
                 {VIDEO_DURATION_PRESETS.map((p) => <option key={p.seconds} value={p.seconds}>{p.label}</option>)}
               </select>
@@ -648,18 +650,18 @@ export default function VideoWorkbench() {
             </div>
           </div>
 
-          {seconds >= 60 ? (
+          {seconds >= 20 ? (
             <div style={{ padding: 11, borderRadius: 10, border: '1px solid var(--line)', background: 'var(--card-2)', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div className="row" style={{ justifyContent: 'space-between' }}>
-                <strong style={{ fontSize: 12.5 }}>长视频分章生产与 FFmpeg 母版装配（{formatDurationLabel(seconds)}）</strong>
+                <strong style={{ fontSize: 12.5 }}>多镜头分镜规划与 FFmpeg 成片合成（{formatDurationLabel(seconds)}）</strong>
                 <span className="tag ok num">约 {Math.ceil(seconds / 10)} 镜</span>
               </div>
               <div className="small muted">
-                单次 AI 模型片段为 5–15 秒；5 / 10 / 15 / 20 分钟长视频自动采用「大模型多章拆镜 → 批量出片 → FFmpeg 无缝装配」。
+                20s–60s 多镜头成片采用「AI 分镜拆解 → 批量出片 → FFmpeg 无缝合成」。
               </div>
               <div className="row" style={{ gap: 6 }}>
                 <button type="button" className="btn primary" disabled={longBusy} onClick={buildLongformPlan} style={{ flex: 1, fontSize: 12 }}>
-                  {longBusy ? '规划中…' : `✦ AI 分章规划 ${formatDurationLabel(seconds)}脚本`}
+                  {longBusy ? '规划中…' : `✦ AI 规划 ${formatDurationLabel(seconds)} 分镜脚本`}
                 </button>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 6 }}>
@@ -668,7 +670,7 @@ export default function VideoWorkbench() {
                   {studioClips.map((c) => <option key={c.fullPath} value={c.fullPath}>{c.name} ({c.sizeMB}MB)</option>)}
                 </select>
                 <button type="button" className="btn" disabled={longBusy || !studioClips.length} onClick={assembleLongformVideo} style={{ fontSize: 11.5 }}>
-                  ⚡ FFmpeg 装配长片
+                  FFmpeg 合成成片
                 </button>
               </div>
               {longPlan && (

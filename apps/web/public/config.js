@@ -1,5 +1,5 @@
 window.__RUNTIME_CONFIG__ = {
-  brand: 'Potato Studio',
+  brand: 'Zaojing Studio',
   agentUrl: '/agent-api',
   agentToken: 'potato-agent-local-token',
   channel: {

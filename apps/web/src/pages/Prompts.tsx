@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAssets } from '../lib/store';
 import type { PromptItem } from '../../../../packages/shared/src/types';
 
@@ -92,7 +93,7 @@ function PromptCover({ item }: { item: PromptItem; eager?: boolean }) {
   );
 }
 
-const CLEAN_STYLE_TAG_RE = /^(写实|人像|摄影|插画|3D|动漫|赛博朋克|电商|海报|产品|建筑|室内|国风|极简|商业|设计|绘本|电影|科幻|创意|风景|美食|UI|图标|Logo|品牌|包装|复古|光影|手绘|二次元|国潮|油画|水彩|扁平|像素)$/i;
+const CLEAN_STYLE_TAG_RE = /^(写实|人像|摄影|插画|3D|动漫|漫剧|赛博朋克|电商|海报|产品|建筑|室内|国风|极简|商业|设计|绘本|电影|科幻|创意|风景|美食|UI|图标|Logo|品牌|包装|复古|光影|手绘|二次元|国潮|油画|水彩|扁平|像素)$/i;
 function itemCategoryTag(it: PromptItem) {
   const cleanTags = (it.tags || []).filter((t) => CLEAN_STYLE_TAG_RE.test(String(t).trim())).slice(0, 2);
   const pills = Array.from(new Set([it.category_zh || '精选提示词', ...cleanTags]));
@@ -100,6 +101,7 @@ function itemCategoryTag(it: PromptItem) {
 }
 
 export default function Prompts() {
+  const nav = useNavigate();
   const [items, setItems] = useState<PromptItem[]>([]);
   const [total, setTotal] = useState(0);
   const [cats, setCats] = useState<[string, number][]>([]);
@@ -114,6 +116,8 @@ export default function Prompts() {
   const [copiedId, setCopiedId] = useState('');
   const addAsset = useAssets((s) => s.add);
 
+  const allTotal = cats.reduce((sum, [, n]) => sum + n, 0) || total;
+
   useEffect(() => {
     (async () => {
       try {
@@ -122,12 +126,16 @@ export default function Prompts() {
           fetch(`${API}/v1/tags`).then((r) => r.json()),
         ]);
         setCats(Object.entries(c.categories || {}).sort((a: any, b: any) => b[1] - a[1]) as [string, number][]);
-        setTags(
-          (Object.entries(t.tags || {}) as [string, number][])
-            .filter(([k]) => CLEAN_STYLE_TAG_RE.test(String(k).trim()))
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 30)
-        );
+        const dedupMap = new Map<string, [string, number]>();
+        for (const [k, v] of Object.entries(t.tags || {}) as [string, number][]) {
+          const clean = String(k).trim();
+          if (!CLEAN_STYLE_TAG_RE.test(clean)) continue;
+          const low = clean.toLowerCase();
+          const canon = low === '3d' ? '3D' : low === 'ui' ? 'UI' : low === 'logo' ? 'Logo' : clean;
+          const prev = dedupMap.get(low);
+          dedupMap.set(low, [canon, Math.max(prev?.[1] || 0, v)]);
+        }
+        setTags(Array.from(dedupMap.values()).sort((a, b) => b[1] - a[1]).slice(0, 28));
         setMode('service');
       } catch {
         setMode('offline');
@@ -195,18 +203,22 @@ export default function Prompts() {
     <main className="page">
       <h1 className="page-title">提示词中心</h1>
       <p className="page-sub">
-        当前共 <b>{total}</b> 条提示词 · {mode === 'service' ? '服务端检索 + 本机代理缓存出图' : '离线数据'}
+        库内共 <b>{allTotal}</b> 条精选提示词 · 当前筛选命中 <b>{total}</b> 条 · {mode === 'service' ? '服务端检索 + 本机代理缓存出图' : '离线数据'}
         {note && <span className="muted"> · {note}</span>}
       </p>
 
       <div className="grid" style={{ gridTemplateColumns: '220px 1fr' }}>
         <aside className="card">
           <span className="label">分类</span>
-          {[['全部', total], ...cats].map(([c, n]) => (
+          {[['全部', allTotal], ...cats].map(([c, n]) => (
             <div
               key={String(c)}
               className="list-item"
-              onClick={() => { setCat(String(c)); setPage(1); }}
+              onClick={() => {
+                setCat(String(c));
+                if (String(c) === '全部') setTag('全部');
+                setPage(1);
+              }}
               style={cat === String(c) ? { background: 'var(--cta-bg)', color: 'var(--cta-fg)' } : undefined}
             >
               <span className="b" style={cat === String(c) ? { color: 'var(--cta-fg)' } : undefined}>{c}</span>{' '}
@@ -215,8 +227,8 @@ export default function Prompts() {
           ))}
           <hr className="sep" />
           <span className="label">标签</span>
-          <div className="row">
-            {['全部', ...tags.map(([t]) => t)].slice(0, 24).map((t) => (
+          <div className="row" style={{ gap: 5, flexWrap: 'wrap' }}>
+            {['全部', ...tags.map(([t]) => t)].slice(0, 26).map((t) => (
               <button
                 key={t}
                 className={'btn' + (tag === t ? ' primary' : ' ghost')}
@@ -230,13 +242,23 @@ export default function Prompts() {
         </aside>
 
         <section>
-          <div className="row" style={{ marginBottom: 12 }}>
+          <div className="row" style={{ marginBottom: 12, gap: 8, flexWrap: 'wrap' }}>
             <input
               className="input"
+              style={{ flex: 1, minWidth: 220 }}
               placeholder="搜索标题、内容、标签或作者"
               value={q}
               onChange={(e) => { setQ(e.target.value); setPage(1); }}
             />
+            {(cat !== '全部' || tag !== '全部' || q.trim()) && (
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => { setCat('全部'); setTag('全部'); setQ(''); setPage(1); }}
+              >
+                清除筛选 ({cat !== '全部' ? cat : ''}{tag !== '全部' ? ` #${tag}` : ''}) ×
+              </button>
+            )}
             <select
               className="select"
               style={{ width: 120 }}
@@ -256,9 +278,18 @@ export default function Prompts() {
                 <div className="row" style={{ marginTop: 6 }}>
                   {itemCategoryTag(it)}
                 </div>
-                <div className="row" style={{ marginTop: 10 }}>
+                <div className="row" style={{ marginTop: 10, gap: 6 }}>
                   <button className="btn" onClick={() => copy(it)}>{copiedId === it.id ? '已复制 ✓' : '复制'}</button>
-                  <button className="btn ghost" onClick={() => saveToAssets(it)}>加入我的资产</button>
+                  <button
+                    className="btn primary"
+                    onClick={() => {
+                      try { sessionStorage.setItem('zaojing_image_prompt', it.prompt_zh || it.prompt); } catch {}
+                      nav('/image');
+                    }}
+                  >
+                    去生图
+                  </button>
+                  <button className="btn ghost" onClick={() => saveToAssets(it)}>存资产</button>
                 </div>
               </article>
             ))}

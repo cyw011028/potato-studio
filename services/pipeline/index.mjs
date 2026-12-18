@@ -141,7 +141,7 @@ function listInstalledSkills() {
       const hm = txt.match(/^#\s+(.+)$/m);
       if (hm) title = hm[1].trim();
     }
-    const source = dir.name.startsWith('short-drama') ? 'Potato AI 漫剧技能' : 'Potato AI 内置';
+    const source = dir.name.startsWith('short-drama') ? 'Zaojing Studio 漫剧技能' : 'Zaojing Studio 内置';
     out.push({ id: dir.name, title, description: desc || title, source });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));

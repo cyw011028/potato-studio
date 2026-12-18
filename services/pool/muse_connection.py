@@ -125,7 +125,7 @@ class Identity:
 
 
 class MuseClient:
-    """一个账号一套 cookie 的轻量客户端。proxy 形如 """
+    """一个账号一套 cookie 的轻量客户端。proxy 形如 http://127.0.0.1:7897"""
 
     def __init__(self, cookies: Dict[str, str], proxy: Optional[str] = None, timeout: int = 30):
         if requests is None:

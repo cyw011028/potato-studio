@@ -151,7 +151,7 @@ export default function SettingsModal({ open, onClose, initialTab = '渠道' }: 
       } catch { return 0; }
     };
     return [
-      { title: '造境工坊 · 画布主数据', key: 'infinite-canvas:canvas_store', count: `${canvas.projects.length} 个画布`, bytes: sizeOf('infinite-canvas:canvas_store') },
+      { title: 'Zaojing Studio · 画布主数据', key: 'infinite-canvas:canvas_store', count: `${canvas.projects.length} 个画布`, bytes: sizeOf('infinite-canvas:canvas_store') },
       { title: 'AI 渠道与偏好缓存', key: 'infinite-canvas:ai_config_store', count: `${ai.channels.length} 个渠道`, bytes: sizeOf('infinite-canvas:ai_config_store') },
       { title: '素材资产库', key: 'infinite-canvas:asset_store', count: `${assets.assets.length} 条`, bytes: sizeOf('infinite-canvas:asset_store') },
       { title: '生图记录', key: 'image_generation_logs', count: `${countArr('image_generation_logs')} 条`, bytes: sizeOf('image_generation_logs') },
@@ -242,7 +242,7 @@ export default function SettingsModal({ open, onClose, initialTab = '渠道' }: 
   const exportConfigJson = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      brand: '造境工坊',
+      brand: 'Zaojing Studio',
       aiConfig: {
         channels: ai.channels,
         imageModel: ai.imageModel,
@@ -978,7 +978,7 @@ export default function SettingsModal({ open, onClose, initialTab = '渠道' }: 
                 <div className="pm-sec-head" style={{ marginBottom: 10 }}>
                   <div>
                     <div className="pm-ch-name">▤ IndexedDB / 本地存储使用情况</div>
-                    <div className="pm-muted">查看 造境工坊 在浏览器中保存的数据量，并按对象仓库统计内容体积。</div>
+                    <div className="pm-muted">查看 Zaojing Studio 在浏览器中保存的数据量，并按对象仓库统计内容体积。</div>
                   </div>
                   <button className="pm-btn sm" onClick={refreshStorage}>↻ 刷新统计</button>
                 </div>

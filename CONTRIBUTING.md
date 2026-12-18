@@ -1,12 +1,12 @@
-# Contributing to Potato Studio
+# Contributing to Zaojing Studio
 
-Thank you for your interest in improving **Potato Studio**!
+Thank you for your interest in improving **Zaojing Studio**!
 
 ## Development Setup
 
 ```bash
-git clone https://github.com/cyw011028/potato-studio.git
-cd potato-studio
+git clone https://github.com/cyw011028/zaojing-studio.git
+cd zaojing-studio
 npm install
 pip install -r requirements.txt
 ```

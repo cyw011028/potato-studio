@@ -316,7 +316,7 @@ export default function Home() {
           <div className="row" style={{ gap: 8 }}>
             <span className="spark">✦</span>
             <span>
-              <b>造境工坊</b> 全栈创作工坊 · 漫剧流水线 · 电商设计 · 包装刀版 · 室内设计 · 视频复刻 · 9 平台数据同步
+              <b>Zaojing Studio</b> 全栈创作工坊 · 漫剧流水线 · 电商设计 · 包装刀版 · 室内设计 · 视频复刻 · 9 平台数据同步
             </span>
           </div>
           <div className="row" style={{ gap: 8 }}>

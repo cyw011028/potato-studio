@@ -20,7 +20,7 @@ export default function DramaStudio() {
 
   return (
     <main className="page">
-      <h1 className="page-title">造境工坊 · 漫剧导演台</h1>
+      <h1 className="page-title">Zaojing Studio · 漫剧导演台</h1>
       <p className="page-sub">
         专做 AI 漫剧/短剧的完整制作底座：剧本导入 → 角色与场景设定复用 → 智能分镜与单镜重做 → 导演台排机位 → 3D 预演 → 配音成片。
       </p>

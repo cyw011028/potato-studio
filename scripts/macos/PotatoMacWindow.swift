@@ -30,7 +30,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
             backing: .buffered,
             defer: false
         )
-        window.title = "造境工坊"
+        window.title = "Zaojing Studio"
         window.minSize = NSSize(width: 1024, height: 680)
         window.center()
 
@@ -67,7 +67,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
         let appMenu = NSMenu()
         appMenu.addItem(NSMenuItem(title: "刷新界面", action: #selector(reloadPage), keyEquivalent: "r"))
         appMenu.addItem(NSMenuItem.separator())
-        appMenu.addItem(NSMenuItem(title: "退出造境工坊", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        appMenu.addItem(NSMenuItem(title: "退出Zaojing Studio", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         appItem.submenu = appMenu
 
         let editItem = NSMenuItem()

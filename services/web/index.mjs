@@ -1,6 +1,6 @@
 /**
  * Potato 统一入口网关（基于 MuseCanvas services/web 扩展）
- *  - 托管 Potato Studio 前端 SPA（apps/web/dist）
+ *  - 托管 Zaojing Studio 前端 SPA（apps/web/dist）
  *  - 反代全部 10 个内部画布/生成/合成/流水线/提示词/配音/发布/授权服务
  *  - 提供 /api/potato/services（全栈健康汇总）与 /api/potato/handoff（一键导出到麦田发布工程目录 + ffmpeg faststart）
  */
@@ -452,7 +452,7 @@ const server = http.createServer(async (req, res) => {
       probe('授权服务 (license)', `${UPSTREAM.license}/health`),
       probe('自动流水线 (pipeline)', `${UPSTREAM.pipeline}/health`),
       probe('1747 提示词库 (prompts)', `${UPSTREAM.prompts}/health`),
-      probe('Potato 生成池 (pool)', `${UPSTREAM.pool}/health`),
+      probe('Zaojing Studio 生成池 (pool)', `${UPSTREAM.pool}/health`),
       probe('协议池 (protocol)', `${UPSTREAM.protocol}/health`),
       probe('多平台发布器 (publisher)', `${UPSTREAM.publisher}/health`),
       probe('本机配音 (tts)', `${UPSTREAM.tts}/v1/voice/status`),
@@ -484,10 +484,10 @@ const server = http.createServer(async (req, res) => {
     const defaults = {
       comfyui: { url: 'http://127.0.0.1:8000', apiKey: '', workflow: 'default', enabled: true },
       tela: { baseUrl: 'https://telawiki.com/api', apiKey: '', model: 'tela-video', capability: 'video', enabled: true },
-      gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta', apiKey: '', model: 'gemini-2.5-flash-image', profileDir: path.resolve(__dirname, '../../data/profiles/gemini-chrome'), enabled: true },
+      gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta', apiKey: '', model: 'gemini-2.5-flash-image', profileDir: './data/gemini-chrome-profile', enabled: true },
       antigravity: { baseUrl: 'http://127.0.0.1:8045/v1', apiKey: '', model: 'gemini-2.5-pro', mcpToolsUrl: 'http://127.0.0.1:3100/agent-api/api/tools?token=potato-agent-local-token', enabled: true },
       deepseek_harness: { harnessUrl: 'http://127.0.0.1:9230', baseUrl: 'https://api.deepseek.com/v1', apiKey: '', model: 'deepseek-chat', enabled: true },
-      chatgpt: { baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-5', imageModel: 'gpt-image-2', videoModel: 'sora-2', profileDir: path.resolve(__dirname, '../../data/profiles/chatgpt-chrome'), enabled: true },
+      chatgpt: { baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-5', imageModel: 'gpt-image-2', videoModel: 'sora-2', profileDir: './data/chatgpt-chrome-profile', enabled: true },
     };
     const loadCfg = () => {
       try {
@@ -519,12 +519,12 @@ const server = http.createServer(async (req, res) => {
         probeLocalPort(8000), probeLocalPort(8188), probeLocalPort(9230), probeLocalPort(8045),
       ]);
       const detected = {
-        comfyDesktopPath: [process.env.COMFYUI_EXE || '', path.join(process.env.LOCALAPPDATA || '', 'Programs\\ComfyUI\\ComfyUI.exe')].find((x) => fs.existsSync(x)) || '',
+        comfyDesktopPath: [path.join(process.env.LOCALAPPDATA || '', 'Programs\\ComfyUI\\ComfyUI.exe'), path.join(process.env.LOCALAPPDATA || '', 'Programs\\Comfy Desktop\\Comfy Desktop.exe')].find((x) => x && fs.existsSync(x)) || '',
         comfyRunningPort: comfy8000 ? 8000 : comfy8188 ? 8188 : 0,
-        deepseekHarnessPath: [process.env.DEEPSEEK_HARNESS_EXE || ''].find((x) => fs.existsSync(x)) || '',
+        deepseekHarnessPath: [path.join(process.env.LOCALAPPDATA || '', 'Programs\\DeepSeek Harness\\DeepSeek Harness.exe')].find((x) => x && fs.existsSync(x)) || '',
         deepseekHarnessRunning: ds9230,
-        geminiAppPath: [path.join(process.env.LOCALAPPDATA || '', 'google\\Gemini\\Gemini.exe')].find((x) => fs.existsSync(x)) || '',
-        antigravityAppPath: [process.env.ANTIGRAVITY_EXE || ''].find((x) => fs.existsSync(x)) || '',
+        geminiAppPath: [path.join(process.env.LOCALAPPDATA || '', 'google\\Gemini\\Gemini.exe')].find((x) => x && fs.existsSync(x)) || '',
+        antigravityAppPath: [path.join(process.env.LOCALAPPDATA || '', 'Programs\\Antigravity\\Antigravity.exe')].find((x) => x && fs.existsSync(x)) || '',
         antigravityProxyRunning: agy8045,
         chatgptAppAvailable: true,
       };
@@ -591,11 +591,11 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 200, { ok: true, activeUrl: base, message: `ComfyUI 已连通（${base}，发现 ${checkpoints.length} 个模型）`, stats, checkpointsCount: checkpoints.length, checkpoints: checkpoints.slice(0, 20) });
           }
         }
-        const hasDesktop = Boolean(process.env.COMFYUI_EXE && fs.existsSync(process.env.COMFYUI_EXE));
+        const hasDesktop = [path.join(process.env.LOCALAPPDATA || '', 'Programs\\ComfyUI\\ComfyUI.exe'), path.join(process.env.LOCALAPPDATA || '', 'Programs\\Comfy Desktop\\Comfy Desktop.exe')].some((x) => x && fs.existsSync(x));
         return sendJson(res, 200, {
           ok: false,
           message: hasDesktop
-            ? 'ComfyUI Desktop 当前未启动（可通过环境变量 COMFYUI_EXE 指定本地客户端路径或手动启动 ComfyUI :8188/:8000）'
+            ? 'ComfyUI Desktop 当前未启动（点「一键启动 ComfyUI」即可自动拉起并监听 :8000）'
             : '未检测到本地 ComfyUI 服务（请先启动 ComfyUI，默认监听 8000 或 8188 端口）',
         });
       }
@@ -632,7 +632,7 @@ const server = http.createServer(async (req, res) => {
         const base = String(b.baseUrl || 'http://127.0.0.1:8045/v1').replace(/\/$/, '');
         const headers = b.apiKey ? { Authorization: `Bearer ${b.apiKey}` } : {};
         const gwRes = await smartGet(`${base}/models`, headers, 4);
-        const mcpMsg = mcpRes.ok ? `Potato 35 MCP 画布工具在线（${toolCnt} 个工具已就绪）` : 'MCP 服务异常';
+        const mcpMsg = mcpRes.ok ? `Zaojing Studio 35 MCP 画布工具在线（${toolCnt} 个工具已就绪）` : 'MCP 服务异常';
         const gwMsg = gwRes.ok
           ? `兼容网关 (${base}) 已连通 ✓`
           : `外部代理 ${base} 未启动（可点「启动 Antigravity」或将地址改为 http://127.0.0.1:3100/pool-api/v1 直连本机池）`;
@@ -703,7 +703,7 @@ const server = http.createServer(async (req, res) => {
               : (/电商|主图|套图|商拍|详情页|商品/.test(userPrompt) ? 'ecommerce' : 'image')));
 
     const sysPrompt = [
-      '你是 Potato Studio（开源借鉴 Toonflow / Loomic / wind-comic 架构）的 DeepSeek 画布总控导演 Agent。',
+      '你是 Zaojing Studio（开源借鉴 Toonflow / Loomic / wind-comic 架构）的 DeepSeek 画布总控导演 Agent。',
       '你的任务是把用户的一句话创作需求，编排成一个可直接在无限画布上自动执行的 DAG 节点图 JSON。',
       '严格只输出一个合法 JSON 对象，不要输出任何额外说明或 Markdown 围栏以外的文字。JSON 结构如下：',
       '{',
@@ -968,7 +968,7 @@ const server = http.createServer(async (req, res) => {
       const nf = path.resolve(__dirname, '../../data/pool/data/muse-network.json');
       if (fs.existsSync(nf)) proxyUrl = String(JSON.parse(fs.readFileSync(nf, 'utf8')).proxy_url || '').trim();
     } catch {}
-    if (!proxyUrl) proxyUrl = process.env.HTTP_PROXY || process.env.HTTPS_PROXY || '';
+    if (!proxyUrl) proxyUrl = 'http://127.0.0.1:7897';
     const isLocalHost = /^https?:\/\/(127\.0\.0\.1|localhost|192\.168\.|10\.)/i.test(rawBase);
 
     const probeModels = (targetUrl, useProxy) => new Promise((resolve) => {
@@ -1067,7 +1067,7 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  // ==================== 本地视频 + Potato Studio 成品视频统一列举 / 上传 / 物化 ====================
+  // ==================== 本地视频 + Zaojing Studio 成品视频统一列举 / 上传 / 物化 ====================
   if (p === '/api/potato/videos/local-list' && req.method === 'GET') {
     const out = [];
     const scanDir = (dir, source, prefix) => {
@@ -1164,7 +1164,6 @@ const server = http.createServer(async (req, res) => {
       ...(process.platform === 'win32'
         ? [
             path.resolve(__dirname, '../../../runtime/ffmpeg/bin/ffmpeg.exe'),
-            process.env.POTATO_FFMPEG_BIN || '',
             'ffmpeg.exe',
             'ffmpeg',
           ]
@@ -1311,7 +1310,7 @@ const server = http.createServer(async (req, res) => {
     const ffmpegCandidates = [
       ...(process.env.POTATO_FFMPEG_BIN ? [process.env.POTATO_FFMPEG_BIN] : []),
       ...(process.platform === 'win32'
-        ? [path.resolve(__dirname, '../../../runtime/ffmpeg/bin/ffmpeg.exe'), process.env.POTATO_FFMPEG_BIN || '', 'ffmpeg.exe', 'ffmpeg']
+        ? [path.resolve(__dirname, '../../../runtime/ffmpeg/bin/ffmpeg.exe'), 'ffmpeg.exe', 'ffmpeg']
         : ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/usr/bin/ffmpeg', 'ffmpeg']),
     ];
     const ffmpegBin = ffmpegCandidates.find((c) => c === 'ffmpeg' || c === 'ffmpeg.exe' || fs.existsSync(c)) || 'ffmpeg';
@@ -1649,13 +1648,13 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, message: `已启动 ${label}` });
     };
     if (app === 'comfyui') {
-      const exe = [process.env.COMFYUI_EXE || '', path.join(process.env.LOCALAPPDATA || '', 'Programs\\ComfyUI\\ComfyUI.exe')].find((x) => fs.existsSync(x));
+      const exe = [path.join(process.env.LOCALAPPDATA || '', 'Programs\\ComfyUI\\ComfyUI.exe'), path.join(process.env.LOCALAPPDATA || '', 'Programs\\Comfy Desktop\\Comfy Desktop.exe')].find((x) => x && fs.existsSync(x));
       if (!exe) return sendJson(res, 200, { ok: false, message: '未找到本机 ComfyUI Desktop 安装程序，请先填写远程 ComfyUI 地址' });
       return launchCmd(`Start-Process -FilePath '${exe.replace(/'/g, "''")}'`, 'ComfyUI Desktop（启动后约 10-20 秒监听 http://127.0.0.1:8000）');
     }
     if (app === 'deepseek_harness') {
-      const exe = process.env.DEEPSEEK_HARNESS_EXE || '';
-      if (!fs.existsSync(exe)) return sendJson(res, 200, { ok: false, message: '未配置 DEEPSEEK_HARNESS_EXE 环境变量或本地 DeepSeek Harness 未安装' });
+      const exe = [path.join(process.env.LOCALAPPDATA || '', 'Programs\\DeepSeek Harness\\DeepSeek Harness.exe')].find((x) => x && fs.existsSync(x));
+      if (!exe) return sendJson(res, 200, { ok: false, message: '未检测到本机 DeepSeek Harness 客户端，请填写接口地址' });
       return launchCmd(`Start-Process -FilePath '${exe.replace(/'/g, "''")}'`, 'DeepSeek Harness 桌面端');
     }
     if (app === 'gemini') {
@@ -1664,8 +1663,8 @@ const server = http.createServer(async (req, res) => {
       return launchCmd(`Start-Process -FilePath '${exe.replace(/'/g, "''")}'`, 'Google Gemini 客户端');
     }
     if (app === 'antigravity') {
-      const exe = process.env.ANTIGRAVITY_EXE || '';
-      if (!fs.existsSync(exe)) return sendJson(res, 200, { ok: false, message: '未检测到 Antigravity.exe' });
+      const exe = [path.join(process.env.LOCALAPPDATA || '', 'Programs\\Antigravity\\Antigravity.exe')].find((x) => x && fs.existsSync(x));
+      if (!exe) return sendJson(res, 200, { ok: false, message: '未检测到本机 Antigravity 客户端' });
       return launchCmd(`Start-Process -FilePath '${exe.replace(/'/g, "''")}'`, 'Antigravity 客户端');
     }
     if (app === 'chatgpt') {
@@ -1801,7 +1800,7 @@ const server = http.createServer(async (req, res) => {
               : (/电商|主图|套图|商拍|详情页|商品/.test(userPrompt) ? 'ecommerce' : 'image')));
 
     const sysPrompt = [
-      '你是 Potato Studio（开源借鉴 Toonflow / Loomic / wind-comic 架构）的 DeepSeek 画布总控导演 Agent。',
+      '你是 Zaojing Studio（开源借鉴 Toonflow / Loomic / wind-comic 架构）的 DeepSeek 画布总控导演 Agent。',
       '你的任务是把用户的一句话创作需求，编排成一个可直接在无限画布上自动执行的 DAG 节点图 JSON。',
       '严格只输出一个合法 JSON 对象，不要输出任何额外说明或 Markdown 围栏以外的文字。JSON 结构如下：',
       '{',
@@ -2026,7 +2025,7 @@ const server = http.createServer(async (req, res) => {
       const netFile = path.resolve(__dirname, '../../data/pool/data/muse-network.json');
       if (fs.existsSync(netFile)) proxyUrl = JSON.parse(fs.readFileSync(netFile, 'utf8')).proxy_url || '';
     } catch {}
-    if (!proxyUrl) proxyUrl = process.env.HTTP_PROXY || process.env.HTTPS_PROXY || '';
+    if (!proxyUrl) proxyUrl = 'http://127.0.0.1:7897';
     const curlBin = process.platform === 'win32' ? 'curl.exe' : 'curl';
     const runCurl = (args) => new Promise((resolve) => {
       const ch = spawn(curlBin, args, { windowsHide: true });

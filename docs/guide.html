@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>造境工坊 · 完整安装、部署与使用文档</title>
+  <title>Zaojing Studio · 完整安装、部署与使用文档</title>
   <link rel="icon" type="image/png" href="branding/potato-logo-256x256.png" />
   <style>
     :root {
@@ -74,13 +74,13 @@
   <header>
     <div class="nav">
       <a class="brand" href="index.html">
-        <img src="branding/potato-logo-256x256.png" alt="造境工坊" />
-        <span>造境工坊 · 文档中心</span>
+        <img src="branding/potato-logo-256x256.png" alt="Zaojing Studio" />
+        <span>Zaojing Studio · 文档中心</span>
       </a>
       <div style="display:flex;gap:16px;font-size:14px;">
         <a href="index.html">返回官网</a>
-        <a href="https://github.com/cyw011028/potato-studio/releases/latest">下载安装包</a>
-        <a href="https://github.com/cyw011028/potato-studio">GitHub</a>
+        <a href="https://github.com/cyw011028/zaojing-studio/releases/latest">下载安装包</a>
+        <a href="https://github.com/cyw011028/zaojing-studio">GitHub</a>
       </div>
     </div>
   </header>
@@ -98,47 +98,47 @@
     </aside>
 
     <article>
-      <h1>造境工坊 · 完整安装、部署与使用指南</h1>
-      <p><strong>作者：<code>hhy928905-stack</code></strong>（<code>hhy928905@gmail.com</code>）· MIT 开源。本文档覆盖 Windows 与 macOS 双端独立安装包的开箱启动流程、AI 一键部署、源码二次开发、自带主流大模型 API Key 接入以及数据隐私说明。</p>
+      <h1>Zaojing Studio · 完整安装、部署与使用指南</h1>
+      <p><strong>作者：<code>cyw011028</code></strong>（<code>cyw20011028@gmail.com</code> · <a href="https://x.com/cyw1028" target="_blank" rel="noopener">X: @cyw1028</a>）· <strong>联合作者：<code>hhy928905-stack</code></strong>（<code>hhy928905@gmail.com</code>）· MIT 开源。本文档覆盖 Windows 与 macOS 双端独立安装包的开箱启动流程、AI 一键部署、源码二次开发、自带主流大模型 API Key 接入以及数据隐私说明。</p>
 
       <div class="box">
         <p style="margin:0 0 6px;"><b>复制给 AI 的一键安装指令：</b></p>
-        <pre style="margin:0;">请读取 https://github.com/cyw011028/potato-studio 的 DEPLOY.md 和 manifest.json，在我的电脑上完成造境工坊的下载、SHA-256 校验、解压安装、启动与健康检查，不要覆盖我已有的 data 和 exports 目录。</pre>
+        <pre style="margin:0;">请读取 https://github.com/cyw011028/zaojing-studio 的 DEPLOY.md 和 manifest.json，在我的电脑上完成 Zaojing Studio 的下载、SHA-256 校验、解压安装、启动与健康检查，不要覆盖我已有的 data 和 exports 目录。</pre>
       </div>
 
       <h2 id="win">1. Windows 安装与启动（x64）</h2>
       <div class="box">
         <p style="margin:0;">
-          下载安装包：<a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip"><b>造境工坊-Windows-x64</b> (Zaojing-Studio-Windows-x64.zip)</a>
+          下载安装包：<a href="https://github.com/cyw011028/zaojing-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip"><b>Zaojing Studio-Windows-x64</b> (Zaojing-Studio-Windows-x64.zip)</a>
         </p>
       </div>
       <ol>
         <li>确保系统已安装 <b>Node.js ≥ 20</b>（<a href="https://nodejs.org">nodejs.org</a>）与 <b>Python ≥ 3.10</b>（<a href="https://www.python.org">python.org</a>，安装时勾选 <i>Add Python to PATH</i>）。</li>
         <li>可选安装 FFmpeg（用于视频合成与规格转换）：<code>winget install Gyan.FFmpeg</code>。</li>
-        <li>解压压缩包得到 <code>造境工坊\</code> 文件夹（建议放在 <code>D:\造境工坊</code> 或 <code>F:\造境工坊</code>）。</li>
-        <li>双击 <code>造境工坊.exe</code>（或双击 <code>启动-造境工坊.bat</code>）：首次运行会自动在本目录创建独立 <code>data\venv</code> 虚拟环境并安装轻量依赖，然后自动拉起 10 服务并打开桌面窗口。</li>
-        <li>停止全部服务双击 <code>停止-造境工坊.bat</code>；检查 10 服务状态双击 <code>检查-造境工坊 状态.bat</code>。</li>
+        <li>解压压缩包得到 <code>Zaojing Studio\</code> 文件夹（建议放在 <code>D:\Zaojing Studio</code> 或 <code>F:\Zaojing Studio</code>）。</li>
+        <li>双击 <code>Zaojing Studio.exe</code>（或双击 <code>启动-Zaojing Studio.bat</code>）：首次运行会自动在本目录创建独立 <code>data\venv</code> 虚拟环境并安装轻量依赖，然后自动拉起 10 服务并打开桌面窗口。</li>
+        <li>停止全部服务双击 <code>停止-Zaojing Studio.bat</code>；检查 10 服务状态双击 <code>检查-Zaojing Studio 状态.bat</code>。</li>
       </ol>
 
       <h2 id="mac">2. macOS 安装与启动（Apple Silicon &amp; Intel）</h2>
       <div class="box">
         <p style="margin:0;">
-          下载安装包：<a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz"><b>造境工坊-macOS</b> (Zaojing-Studio-macOS.tar.gz)</a>
+          下载安装包：<a href="https://github.com/cyw011028/zaojing-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz"><b>Zaojing Studio-macOS</b> (Zaojing-Studio-macOS.tar.gz)</a>
         </p>
       </div>
       <pre># 1. 安装基础环境（仅需一次）
 brew install node python@3.11 ffmpeg
 
-# 2. 解压安装包得到 造境工坊/ 文件夹（内含 造境工坊.app）
-tar -xzf Zaojing-Studio-macOS.tar.gz && cd 造境工坊
+# 2. 解压安装包得到 Zaojing Studio/ 文件夹（内含 Zaojing Studio.app）
+tar -xzf Zaojing-Studio-macOS.tar.gz && cd Zaojing Studio
 
 # 3. 首次解除未签名隔离并启动（也可直接双击「首次运行一键授权与启动.command」）
-xattr -cr "造境工坊.app" && open "造境工坊.app"</pre>
-      <p>之后每次像普通 Mac 应用一样直接双击 <code>造境工坊.app</code> 即可打开原生 <code>WKWebView</code> 桌面窗口。停止服务请双击 <code>停止-造境工坊.command</code>。</p>
+xattr -cr "Zaojing Studio.app" && open "Zaojing Studio.app"</pre>
+      <p>之后每次像普通 Mac 应用一样直接双击 <code>Zaojing Studio.app</code> 即可打开原生 <code>WKWebView</code> 桌面窗口。停止服务请双击 <code>停止-Zaojing Studio.command</code>。</p>
 
       <h2 id="source">3. 源码部署（开发者）</h2>
-      <pre>git clone https://github.com/cyw011028/potato-studio.git 造境工坊
-cd 造境工坊
+      <pre>git clone https://github.com/cyw011028/zaojing-studio.git "Zaojing Studio"
+cd "Zaojing Studio"
 
 # 前端依赖与构建
 npm install
@@ -157,12 +157,12 @@ pip install -r requirements.txt
       <h2 id="models">4. 接入市面主流大模型（BYOK，零预置密钥）</h2>
       <p>打开左侧菜单 <b>「配置与连接器」</b>（<code>/config</code>），支持在「扩展接口」或「全部连接器」一键点选主流厂商并填入你自己的 API Key：</p>
       <ul>
-        <li><b>对话与推理大模型</b>：DeepSeek (V3.2 / R1)、OpenAI (GPT-5 / GPT-4o / Codex)、Anthropic Claude (Opus 4.6 / Sonnet 4.6)、Google Gemini (2.5 Pro / Flash)、xAI Grok 4、阿里通义千问 Qwen3、豆包 Doubao、Kimi K2、智谱 GLM-4.5、MiniMax M1、腾讯混元、阶跃星辰、百度文心、讯飞星火、零一万物、Mistral、Perplexity、Cohere。</li>
-        <li><b>生图与视频模型</b>：Google Nano Banana Pro / Veo 3、OpenAI GPT Image 1 / Sora 2、即梦 Seedream / Seedance、可灵 Kling、Black Forest Labs FLUX、Midjourney、阿里通义万相 Wan、海螺 MiniMax Hailuo、生数 Vidu、Runway Gen-4、Luma Ray 2、Pika、智谱 CogView / 清影、Ideogram、Recraft、Stability SD 3.5。</li>
-        <li><b>语音配音与音乐</b>：本机免费 Edge-TTS（14 音色）、MiniMax Speech、ElevenLabs、Fish Audio、Suno、Udio。</li>
+        <li><b>对话与推理大模型</b>：DeepSeek、OpenAI（含 Codex）、Anthropic Claude、Google Gemini、xAI Grok、阿里通义千问 Qwen、字节豆包 Doubao、月之暗面 Kimi、智谱 BigModel、MiniMax、腾讯混元、阶跃星辰 StepFun、百度千帆文心、讯飞星火、零一万物 Yi、Mistral AI、Perplexity、Cohere（均支持自定义模型名或一键拉取可用模型列表）。</li>
+        <li><b>生图与视频模型</b>：Google Nano Banana / Veo、OpenAI Image / Sora、即梦 Seedream / Seedance、可灵 Kling、Black Forest Labs FLUX、Midjourney、阿里通义万相 Wan、海螺 MiniMax Hailuo、生数 Vidu、Runway、Luma Dream Machine、Pika、智谱 CogView / 清影、Ideogram、Recraft、Stability AI。</li>
+        <li><b>语音配音与音乐</b>：本机免费 Edge-TTS（14 音色）、MiniMax 语音、ElevenLabs、Fish Audio、Suno、Udio。</li>
         <li><b>聚合平台与本地免费引擎</b>：硅基流动 SiliconFlow、OpenRouter、魔搭 ModelScope、fal.ai、Replicate、Groq、Together AI、本机 Ollama (<code>:11434</code>)、LM Studio (<code>:1234</code>)、ComfyUI (<code>:8188/:8000</code>)、vLLM (<code>:8000</code>)、New API / OneAPI 中转。</li>
       </ul>
-      <img class="shot" src="screenshots/config-model-hub.png" alt="造境工坊主流大模型配置页" />
+      <img class="shot" src="screenshots/config-model-hub.png" alt="Zaojing Studio主流大模型配置页" />
 
       <h2 id="modules">5. 核心生产模块架构</h2>
       <ul>
@@ -170,9 +170,10 @@ pip install -r requirements.txt
         <li><b>非线性 DAG 节点画布（<code>/canvas</code>）</b>：有向无环图资产拓扑编排、手绘草图引导（Lineart Guidance）、AB 分屏审片对比、项目级角色一致锁、4s–60s 视频参数与深度引导分支、35 个 MCP 画布控制原语。</li>
         <li><b>参数化包装结构 CAD（<code>/packaging</code>）</b>：18 大行业分类 79 款独立盒型结构，按毫米级 <code>L×W×H</code> 与基材克重实时重算模切（Cut）/ 压痕（Crease）/ 出血（Bleed）几何，支持 Three.js 实时折叠仿真与 <code>.SVG / .DXF / .PNG / .GLB</code> 工业导出。</li>
         <li><b>建筑与室内空间可视化（<code>/interior</code>）</b>：2D↔3D 户型白模联动（14 类家具图块）、毛坯软装、旧改方案、8 方案正投影建筑彩平对比、厨卫换材与透视保持局部重绘等 12 套专业模式。</li>
-        <li><b>商业电商视觉生产（<code>/ecommerce</code>）</b>：13 大商拍精修与置景工作流，内置离线 <code>1200×1200</code> 标准主图拼版合成引擎。</li>
+        <li><b>平面设计工作台（<code>/design</code>）</b>：8 工具轨、16 行业海报与封面模板、多图层编辑、12 项 AI 图像处理、草稿箱及无水印 <code>2K PNG / 矢量 SVG</code> 导出。</li>
+        <li><b>商业电商视觉生产（<code>/ecommerce</code>）</b>：9 大板块 27 分组 156 项专属工具（商品图/模特图/POD/图片工具/爆款衍生/跨境上架/营销场景/平面设计/电商素材生成），内置离线 <code>1200×1200</code> 主图拼版合成引擎。</li>
         <li><b>剧本驱动型漫剧制片与视频合成（<code>/video</code>、<code>/pipeline</code>）</b>：分镜脚本拆解、跨镜头角色一致性锚定、14 种本地免费 Edge-TTS 情绪配音与 FFmpeg 自动化成片轨封装。</li>
-        <li><b>精确分辨率生图台与提示词资产库（<code>/image</code>、<code>/prompts</code>）</b>：<code>720p / 1080p / 2K / 4K</code> 精确像素矩阵、自定义 <code>W × H</code>、多平台规格转码及 1,747 条双语结构化提示词模板。</li>
+        <li><b>精确分辨率生图台与提示词资产库（<code>/image</code>、<code>/prompts</code>）</b>：<code>720p / 1080p / 2K / 4K</code> 精确像素矩阵、自定义 <code>W × H</code>、多平台规格转码及 2,184 条双语结构化提示词模板。</li>
         <li><b>全渠道运营归因看板与发布助手（<code>/analytics</code>、<code>/accounts</code>）</b>：9 大内容平台本地 SQLite 指标沉淀、异常归因与独立离线 HTML 诊断报告导出。</li>
       </ul>
       <img class="shot" src="screenshots/packaging-2d.png" alt="参数化包装刀版台 79 款零重复盒型" />
@@ -186,7 +187,7 @@ pip install -r requirements.txt
           <tr><td><code>27372</code></td><td>merge</td><td>Node.js</td><td>FFmpeg 音视频合成与多平台转码</td></tr>
           <tr><td><code>27373</code></td><td>license</td><td>Node.js</td><td>单机开源免激活状态</td></tr>
           <tr><td><code>27380</code></td><td>pipeline</td><td>Node.js</td><td>漫剧拆镜与自动化生产流水线</td></tr>
-          <tr><td><code>27381</code></td><td>prompts</td><td>Node.js</td><td>1,747 条精选提示词检索与缓存</td></tr>
+          <tr><td><code>27381</code></td><td>prompts</td><td>Node.js</td><td>2,184 条精选提示词检索与缓存</td></tr>
           <tr><td><code>28610</code></td><td>pool</td><td>Python</td><td>模型与账号池调度适配器</td></tr>
           <tr><td><code>28611</code></td><td>protocol</td><td>Python</td><td>协议直连适配器</td></tr>
           <tr><td><code>28612</code></td><td>publisher</td><td>Python</td><td>多平台账号与作品 SQLite 统计</td></tr>
@@ -197,15 +198,15 @@ pip install -r requirements.txt
       <h2 id="faq">7. 常见问题排查</h2>
       <ul>
         <li><b>生图/生视频提示「未登录账号或未配置 API Key」？</b> 开源纯净版不包含任何作者密钥，请前往 <code>/config</code> 填入你自己的模型 API Key（或在本地运行 Ollama / ComfyUI）后再试。</li>
-        <li><b>macOS 提示“无法验证开发者”？</b> 双击同目录的 <code>首次运行一键授权与启动.command</code>，或终端运行 <code>xattr -cr "造境工坊.app"</code> 即可解除隔离。</li>
-        <li><b>端口 3100 被占用？</b> 先执行 <code>停止-造境工坊.bat</code>（或 <code>停止-造境工坊.command</code>）清理旧进程再重新启动。</li>
-        <li><b>360 / Windows Defender 拦截 <code>造境工坊.exe</code>？</b> 开源自编译可执行文件未购买商业签名，请选择「允许」或加入信任区，也可直接双击 <code>启动-造境工坊.bat</code> 并在浏览器访问 <code>http://127.0.0.1:3100</code>。</li>
+        <li><b>macOS 提示“无法验证开发者”？</b> 双击同目录的 <code>首次运行一键授权与启动.command</code>，或终端运行 <code>xattr -cr "Zaojing Studio.app"</code> 即可解除隔离。</li>
+        <li><b>端口 3100 被占用？</b> 先执行 <code>停止-Zaojing Studio.bat</code>（或 <code>停止-Zaojing Studio.command</code>）清理旧进程再重新启动。</li>
+        <li><b>360 / Windows Defender 拦截 <code>Zaojing Studio.exe</code>？</b> 开源自编译可执行文件未购买商业签名，请选择「允许」或加入信任区，也可直接双击 <code>启动-Zaojing Studio.bat</code> 并在浏览器访问 <code>http://127.0.0.1:3100</code>。</li>
         <li><b>覆盖升级会丢失作品和配置吗？</b> 不会。升级前先停止服务，覆盖解压时保留原有的 <code>data/</code> 与 <code>exports/</code> 文件夹即可。</li>
       </ul>
 
       <h2>8. 数据隐私与作者信息</h2>
-      <p>本机 10 个微服务默认仅监听 <code>127.0.0.1</code>，无后台遥测，所有密钥与作品保存在本地 <code>data/</code> 与 <code>exports/</code> 目录中，请勿对外公开运行数据目录。第三方开源许可详见仓库 <a href="https://github.com/cyw011028/potato-studio/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>。</p>
-      <p>作者：<b>hhy928905-stack</b>（<code>hhy928905@gmail.com</code>）· 开源协议：MIT License。</p>
+      <p>本机 10 个微服务默认仅监听 <code>127.0.0.1</code>，无后台遥测，所有密钥与作品保存在本地 <code>data/</code> 与 <code>exports/</code> 目录中，请勿对外公开运行数据目录。第三方开源许可详见仓库 <a href="https://github.com/cyw011028/zaojing-studio/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>。</p>
+      <p>作者：<b>cyw011028</b>（<code>cyw20011028@gmail.com</code> · <a href="https://x.com/cyw1028" target="_blank" rel="noopener">X: @cyw1028</a>）· 联合作者：<b>hhy928905-stack</b>（<code>hhy928905@gmail.com</code>）· 开源协议：MIT License。</p>
     </article>
   </div>
 </body>
