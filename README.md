@@ -50,7 +50,6 @@
 | :--- | :--- | :--- | :--- | :---: |
 | **Windows 安装包** | Windows 10 / 11 (64 位 x64) | [**Potato-Studio-Windows-x64.zip**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip) | 原生 `Potato Studio.exe`（WebView2）+ `启动/停止/检查.bat` + 预编译前端 | `9.93 MB` |
 | **macOS 安装包** | macOS 12+（Apple Silicon M1–M4 & Intel 通用） | [**Potato-Studio-macOS-Universal.tar.gz**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz) | 原生 `Potato Studio.app`（Retina 图标 + Swift WKWebView）+ 首次一键授权脚本 | `9.67 MB` |
-| **校验清单** | SHA-256 完整性校验 | [**SHA256SUMS.txt**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/SHA256SUMS.txt) | 核对下载文件哈希值 | `1 KB` |
 
 > **运行前提**：Windows / macOS 均需安装 **Node.js ≥ 20** 与 **Python ≥ 3.10**（推荐安装 **FFmpeg** 解锁长视频装配与多平台规格转码）。首次启动会自动在独立虚拟环境中装好轻量 Python 依赖，不污染系统环境。
 

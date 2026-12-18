@@ -50,7 +50,6 @@ All release packages are built cleanly from sanitized open-source code with **ze
 | :--- | :--- | :--- | :--- | :---: |
 | **Windows Installer** | Windows 10 / 11 (x64) | [**Potato-Studio-Windows-x64.zip**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip) | Native `Potato Studio.exe` (WebView2) + Start/Stop/Health `.bat` + Prebuilt Frontend | `9.93 MB` |
 | **macOS Installer** | macOS 12+ (Apple Silicon M1–M4 & Intel) | [**Potato-Studio-macOS-Universal.tar.gz**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz) | Native `Potato Studio.app` (Retina ICNS + Swift WKWebView) + First-Run Command | `9.67 MB` |
-| **Checksums** | SHA-256 Verification | [**SHA256SUMS.txt**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/SHA256SUMS.txt) | Verify package integrity | `1 KB` |
 
 > **Prerequisites**: Node.js ≥ 20, Python ≥ 3.10, and optionally FFmpeg (`winget install Gyan.FFmpeg` / `brew install ffmpeg`). First run automatically creates an isolated local Python virtual environment.
 
