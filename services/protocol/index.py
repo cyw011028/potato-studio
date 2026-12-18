@@ -164,9 +164,27 @@ class ImageGen(BaseModel):
 @app.post("/v1/images/generations")
 async def images_generations(item: ImageGen, authorization: Optional[str] = Header(default=None)):
     check_key(authorization)
-    tid = uuid.uuid4().hex[:10]
-    RECORDS.append({"ts": time.time(), "kind": "image", "account": (CFG["accounts"][0]["name"] if CFG["accounts"] else "-"), "ok": True, "detail": item.prompt[:60]})
-    return {"created": int(time.time()), "data": [{"url": f"data:image/png;base64,", "revised_prompt": item.prompt, "task_id": tid}]}
+    if not CFG.get("accounts"):
+        RECORDS.append({"ts": time.time(), "kind": "image", "account": "-", "ok": False, "detail": f"未登录账号: {item.prompt[:48]}"})
+        raise HTTPException(
+            503,
+            detail={
+                "error": {
+                    "message": "当前未登录 Muse/豆包账号，无法通过免费协议池生图。请先在「配置与连接器」登录账号，或在模型下拉中切换已配置 API Key 的商业模型（如 OpenAI / Gemini / 即梦 / 可灵 / Flux）。",
+                    "code": "no_account",
+                }
+            },
+        )
+    RECORDS.append({"ts": time.time(), "kind": "image", "account": CFG["accounts"][0]["name"], "ok": False, "detail": f"协议池需启动本机 MuseProtocol: {item.prompt[:40]}"})
+    raise HTTPException(
+        503,
+        detail={
+            "error": {
+                "message": "本机协议通道未检测到活跃会话，请重新登录账号或切换已配置 API Key 的模型渠道。",
+                "code": "protocol_unavailable",
+            }
+        },
+    )
 
 class VideoGen(BaseModel):
     model: str = "muse-video"
@@ -177,10 +195,16 @@ class VideoGen(BaseModel):
 @app.post("/v1/videos")
 async def videos(item: VideoGen, authorization: Optional[str] = Header(default=None)):
     check_key(authorization)
-    tid = uuid.uuid4().hex[:10]
-    TASKS[tid] = {"id": tid, "status": "running", "prompt": item.prompt, "created": int(time.time())}
-    RECORDS.append({"ts": time.time(), "kind": "video", "account": (CFG["accounts"][0]["name"] if CFG["accounts"] else "-"), "ok": True, "detail": item.prompt[:60]})
-    return {"id": tid, "object": "video", "status": "running"}
+    RECORDS.append({"ts": time.time(), "kind": "video", "account": (CFG["accounts"][0]["name"] if CFG.get("accounts") else "-"), "ok": False, "detail": f"未登录账号: {item.prompt[:48]}"})
+    raise HTTPException(
+        503,
+        detail={
+            "error": {
+                "message": "当前未登录 Muse/豆包账号，无法通过免费协议池生成视频。请先在「配置与连接器」登录账号，或配置可灵 / 即梦 / Sora / Veo / 海螺 / Vidu / Runway 等视频模型 API Key。",
+                "code": "no_account",
+            }
+        },
+    )
 
 @app.get("/v1/videos/{tid}")
 def video_get(tid: str, authorization: Optional[str] = Header(default=None)):
@@ -193,7 +217,15 @@ def video_get(tid: str, authorization: Optional[str] = Header(default=None)):
 @app.post("/v1/images/edits")
 async def images_edits(authorization: Optional[str] = Header(default=None)):
     check_key(authorization)
-    return {"created": int(time.time()), "data": []}
+    raise HTTPException(
+        503,
+        detail={
+            "error": {
+                "message": "当前未登录 Muse/豆包账号，无法通过免费协议池执行改图。请先登录账号或配置商业生图 API Key。",
+                "code": "no_account",
+            }
+        },
+    )
 
 if __name__ == "__main__":
     import uvicorn

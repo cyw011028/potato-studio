@@ -1,7 +1,7 @@
 /**
- * Potato AI 参数化包装刀版全量目录（精确 6,970 款 2D + 3D 可编辑模型）
- * 覆盖 ECMA A–F 折叠彩盒、FEFCO 0200–0900 瓦楞箱/飞机盒、精装礼盒、手提袋、软包袋、圆筒瓶罐、PDQ 展示架、吊牌挂卡
- * 采用 16 套真实 CAD 结构原型 + 商业规格矩阵确定性生成，支持 <5ms 全量检索、参数实时编辑与 2D/3D 导出。
+ * 造境工坊 · 参数化包装刀版与 3D 样机目录（79 款 100% 互不重复独立结构 · 18 大全行业分类）
+ * 对齐 AI Fantas 真实 18 大分类与核心结构编码（AF-C001 ~ AF-H002），每一款均配独立 Three.js 3D 棚拍缩略图与参数化 2D 刀版。
+ * 零注水、零重复翻页，所有款型均支持 L×W×H 毫米级实时参数编辑、白卡/牛皮纸切换与 SVG/DXF/PNG/GLB 导出。
  */
 
 export type BoxArchetype =
@@ -24,44 +24,64 @@ export type BoxArchetype =
 
 export type PackagingCategory =
   | '纸盒'
-  | '精装礼盒'
-  | '手提袋与提盒'
-  | '吊牌/卡片/异形'
-  | '瓦楞飞机盒'
-  | '软包袋类'
-  | '瓶罐圆筒'
-  | '展示盒/PDQ';
+  | '精装盒'
+  | '手提袋'
+  | '封套/卡片'
+  | '纸箱'
+  | '软包装'
+  | '内衬'
+  | '展示盒/架'
+  | '异形盒'
+  | '瓶子'
+  | '罐子'
+  | '杯/桶/碗/管'
+  | '胶片盒'
+  | '印刷品'
+  | '服装'
+  | '设备'
+  | '家居周边';
 
 export type WindowStyle = 'none' | 'rect' | 'rounded' | 'oval' | 'arch' | 'l-cut';
 export type HangStyle = 'none' | 'euro' | 'round' | 'handle';
 
 export type PackagingModel = {
-  id: string;          // AF-0001 ~ AF-6970
-  stdCode: string;     // ECMA / FEFCO 标准号
+  id: string;
+  stdCode: string;
   name: string;
   category: PackagingCategory;
   industry: string;
   archetype: BoxArchetype;
+  thumbKey: string;
   L: number;
   W: number;
   H: number;
   material: string;
-  caliper: number;     // 纸厚 mm
+  caliper: number;
   color: string;
   window: WindowStyle;
   hang: HangStyle;
+  featured?: boolean;
 };
 
 export const CATEGORIES: ('全部' | PackagingCategory)[] = [
   '全部',
   '纸盒',
-  '精装礼盒',
-  '手提袋与提盒',
-  '吊牌/卡片/异形',
-  '瓦楞飞机盒',
-  '软包袋类',
-  '瓶罐圆筒',
-  '展示盒/PDQ',
+  '精装盒',
+  '手提袋',
+  '封套/卡片',
+  '纸箱',
+  '软包装',
+  '内衬',
+  '展示盒/架',
+  '异形盒',
+  '瓶子',
+  '罐子',
+  '杯/桶/碗/管',
+  '胶片盒',
+  '印刷品',
+  '服装',
+  '设备',
+  '家居周边',
 ];
 
 export const INDUSTRIES = [
@@ -69,273 +89,123 @@ export const INDUSTRIES = [
   '服装鞋包', '宠物用品', '文创盲盒', '商超日化', '珠宝饰品',
 ];
 
-type FamilySeed = {
-  archetype: BoxArchetype;
-  stdCode: string;
-  category: PackagingCategory;
-  baseName: string;
-  baseDims: [number, number, number][];
-  materials: { name: string; caliper: number; color: string }[];
-  windows: WindowStyle[];
-  hangs: HangStyle[];
-  industries: string[];
-  targetCount: number;
-};
+const CURATED_79: PackagingModel[] = [
+  // ==================== 1. 纸盒 (13 款独立结构) ====================
+  { id: 'AF-C001', stdCode: 'ECMA A20.20', name: '反向双插彩盒', category: '纸盒', industry: '美妆护肤', archetype: 'reverse-tuck', thumbKey: 'tuck_box', L: 65, W: 65, H: 135, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-C002', stdCode: 'ECMA A15.20', name: '同向双插彩盒', category: '纸盒', industry: '美妆护肤', archetype: 'straight-tuck', thumbKey: 'straight_tuck_box', L: 60, W: 45, H: 135, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-C003', stdCode: 'ECMA A60', name: '1-2-3 扣底彩盒', category: '纸盒', industry: '食品烘焙', archetype: 'snap-lock', thumbKey: 'snap_lock_box', L: 70, W: 70, H: 130, material: '400g 白卡', caliper: 0.52, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-C004', stdCode: 'ECMA A55', name: '自动锁底快装盒', category: '纸盒', industry: '美妆护肤', archetype: 'auto-bottom', thumbKey: 'auto_bottom_box', L: 65, W: 65, H: 140, material: '400g 白卡', caliper: 0.52, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-C005', stdCode: 'ECMA A20.W', name: '开窗展示彩盒', category: '纸盒', industry: '美妆护肤', archetype: 'reverse-tuck', thumbKey: 'window_tuck_box', L: 65, W: 65, H: 145, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'rect', hang: 'none' },
+  { id: 'AF-C006', stdCode: 'ECMA A15.H', name: '飞机孔挂卡彩盒', category: '纸盒', industry: '数码3C', archetype: 'straight-tuck', thumbKey: 'hang_tab_box', L: 65, W: 40, H: 140, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'euro' },
+  { id: 'AF-C007', stdCode: 'ECMA E20', name: '屋顶手提伴手礼盒', category: '纸盒', industry: '食品烘焙', archetype: 'gable-top', thumbKey: 'gable_handle_box', L: 130, W: 85, H: 145, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'handle' },
+  { id: 'AF-C008', stdCode: 'ECMA A10', name: '双头平粘封口盒', category: '纸盒', industry: '商超日化', archetype: 'straight-tuck', thumbKey: 'seal_end_box', L: 90, W: 40, H: 145, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-C009', stdCode: 'ECMA C10', name: '通透抽拉纸滑套', category: '纸盒', industry: '珠宝饰品', archetype: 'drawer-sleeve', thumbKey: 'sleeve_tray_wrap', L: 150, W: 85, H: 45, material: '350g 白卡', caliper: 0.48, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-C010', stdCode: 'FEFCO 0427', name: '电商飞机盒', category: '纸盒', industry: '数码3C', archetype: 'mailer', thumbKey: 'mailer_box', L: 220, W: 160, H: 60, material: 'E 坑细瓦楞 (1.5mm)', caliper: 1.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-C011', stdCode: 'FEFCO 0427.Z', name: '撕拉链秒开飞机盒', category: '纸盒', industry: '美妆护肤', archetype: 'mailer', thumbKey: 'zipper_mailer_box', L: 240, W: 170, H: 65, material: 'E 坑细瓦楞 (1.5mm)', caliper: 1.5, color: '#d6b48c', window: 'none', hang: 'none' },
+  { id: 'AF-C012', stdCode: 'FEFCO 0426', name: '斜角八边烘焙/披萨盒', category: '纸盒', industry: '食品烘焙', archetype: 'mailer', thumbKey: 'pizza_oct_box', L: 260, W: 260, H: 48, material: 'E 坑细瓦楞 (1.5mm)', caliper: 1.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-C013', stdCode: 'ECMA A20.A', name: '圆拱开窗香氛彩盒', category: '纸盒', industry: '美妆护肤', archetype: 'reverse-tuck', thumbKey: 'arch_window_box', L: 75, W: 55, H: 145, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'arch', hang: 'none' },
 
-const WINDOW_LABELS: Record<WindowStyle, string> = {
-  none: '',
-  rect: '方窗',
-  rounded: '圆角窗',
-  oval: '椭圆窗',
-  arch: '拱形窗',
-  'l-cut': 'L型转角窗',
-};
+  // ==================== 2. 纸箱 (4 款) ====================
+  { id: 'AF-W001', stdCode: 'FEFCO 0201', name: '对口平口物流纸箱 RSC', category: '纸箱', industry: '商超日化', archetype: 'rsc-shipping', thumbKey: 'rsc_shipping_carton', L: 300, W: 220, H: 180, material: 'E 坑细瓦楞 (1.5mm)', caliper: 3.0, color: '#d6b48c', window: 'none', hang: 'none' },
+  { id: 'AF-W002', stdCode: 'FEFCO 0409', name: '十字图书画册邮寄盒', category: '纸箱', industry: '文创盲盒', archetype: 'mailer', thumbKey: 'book_wrap_mailer', L: 280, W: 210, H: 38, material: 'E 坑细瓦楞 (1.5mm)', caliper: 1.5, color: '#d6b48c', window: 'none', hang: 'none' },
+  { id: 'AF-W003', stdCode: 'FEFCO 0201.H', name: '双侧扣手搬家物流箱', category: '纸箱', industry: '服装鞋包', archetype: 'rsc-shipping', thumbKey: 'handle_shipping_box', L: 380, W: 260, H: 240, material: 'E 坑细瓦楞 (1.5mm)', caliper: 3.0, color: '#d6b48c', window: 'none', hang: 'handle' },
+  { id: 'AF-W004', stdCode: 'FEFCO 0458', name: '敞口生鲜加高果蔬箱', category: '纸箱', industry: '食品烘焙', archetype: 'display-card', thumbKey: 'heavy_produce_crate', L: 340, W: 240, H: 130, material: 'E 坑细瓦楞 (1.5mm)', caliper: 3.0, color: '#d6b48c', window: 'none', hang: 'handle' },
 
-const HANG_LABELS: Record<HangStyle, string> = {
-  none: '',
-  euro: '飞机挂孔',
-  round: '圆孔挂卡',
-  handle: '手提式',
-};
+  // ==================== 3. 精装盒 (7 款) ====================
+  { id: 'AF-G001', stdCode: 'FEFCO 0300', name: '到底V槽天地盖礼盒', category: '精装盒', industry: '茶酒礼盒', archetype: 'lid-base', thumbKey: 'rigid_lid_box', L: 200, W: 150, H: 75, material: '1200g 灰板精装', caliper: 2.0, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-G002', stdCode: 'RIGID-NS', name: '中框V槽天地盖礼盒', category: '精装盒', industry: '珠宝饰品', archetype: 'lid-base', thumbKey: 'neck_shoulder_box', L: 180, W: 140, H: 85, material: '1200g 灰板精装', caliper: 2.0, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-G003', stdCode: 'RIGID-DR', name: '精品抽屉滑盖礼盒', category: '精装盒', industry: '珠宝饰品', archetype: 'drawer-sleeve', thumbKey: 'drawer_box', L: 165, W: 110, H: 52, material: '1200g 灰板精装', caliper: 2.0, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-G004', stdCode: 'RIGID-BM', name: '书型磁吸翻盖精装盒', category: '精装盒', industry: '美妆护肤', archetype: 'book-magnet', thumbKey: 'book_magnet_box', L: 220, W: 165, H: 68, material: '1200g 灰板精装', caliper: 2.2, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-G005', stdCode: 'RIGID-DD', name: '双开门对称高定礼盒', category: '精装盒', industry: '茶酒礼盒', archetype: 'book-magnet', thumbKey: 'double_door_box', L: 240, W: 110, H: 220, material: '1200g 灰板精装', caliper: 2.2, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-G006', stdCode: 'RIGID-JW', name: '方形珠宝饰品翻盖盒', category: '精装盒', industry: '珠宝饰品', archetype: 'book-magnet', thumbKey: 'jewelry_clamshell', L: 90, W: 90, H: 46, material: '1200g 灰板精装', caliper: 2.0, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-G007', stdCode: 'RIGID-2T', name: '双层阶梯臻享礼盒', category: '精装盒', industry: '食品烘焙', archetype: 'lid-base', thumbKey: 'two_tier_gift_box', L: 240, W: 180, H: 125, material: '1200g 灰板精装', caliper: 2.0, color: '#fafafa', window: 'none', hang: 'none' },
 
-const FAMILY_SEEDS: FamilySeed[] = [
-  {
-    archetype: 'reverse-tuck', stdCode: 'ECMA A20.20', category: '纸盒', baseName: '反向双插彩盒',
-    baseDims: [[40,40,115],[55,55,135],[65,65,145],[75,50,150],[85,45,165],[95,60,180],[110,55,195],[45,28,125],[60,35,140],[80,80,100],[120,40,160],[50,50,90]],
-    materials: [{ name: '350g白卡', caliper: 0.45, color: '#fafafa' }, { name: '300g牛皮纸', caliper: 0.42, color: '#c9a679' }, { name: '350g特种黑卡', caliper: 0.48, color: '#1e2026' }, { name: '400g银卡纸', caliper: 0.50, color: '#d7dce4' }],
-    windows: ['none', 'rect', 'rounded', 'oval', 'arch', 'l-cut'],
-    hangs: ['none', 'euro', 'round'],
-    industries: ['美妆护肤', '医药保健', '商超日化', '食品烘焙', '文创盲盒'],
-    targetCount: 720,
-  },
-  {
-    archetype: 'straight-tuck', stdCode: 'ECMA A15.20', category: '纸盒', baseName: '同向双插彩盒',
-    baseDims: [[45,35,120],[60,40,145],[70,55,155],[85,55,170],[100,45,180],[115,65,190],[50,50,110],[90,35,140],[65,65,130],[130,50,175]],
-    materials: [{ name: '350g白卡', caliper: 0.45, color: '#f8fafc' }, { name: '350g触感膜白卡', caliper: 0.47, color: '#f3efe8' }, { name: '350g特种黑卡', caliper: 0.48, color: '#1b1d22' }, { name: '300g牛皮纸', caliper: 0.42, color: '#c9a679' }],
-    windows: ['none', 'rect', 'rounded', 'oval', 'arch'],
-    hangs: ['none', 'euro', 'round'],
-    industries: ['美妆护肤', '数码3C', '食品烘焙', '商超日化', '医药保健'],
-    targetCount: 600,
-  },
-  {
-    archetype: 'snap-lock', stdCode: 'ECMA A60', category: '纸盒', baseName: '1-2-3扣底彩盒',
-    baseDims: [[70,70,130],[80,80,155],[90,90,185],[105,75,165],[115,85,195],[65,65,175],[120,100,140],[85,60,210],[100,100,120],[75,75,240]],
-    materials: [{ name: '400g白卡', caliper: 0.52, color: '#fafafa' }, { name: '350g牛皮纸', caliper: 0.46, color: '#c49f71' }, { name: 'E坑细瓦楞', caliper: 1.5, color: '#d8be98' }, { name: '400g特种黑卡', caliper: 0.52, color: '#191b20' }],
-    windows: ['none', 'rect', 'rounded', 'arch', 'l-cut'],
-    hangs: ['none', 'euro'],
-    industries: ['茶酒礼盒', '美妆护肤', '食品烘焙', '商超日化', '宠物用品'],
-    targetCount: 540,
-  },
-  {
-    archetype: 'auto-bottom', stdCode: 'ECMA A55', category: '纸盒', baseName: '自动锁底快装盒',
-    baseDims: [[65,65,140],[80,60,150],[95,70,175],[110,80,190],[75,75,120],[125,90,160],[60,45,165],[100,100,155],[135,75,205],[85,85,220]],
-    materials: [{ name: '400g白卡', caliper: 0.52, color: '#ffffff' }, { name: '350g牛皮纸', caliper: 0.46, color: '#caa77a' }, { name: 'E坑细瓦楞', caliper: 1.5, color: '#d8be98' }],
-    windows: ['none', 'rect', 'rounded', 'oval'],
-    hangs: ['none', 'euro'],
-    industries: ['食品烘焙', '美妆护肤', '医药保健', '文创盲盒', '商超日化'],
-    targetCount: 480,
-  },
-  {
-    archetype: 'mailer', stdCode: 'FEFCO 0427', category: '瓦楞飞机盒', baseName: '电商飞机邮购盒',
-    baseDims: [[160,120,45],[200,150,55],[240,180,65],[280,200,75],[320,240,85],[360,260,95],[180,110,40],[220,160,80],[260,190,60],[300,220,100],[150,150,50],[250,250,70]],
-    materials: [{ name: 'E坑牛皮瓦楞', caliper: 1.6, color: '#cfa97e' }, { name: 'E坑白面瓦楞', caliper: 1.6, color: '#f5f5f4' }, { name: 'E坑黑卡瓦楞', caliper: 1.6, color: '#1c1e24' }, { name: 'B坑加强瓦楞', caliper: 2.8, color: '#c29768' }],
-    windows: ['none', 'rounded', 'rect'],
-    hangs: ['none', 'handle'],
-    industries: ['数码3C', '服装鞋包', '美妆护肤', '食品烘焙', '文创盲盒', '宠物用品'],
-    targetCount: 680,
-  },
-  {
-    archetype: 'rsc-shipping', stdCode: 'FEFCO 0201', category: '瓦楞飞机盒', baseName: '对口瓦楞运输箱',
-    baseDims: [[200,150,120],[250,200,150],[300,200,180],[350,250,220],[400,300,260],[450,350,300],[320,240,200],[280,180,140],[380,280,240],[500,350,320]],
-    materials: [{ name: '3层B坑瓦楞', caliper: 3.0, color: '#c69c6d' }, { name: '5层AB坑重型瓦楞', caliper: 6.0, color: '#b88b5a' }, { name: '白面E坑瓦楞', caliper: 1.8, color: '#f3f4f6' }],
-    windows: ['none'],
-    hangs: ['none', 'handle'],
-    industries: ['商超日化', '食品烘焙', '数码3C', '宠物用品', '服装鞋包'],
-    targetCount: 360,
-  },
-  {
-    archetype: 'lid-base', stdCode: 'FEFCO 0300', category: '精装礼盒', baseName: '天地盖精装礼盒',
-    baseDims: [[90,90,45],[120,120,65],[150,110,60],[180,140,75],[210,160,85],[240,180,95],[280,210,105],[320,240,110],[100,180,55],[200,200,90]],
-    materials: [{ name: '1200g灰板裱白卡', caliper: 2.0, color: '#f8f7f4' }, { name: '1200g灰板裱黑卡', caliper: 2.0, color: '#17191e' }, { name: '1200g灰板裱红特种纸', caliper: 2.0, color: '#881b24' }, { name: '1200g灰板裱墨绿充皮纸', caliper: 2.0, color: '#143d32' }, { name: '1200g灰板裱牛皮纸', caliper: 2.0, color: '#c8a577' }],
-    windows: ['none', 'rect', 'rounded', 'oval'],
-    hangs: ['none'],
-    industries: ['珠宝饰品', '茶酒礼盒', '数码3C', '美妆护肤', '服装鞋包', '文创盲盒'],
-    targetCount: 560,
-  },
-  {
-    archetype: 'drawer-sleeve', stdCode: 'ECMA C10', category: '精装礼盒', baseName: '抽屉抽拉礼盒',
-    baseDims: [[95,65,32],[120,85,40],[150,105,48],[185,120,55],[210,140,60],[240,160,68],[80,80,35],[160,90,45],[260,180,75],[135,135,50]],
-    materials: [{ name: '350g白卡抽屉', caliper: 0.5, color: '#fafaf9' }, { name: '1000g灰板裱黑卡', caliper: 1.8, color: '#1b1d22' }, { name: '350g牛皮纸抽屉', caliper: 0.48, color: '#c9a679' }, { name: '1000g灰板裱米金特种纸', caliper: 1.8, color: '#e6d7bd' }],
-    windows: ['none', 'rect', 'rounded', 'oval'],
-    hangs: ['none'],
-    industries: ['珠宝饰品', '美妆护肤', '食品烘焙', '茶酒礼盒', '数码3C', '文创盲盒'],
-    targetCount: 460,
-  },
-  {
-    archetype: 'book-magnet', stdCode: 'RIGID-BM', category: '精装礼盒', baseName: '书型磁吸翻盖礼盒',
-    baseDims: [[160,120,50],[200,150,65],[240,180,75],[280,210,85],[320,240,95],[180,180,70],[220,160,90],[300,220,100],[150,110,45],[260,190,80]],
-    materials: [{ name: '1200g灰板裱黑金特种纸', caliper: 2.2, color: '#181a20' }, { name: '1200g灰板裱象牙白', caliper: 2.2, color: '#f5f2eb' }, { name: '1200g灰板裱中国红', caliper: 2.2, color: '#8f1d24' }, { name: '1200g灰板裱藏青触感纸', caliper: 2.2, color: '#1b2d48' }],
-    windows: ['none', 'rect', 'rounded'],
-    hangs: ['none'],
-    industries: ['茶酒礼盒', '美妆护肤', '数码3C', '珠宝饰品', '食品烘焙'],
-    targetCount: 420,
-  },
-  {
-    archetype: 'gable-top', stdCode: 'ECMA E20', category: '手提袋与提盒', baseName: '尖顶手提伴手礼盒',
-    baseDims: [[130,85,120],[160,100,145],[190,115,165],[220,130,185],[250,145,205],[150,95,135],[200,120,155],[180,105,175]],
-    materials: [{ name: '350g白卡', caliper: 0.45, color: '#fafafa' }, { name: '350g牛皮纸', caliper: 0.46, color: '#caa577' }, { name: 'E坑细瓦楞', caliper: 1.5, color: '#d8be98' }, { name: '350g红卡', caliper: 0.45, color: '#9e2329' }],
-    windows: ['none', 'rect', 'rounded', 'arch', 'oval'],
-    hangs: ['handle'],
-    industries: ['食品烘焙', '茶酒礼盒', '文创盲盒', '商超日化', '宠物用品'],
-    targetCount: 340,
-  },
-  {
-    archetype: 'tote-bag', stdCode: 'BAG-TB', category: '手提袋与提盒', baseName: '立式手提纸袋',
-    baseDims: [[150,80,200],[200,100,260],[240,110,310],[280,120,350],[320,130,390],[360,140,280],[220,90,180],[400,150,320],[180,85,220]],
-    materials: [{ name: '250g白卡覆哑膜', caliper: 0.32, color: '#f8fafc' }, { name: '200g本色牛皮纸', caliper: 0.28, color: '#caa578' }, { name: '250g特种黑卡', caliper: 0.34, color: '#1b1d22' }, { name: '250g莫兰迪绿卡', caliper: 0.32, color: '#214e42' }],
-    windows: ['none', 'rounded'],
-    hangs: ['handle'],
-    industries: ['服装鞋包', '美妆护肤', '茶酒礼盒', '食品烘焙', '珠宝饰品', '商超日化'],
-    targetCount: 360,
-  },
-  {
-    archetype: 'pillow-box', stdCode: 'ECMA F10', category: '吊牌/卡片/异形', baseName: '弧形枕头喜糖盒',
-    baseDims: [[90,28,65],[115,32,80],[140,38,95],[165,42,110],[190,48,125],[125,35,70],[155,40,85],[210,55,140]],
-    materials: [{ name: '300g白卡', caliper: 0.38, color: '#fdfcfa' }, { name: '300g牛皮纸', caliper: 0.40, color: '#caa577' }, { name: '300g珠光粉卡', caliper: 0.38, color: '#f2d7d9' }, { name: '300g特种黑卡', caliper: 0.40, color: '#1d1f25' }],
-    windows: ['none', 'oval', 'rounded'],
-    hangs: ['none', 'euro', 'round'],
-    industries: ['珠宝饰品', '食品烘焙', '服装鞋包', '美妆护肤', '文创盲盒'],
-    targetCount: 280,
-  },
-  {
-    archetype: 'hex-prism', stdCode: 'ECMA D40', category: '精装礼盒', baseName: '六边形多面体礼盒',
-    baseDims: [[60,60,120],[75,75,150],[90,90,180],[105,105,140],[120,120,90],[85,85,210],[70,70,100],[110,110,165]],
-    materials: [{ name: '350g白卡', caliper: 0.45, color: '#fafafa' }, { name: '1000g灰板裱墨绿纸', caliper: 1.8, color: '#144235' }, { name: '1000g灰板裱黑卡', caliper: 1.8, color: '#1a1c22' }, { name: '350g牛皮纸', caliper: 0.45, color: '#c8a577' }],
-    windows: ['none', 'rect', 'arch'],
-    hangs: ['none', 'handle'],
-    industries: ['茶酒礼盒', '食品烘焙', '美妆护肤', '珠宝饰品', '文创盲盒'],
-    targetCount: 240,
-  },
-  {
-    archetype: 'cylinder-tube', stdCode: 'TUBE-CY', category: '瓶罐圆筒', baseName: '圆形纸筒罐/瓶贴标',
-    baseDims: [[65,65,140],[75,75,165],[85,85,180],[95,95,210],[105,105,150],[55,55,120],[80,80,260],[115,115,190]],
-    materials: [{ name: '圆筒白卡裱纸', caliper: 1.2, color: '#f7f7f5' }, { name: '圆筒牛皮纸罐', caliper: 1.2, color: '#c7a275' }, { name: '圆筒哑黑金罐', caliper: 1.2, color: '#181a1f' }, { name: '磨砂玻璃瓶+不干胶标', caliper: 1.5, color: '#dbe7ec' }],
-    windows: ['none', 'rect', 'oval'],
-    hangs: ['none'],
-    industries: ['茶酒礼盒', '美妆护肤', '食品烘焙', '医药保健', '商超日化'],
-    targetCount: 310,
-  },
-  {
-    archetype: 'standup-pouch', stdCode: 'POUCH-SU', category: '软包袋类', baseName: '自立拉链袋/三边封',
-    baseDims: [[110,60,170],[130,70,200],[150,80,220],[170,90,250],[190,100,280],[220,110,320],[100,50,150],[140,75,210],[180,95,265]],
-    materials: [{ name: '哑膜复合铝箔袋', caliper: 0.14, color: '#f4f4f2' }, { name: '牛皮纸开窗复合袋', caliper: 0.16, color: '#cbb08a' }, { name: '哑光黑金咖啡袋', caliper: 0.15, color: '#1b1d22' }, { name: '半透明磨砂PE袋', caliper: 0.12, color: '#e6edf3' }],
-    windows: ['none', 'rect', 'rounded', 'oval'],
-    hangs: ['none', 'euro', 'round'],
-    industries: ['食品烘焙', '宠物用品', '茶酒礼盒', '商超日化', '美妆护肤'],
-    targetCount: 340,
-  },
-  {
-    archetype: 'display-card', stdCode: 'FEFCO 0452', category: '展示盒/PDQ', baseName: 'PDQ商超展示盒/背卡',
-    baseDims: [[180,140,160],[220,160,180],[260,180,200],[300,220,220],[120,100,150],[150,120,175],[95,25,160],[110,30,185],[240,200,140]],
-    materials: [{ name: 'E坑白面瓦楞', caliper: 1.6, color: '#f8fafc' }, { name: 'E坑牛皮瓦楞', caliper: 1.6, color: '#cda77a' }, { name: '400g白卡挂卡', caliper: 0.52, color: '#ffffff' }, { name: 'E坑黑面瓦楞', caliper: 1.6, color: '#1b1e24' }],
-    windows: ['none', 'rect', 'rounded'],
-    hangs: ['none', 'euro', 'round'],
-    industries: ['文创盲盒', '商超日化', '数码3C', '食品烘焙', '美妆护肤', '医药保健'],
-    targetCount: 280,
-  },
+  // ==================== 4. 异形盒 (6 款) ====================
+  { id: 'AF-S001', stdCode: 'ECMA F10', name: '弧形枕头丝巾/饰品盒', category: '异形盒', industry: '珠宝饰品', archetype: 'pillow-box', thumbKey: 'pillow_box', L: 140, W: 38, H: 95, material: '350g 白卡', caliper: 0.42, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-S002', stdCode: 'ECMA D40', name: '六角棱柱异形彩盒', category: '异形盒', industry: '茶酒礼盒', archetype: 'hex-prism', thumbKey: 'hex_prism_box', L: 80, W: 80, H: 160, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-S003', stdCode: 'ECMA D10', name: '三角棱柱巧克力异形盒', category: '异形盒', industry: '食品烘焙', archetype: 'hex-prism', thumbKey: 'triangle_prism_box', L: 195, W: 55, H: 55, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-S004', stdCode: 'ECMA F40', name: '四棱锥金字塔伴手礼盒', category: '异形盒', industry: '茶酒礼盒', archetype: 'hex-prism', thumbKey: 'pyramid_candy_box', L: 95, W: 95, H: 115, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-S005', stdCode: 'ECMA D80', name: '八角扁平月饼/曲奇盒', category: '异形盒', industry: '食品烘焙', archetype: 'hex-prism', thumbKey: 'oct_flat_box', L: 185, W: 185, H: 62, material: '1200g 灰板精装', caliper: 1.8, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-S006', stdCode: 'RIGID-HT', name: '心形浪漫花礼异形盒', category: '异形盒', industry: '珠宝饰品', archetype: 'lid-base', thumbKey: 'heart_gift_box', L: 200, W: 190, H: 85, material: '1200g 灰板精装', caliper: 2.0, color: '#fafafa', window: 'none', hang: 'none' },
+
+  // ==================== 5. 手提袋 (4 款) ====================
+  { id: 'AF-B001', stdCode: 'BAG-TB', name: '品牌穿绳手提纸袋', category: '手提袋', industry: '服装鞋包', archetype: 'tote-bag', thumbKey: 'tote_bag', L: 220, W: 100, H: 280, material: '350g 白卡', caliper: 0.35, color: '#fafafa', window: 'none', hang: 'handle' },
+  { id: 'AF-B002', stdCode: 'BAG-DC', name: '免提手模切袋', category: '手提袋', industry: '食品烘焙', archetype: 'tote-bag', thumbKey: 'diecut_handle_bag', L: 200, W: 90, H: 290, material: '300g 牛皮纸', caliper: 0.32, color: '#fafafa', window: 'none', hang: 'handle' },
+  { id: 'AF-B003', stdCode: 'BAG-WD', name: '横版宽口高定礼袋', category: '手提袋', industry: '服装鞋包', archetype: 'tote-bag', thumbKey: 'wide_tote_bag', L: 340, W: 120, H: 240, material: '350g 白卡', caliper: 0.38, color: '#fafafa', window: 'none', hang: 'handle' },
+  { id: 'AF-B004', stdCode: 'BAG-WN', name: '单支红酒细长手提袋', category: '手提袋', industry: '茶酒礼盒', archetype: 'tote-bag', thumbKey: 'wine_gift_bag', L: 110, W: 100, H: 360, material: '350g 白卡', caliper: 0.38, color: '#fafafa', window: 'none', hang: 'handle' },
+
+  // ==================== 6. 封套/卡片 (5 款) ====================
+  { id: 'AF-E001', stdCode: 'ENV-01', name: '信封快递袋', category: '封套/卡片', industry: '服装鞋包', archetype: 'standup-pouch', thumbKey: 'envelope_mailer_bag', L: 230, W: 18, H: 310, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-E002', stdCode: 'SLV-BB', name: '通用封套 / 礼盒腰封', category: '封套/卡片', industry: '食品烘焙', archetype: 'drawer-sleeve', thumbKey: 'belly_band_sleeve', L: 180, W: 120, H: 55, material: '350g 白卡', caliper: 0.42, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-E003', stdCode: 'LBL-WR', name: '瓶贴 / 罐体环绕标签', category: '封套/卡片', industry: '茶酒礼盒', archetype: 'cylinder-tube', thumbKey: 'wrap_label', L: 210, W: 68, H: 85, material: '350g 白卡', caliper: 0.16, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-E004', stdCode: 'ENV-INV', name: '西式三角翻盖请柬信封', category: '封套/卡片', industry: '文创盲盒', archetype: 'display-card', thumbKey: 'invitation_envelope', L: 220, W: 12, H: 150, material: '350g 白卡', caliper: 0.35, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-E005', stdCode: 'SLV-LP', name: '唱片 / 胶片方形折页封套', category: '封套/卡片', industry: '文创盲盒', archetype: 'display-card', thumbKey: 'vinyl_gatefold_sleeve', L: 180, W: 10, H: 180, material: '400g 哑膜白卡', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'none' },
+
+  // ==================== 7. 软包装 (5 款) ====================
+  { id: 'AF-P001', stdCode: 'POUCH-SU', name: '自立拉链袋', category: '软包装', industry: '食品烘焙', archetype: 'standup-pouch', thumbKey: 'standup_pouch', L: 140, W: 70, H: 210, material: '400g 哑膜白卡', caliper: 0.14, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-P002', stdCode: 'POUCH-8S', name: '八边封平底咖啡/宠粮袋', category: '软包装', industry: '宠物用品', archetype: 'standup-pouch', thumbKey: 'eight_side_pouch', L: 130, W: 75, H: 225, material: '300g 牛皮纸', caliper: 0.16, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-P003', stdCode: 'POUCH-3S', name: '三边封面膜/小样平袋', category: '软包装', industry: '美妆护肤', archetype: 'standup-pouch', thumbKey: 'three_side_sachet', L: 120, W: 10, H: 170, material: '400g 哑膜白卡', caliper: 0.12, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-P004', stdCode: 'POUCH-CF', name: '背封袋 / 枕式零食袋', category: '软包装', industry: '食品烘焙', archetype: 'standup-pouch', thumbKey: 'center_fin_bag', L: 145, W: 55, H: 220, material: '400g 哑膜白卡', caliper: 0.14, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-P005', stdCode: 'POUCH-SP', name: '吸嘴自立果汁/洗护袋', category: '软包装', industry: '商超日化', archetype: 'standup-pouch', thumbKey: 'spout_pouch', L: 115, W: 60, H: 185, material: '400g 哑膜白卡', caliper: 0.15, color: '#fafafa', window: 'none', hang: 'none' },
+
+  // ==================== 8. 展示盒/架 (4 款) ====================
+  { id: 'AF-D001', stdCode: 'FEFCO 0452', name: '托盘展示盒 PDQ', category: '展示盒/架', industry: '文创盲盒', archetype: 'display-card', thumbKey: 'pdq_counter_display', L: 220, W: 160, H: 180, material: 'E 坑细瓦楞 (1.5mm)', caliper: 1.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-D002', stdCode: 'CUP-SLV', name: '扇面弧形咖啡隔热杯套', category: '展示盒/架', industry: '食品烘焙', archetype: 'cylinder-tube', thumbKey: 'coffee_cup_sleeve', L: 86, W: 86, H: 62, material: '300g 牛皮纸', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-D003', stdCode: 'DISP-3T', name: '三层阶梯盲盒展示架', category: '展示盒/架', industry: '文创盲盒', archetype: 'display-card', thumbKey: 'step_display_stand', L: 260, W: 200, H: 220, material: 'E 坑细瓦楞 (1.5mm)', caliper: 1.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-D004', stdCode: 'DISP-SL', name: '斜口盲盒/零售展示外箱', category: '展示盒/架', industry: '商超日化', archetype: 'display-card', thumbKey: 'slant_display_box', L: 180, W: 140, H: 190, material: '350g 白卡', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'none' },
+
+  // ==================== 9. 内衬 (3 款) ====================
+  { id: 'AF-I001', stdCode: 'INS-01', name: '管式盒方形内衬', category: '内衬', industry: '美妆护肤', archetype: 'drawer-sleeve', thumbKey: 'card_insert_tray', L: 140, W: 95, H: 36, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-I002', stdCode: 'INS-02', name: '双孔瓶装固定卡槽内托', category: '内衬', industry: '美妆护肤', archetype: 'drawer-sleeve', thumbKey: 'dual_cavity_insert', L: 180, W: 110, H: 32, material: '350g 白卡', caliper: 0.48, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-I003', stdCode: 'INS-GR', name: '井字多格瓦楞隔断内衬', category: '内衬', industry: '茶酒礼盒', archetype: 'rsc-shipping', thumbKey: 'grid_divider_insert', L: 240, W: 160, H: 90, material: 'E 坑细瓦楞 (1.5mm)', caliper: 1.5, color: '#d6b48c', window: 'none', hang: 'none' },
+
+  // ==================== 10. 瓶子 (4 款) ====================
+  { id: 'AF-T001', stdCode: 'BTL-DRP', name: '滴管修护精华玻璃瓶', category: '瓶子', industry: '美妆护肤', archetype: 'cylinder-tube', thumbKey: 'dropper_serum_bottle', L: 38, W: 38, H: 112, material: '400g 哑膜白卡', caliper: 1.2, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-T002', stdCode: 'BTL-PMP', name: '按压泵头乳液精华瓶', category: '瓶子', industry: '美妆护肤', archetype: 'cylinder-tube', thumbKey: 'pump_lotion_bottle', L: 46, W: 46, H: 158, material: '400g 哑膜白卡', caliper: 1.2, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-T003', stdCode: 'BTL-PRF', name: '极简方形高定香水瓶', category: '瓶子', industry: '美妆护肤', archetype: 'reverse-tuck', thumbKey: 'perfume_spray_bottle', L: 65, W: 36, H: 115, material: '400g 哑膜白卡', caliper: 1.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-T004', stdCode: 'BTL-WNE', name: '细颈饮品/红酒玻璃瓶', category: '瓶子', industry: '茶酒礼盒', archetype: 'cylinder-tube', thumbKey: 'beverage_glass_bottle', L: 74, W: 74, H: 285, material: '400g 哑膜白卡', caliper: 1.5, color: '#fafafa', window: 'none', hang: 'none' },
+
+  // ==================== 11. 罐子 (4 款) ====================
+  { id: 'AF-J001', stdCode: 'TUBE-CY', name: '圆柱纸罐 / 茶叶罐', category: '罐子', industry: '茶酒礼盒', archetype: 'cylinder-tube', thumbKey: 'cylinder_tube', L: 85, W: 85, H: 165, material: '350g 白卡', caliper: 1.2, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-J002', stdCode: 'CAN-330', name: '330ml 精酿/气泡水摩登铝罐', category: '罐子', industry: '食品烘焙', archetype: 'cylinder-tube', thumbKey: 'beverage_alu_can', L: 66, W: 66, H: 115, material: '400g 哑膜白卡', caliper: 0.3, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-J003', stdCode: 'JAR-CRM', name: '高定面霜广口瓶顶贴+环贴', category: '罐子', industry: '美妆护肤', archetype: 'cylinder-tube', thumbKey: 'cream_jar_box', L: 64, W: 64, H: 52, material: '400g 哑膜白卡', caliper: 1.2, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-J004', stdCode: 'TIN-FLT', name: '扁圆形马口铁曲奇/茶罐', category: '罐子', industry: '食品烘焙', archetype: 'cylinder-tube', thumbKey: 'flat_metal_tin', L: 145, W: 145, H: 54, material: '400g 哑膜白卡', caliper: 0.4, color: '#fafafa', window: 'none', hang: 'none' },
+
+  // ==================== 12. 杯/桶/碗/管 (4 款) ====================
+  { id: 'AF-U001', stdCode: 'FOOD-BT', name: '四折角餐饮打包船盒', category: '杯/桶/碗/管', industry: '食品烘焙', archetype: 'mailer', thumbKey: 'takeout_gable_tray', L: 175, W: 120, H: 62, material: '300g 牛皮纸', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-U002', stdCode: 'TUBE-SQ', name: '洗面奶/护手霜尾夹软管', category: '杯/桶/碗/管', industry: '美妆护肤', archetype: 'cylinder-tube', thumbKey: 'cosmetic_squeeze_tube', L: 48, W: 32, H: 145, material: '400g 哑膜白卡', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-U003', stdCode: 'CUP-12OZ', name: '咖啡外带纸杯与防漏杯盖', category: '杯/桶/碗/管', industry: '食品烘焙', archetype: 'cylinder-tube', thumbKey: 'coffee_paper_cup', L: 88, W: 88, H: 118, material: '350g 白卡', caliper: 0.4, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-U004', stdCode: 'BWL-RND', name: '轻食沙拉/冰淇淋圆形打包桶', category: '杯/桶/碗/管', industry: '食品烘焙', archetype: 'cylinder-tube', thumbKey: 'round_food_bucket', L: 145, W: 145, H: 85, material: '300g 牛皮纸', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
+
+  // ==================== 13. 胶片盒 (2 款) ====================
+  { id: 'AF-A001', stdCode: 'PVC-BOX', name: '透明 PET/PVC 折叠胶片盒', category: '胶片盒', industry: '文创盲盒', archetype: 'reverse-tuck', thumbKey: 'clear_pvc_box', L: 75, W: 75, H: 130, material: '400g 哑膜白卡', caliper: 0.35, color: '#fafafa', window: 'rect', hang: 'none' },
+  { id: 'AF-A002', stdCode: 'PVC-CYL', name: '透明圆筒胶片陈列罐', category: '胶片盒', industry: '食品烘焙', archetype: 'cylinder-tube', thumbKey: 'clear_pvc_cylinder', L: 85, W: 85, H: 155, material: '400g 哑膜白卡', caliper: 0.35, color: '#fafafa', window: 'none', hang: 'none' },
+
+  // ==================== 14. 印刷品 (8 款，1:1 对齐 AF-X001~X008) ====================
+  { id: 'AF-X001', stdCode: 'PRT-A3', name: '平面印刷单页 / 海报', category: '印刷品', industry: '文创盲盒', archetype: 'display-card', thumbKey: 'print_poster', L: 297, W: 10, H: 420, material: '350g 白卡', caliper: 0.3, color: '#fafafa', window: 'none', hang: 'none', featured: true },
+  { id: 'AF-X002', stdCode: 'PRT-3F', name: '三折页宣传册', category: '印刷品', industry: '商超日化', archetype: 'display-card', thumbKey: 'trifold_brochure', L: 297, W: 12, H: 210, material: '350g 白卡', caliper: 0.25, color: '#fafafa', window: 'none', hang: 'none', featured: true },
+  { id: 'AF-X003', stdCode: 'PRT-GF', name: '观音折对开门高端画册', category: '印刷品', industry: '服装鞋包', archetype: 'display-card', thumbKey: 'gatefold_brochure', L: 280, W: 16, H: 210, material: '350g 白卡', caliper: 0.32, color: '#fafafa', window: 'none', hang: 'none', featured: true },
+  { id: 'AF-X004', stdCode: 'PRT-BC', name: '双面高定圆角名片/感谢卡', category: '印刷品', industry: '美妆护肤', archetype: 'display-card', thumbKey: 'business_card_90x54', L: 90, W: 8, H: 54, material: '400g 哑膜白卡', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'none', featured: true },
+  { id: 'AF-X005', stdCode: 'PRT-HT', name: '服装斜角子母吊牌套组', category: '印刷品', industry: '服装鞋包', archetype: 'display-card', thumbKey: 'apparel_hangtag', L: 55, W: 8, H: 110, material: '400g 哑膜白卡', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'round', featured: true },
+  { id: 'AF-X006', stdCode: 'PRT-BL', name: '饰品耳环对折挂卡/背卡', category: '印刷品', industry: '珠宝饰品', archetype: 'display-card', thumbKey: 'header_blister_card', L: 85, W: 15, H: 125, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'euro', featured: true },
+  { id: 'AF-X007', stdCode: 'PRT-ST', name: '潮玩 IP 半穿模切贴纸整版', category: '印刷品', industry: '文创盲盒', archetype: 'display-card', thumbKey: 'kisscut_sticker_sheet', L: 148, W: 6, H: 210, material: '350g 白卡', caliper: 0.2, color: '#fafafa', window: 'none', hang: 'none', featured: true },
+  { id: 'AF-X008', stdCode: 'PRT-TT', name: '桌面三角立牌 / 扫码台卡', category: '印刷品', industry: '食品烘焙', archetype: 'display-card', thumbKey: 'table_tent_card', L: 105, W: 65, H: 160, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none', featured: true },
+
+  // ==================== 15. 服装 (2 款) ====================
+  { id: 'AF-F001', stdCode: 'APP-TS', name: '极简纯棉圆领 T 恤样机', category: '服装', industry: '服装鞋包', archetype: 'display-card', thumbKey: 'tshirt_mockup', L: 520, W: 20, H: 710, material: '400g 哑膜白卡', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-F002', stdCode: 'APP-CB', name: '品牌帆布托特包样机', category: '服装', industry: '服装鞋包', archetype: 'tote-bag', thumbKey: 'canvas_tote_mockup', L: 350, W: 90, H: 390, material: '300g 牛皮纸', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'handle' },
+
+  // ==================== 16. 设备 (2 款) ====================
+  { id: 'AF-V001', stdCode: 'DEV-PH', name: '智能手机屏显/手机壳样机', category: '设备', industry: '数码3C', archetype: 'display-card', thumbKey: 'smartphone_mockup', L: 76, W: 9, H: 158, material: '350g 特种黑卡', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-V002', stdCode: 'DEV-LP', name: '极简笔记本电脑展示样机', category: '设备', industry: '数码3C', archetype: 'display-card', thumbKey: 'laptop_mockup', L: 312, W: 221, H: 15, material: '400g 哑膜白卡', caliper: 0.5, color: '#fafafa', window: 'none', hang: 'none' },
+
+  // ==================== 17. 家居周边 (2 款) ====================
+  { id: 'AF-H001', stdCode: 'HOM-MG', name: '陶瓷马克杯品牌样机', category: '家居周边', industry: '文创盲盒', archetype: 'cylinder-tube', thumbKey: 'ceramic_mug_mockup', L: 82, W: 82, H: 96, material: '400g 哑膜白卡', caliper: 1.5, color: '#fafafa', window: 'none', hang: 'none' },
+  { id: 'AF-H002', stdCode: 'HOM-PL', name: '方形抱枕/文创靠垫样机', category: '家居周边', industry: '文创盲盒', archetype: 'pillow-box', thumbKey: 'throw_pillow_mockup', L: 450, W: 140, H: 450, material: '400g 哑膜白卡', caliper: 1.0, color: '#fafafa', window: 'none', hang: 'none' },
 ];
 
-// 精确生成 6,970 款不重复工业标准包装刀版
-let _cache: PackagingModel[] | null = null;
-
 export function getCatalog6970(): PackagingModel[] {
-  if (_cache) return _cache;
-  const list: PackagingModel[] = [];
-  let seq = 1;
-
-  for (const f of FAMILY_SEEDS) {
-    let added = 0;
-    let comboIdx = 0;
-    while (added < f.targetCount) {
-      const dim = f.baseDims[comboIdx % f.baseDims.length];
-      const mat = f.materials[Math.floor(comboIdx / f.baseDims.length) % f.materials.length];
-      const win = f.windows[Math.floor(comboIdx / (f.baseDims.length * f.materials.length)) % f.windows.length];
-      const hang = f.hangs[Math.floor(comboIdx / (f.baseDims.length * f.materials.length * f.windows.length)) % f.hangs.length];
-      const ind = f.industries[(comboIdx + Math.floor(comboIdx / 7)) % f.industries.length];
-      // 微调尺寸阶梯，保证每条规格真实差异
-      const step = Math.floor(comboIdx / (f.baseDims.length * f.materials.length * f.windows.length * f.hangs.length));
-      const L = dim[0] + step * 5;
-      const W = dim[1] + (step % 3) * 5;
-      const H = dim[2] + step * 5;
-
-      const feat = [WINDOW_LABELS[win], HANG_LABELS[hang]].filter(Boolean).join('·');
-      const code = `AF-${String(seq).padStart(4, '0')}`;
-      const cat: PackagingCategory =
-        f.archetype === 'display-card' && W <= 35 ? '吊牌/卡片/异形' : f.category;
-
-      list.push({
-        id: code,
-        stdCode: f.stdCode,
-        name: `${ind}${feat ? feat : ''}${f.baseName}`,
-        category: cat,
-        industry: ind,
-        archetype: f.archetype,
-        L,
-        W,
-        H,
-        material: mat.name,
-        caliper: mat.caliper,
-        color: mat.color,
-        window: win,
-        hang,
-      });
-      seq++;
-      added++;
-      comboIdx++;
-    }
-  }
-
-  // 轮询交错 16 大盒型家族，并置顶与原版 1:1 对应的 9 大主打经典结构（AF-C001 ~ AF-C009），总数精确保持 6,970 款
-  const HERO_9: PackagingModel[] = [
-    { id: 'AF-C001', stdCode: 'ECMA A20.20', name: '反向双插彩盒', category: '纸盒', industry: '美妆护肤', archetype: 'reverse-tuck', L: 65, W: 65, H: 135, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
-    { id: 'AF-C002', stdCode: 'ECMA A15.20', name: '同向双插彩盒', category: '纸盒', industry: '美妆护肤', archetype: 'straight-tuck', L: 60, W: 45, H: 135, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
-    { id: 'AF-C003', stdCode: 'ECMA A60', name: '1-2-3 扣底彩盒', category: '纸盒', industry: '食品烘焙', archetype: 'snap-lock', L: 70, W: 70, H: 130, material: '400g 白卡', caliper: 0.52, color: '#fafafa', window: 'none', hang: 'none' },
-    { id: 'AF-C004', stdCode: 'ECMA A55', name: '自动锁底快装盒', category: '纸盒', industry: '美妆护肤', archetype: 'auto-bottom', L: 65, W: 65, H: 140, material: '400g 白卡', caliper: 0.52, color: '#fafafa', window: 'none', hang: 'none' },
-    { id: 'AF-C005', stdCode: 'ECMA A20.W', name: '开窗展示彩盒', category: '纸盒', industry: '美妆护肤', archetype: 'reverse-tuck', L: 65, W: 65, H: 145, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'rect', hang: 'none' },
-    { id: 'AF-C006', stdCode: 'ECMA A15.H', name: '飞机孔挂卡彩盒', category: '纸盒', industry: '数码3C', archetype: 'straight-tuck', L: 65, W: 40, H: 140, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'euro' },
-    { id: 'AF-C007', stdCode: 'ECMA B80', name: '屋顶手提伴手礼盒', category: '手提袋与提盒', industry: '食品烘焙', archetype: 'gable-top', L: 110, W: 80, H: 150, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'handle' },
-    { id: 'AF-C008', stdCode: 'ECMA A10', name: '双头平粘封口盒', category: '纸盒', industry: '商超日化', archetype: 'rsc-shipping', L: 90, W: 45, H: 135, material: '350g 白卡', caliper: 0.45, color: '#fafafa', window: 'none', hang: 'none' },
-    { id: 'AF-C009', stdCode: 'FEFCO 0501', name: '侧抽拉纸滑盒', category: '精装礼盒', industry: '珠宝饰品', archetype: 'drawer-sleeve', L: 150, W: 85, H: 45, material: '1200g 灰板精装', caliper: 2.0, color: '#fafafa', window: 'none', hang: 'none' },
-  ];
-
-  const buckets = new Map<string, PackagingModel[]>();
-  for (const item of list) {
-    const arr = buckets.get(item.archetype) || [];
-    arr.push(item);
-    buckets.set(item.archetype, arr);
-  }
-  const order = Array.from(buckets.values());
-  const interleaved: PackagingModel[] = [...HERO_9];
-  let idx = 0;
-  while (interleaved.length < list.length) {
-    let pushed = false;
-    for (const b of order) {
-      if (idx < b.length && interleaved.length < list.length) {
-        const it = b[idx];
-        const code = `AF-C${String(interleaved.length + 1).padStart(3, '0')}`;
-        const shortName = idx === 0
-          ? it.name.replace(/^(美妆护肤|医药保健|商超日化|食品烘焙|文创盲盒|数码3C|茶酒礼盒|服装鞋包|宠物用品|珠宝饰品)/, '')
-          : it.name;
-        interleaved.push({ ...it, id: code, name: shortName });
-        pushed = true;
-      }
-    }
-    if (!pushed) break;
-    idx++;
-  }
-
-  _cache = interleaved;
-  return interleaved;
+  return CURATED_79;
 }
 
 export function searchCatalog(opts: {
@@ -360,7 +230,7 @@ export function searchCatalog(opts: {
     }
     return true;
   });
-  const pageSize = opts.pageSize || 36;
+  const pageSize = opts.pageSize || 96;
   const total = filtered.length;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.max(1, Math.min(totalPages, opts.page || 1));

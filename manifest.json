@@ -1,0 +1,39 @@
+{
+  "name": "造境工坊 (Zaojing Studio)",
+  "version": "1.9.2",
+  "author": {
+    "name": "hhy928905-stack",
+    "email": "hhy928905@gmail.com"
+  },
+  "repository": "https://github.com/cyw011028/potato-studio",
+  "docsUrl": "https://cyw011028.github.io/potato-studio/",
+  "deployGuide": "https://github.com/cyw011028/potato-studio/blob/main/DEPLOY.md",
+  "defaultPort": 3100,
+  "preserveDirsOnUpgrade": [
+    "data",
+    "exports"
+  ],
+  "assets": {
+    "windows-x64": {
+      "label": "造境工坊-Windows-x64",
+      "filename": "Zaojing-Studio-Windows-x64.zip",
+      "topLevelDir": "造境工坊",
+      "entry": "造境工坊/造境工坊.exe",
+      "sizeBytes": 12891753,
+      "sizeMB": 12.29,
+      "sha256": "1c0a7cccca19da213c1fd3fa6fb0e67e16b13af77f8e8c3ab9e421844ce35290",
+      "downloadUrl": "https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip"
+    },
+    "macos-universal": {
+      "label": "造境工坊-macOS",
+      "filename": "Zaojing-Studio-macOS.tar.gz",
+      "topLevelDir": "造境工坊",
+      "firstRunEntry": "造境工坊/首次运行一键授权与启动.command",
+      "entry": "造境工坊/造境工坊.app",
+      "sizeBytes": 12593138,
+      "sizeMB": 12.01,
+      "sha256": "aaecdc622c92c1c38fcf9280fe428d304236a1aa72213d31c0bd308fdae82078",
+      "downloadUrl": "https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz"
+    }
+  }
+}

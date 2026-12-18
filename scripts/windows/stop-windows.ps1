@@ -9,4 +9,4 @@ foreach ($p in $ports) {
     } catch {}
   }
 }
-Write-Host "Potato Studio: stopped $stopped local service listener(s)." -ForegroundColor Green
+Write-Host "造境工坊: stopped $stopped local service listener(s)." -ForegroundColor Green

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAssets } from '../lib/store';
+import { useAssets, isValidMediaUrl } from '../lib/store';
 import type { AssetKind } from '../../../../packages/shared/src/types';
 import { MediaSpecConverter } from '../components/MediaSpecBar';
 
@@ -40,6 +40,7 @@ export default function Assets() {
   const shown = useMemo(
     () =>
       assets
+        .filter((a) => isValidMediaUrl(a.url))
         .filter((a) => {
           if (kind === 'all') return true;
           if (kind === 'subject' || kind === 'product' || kind === 'scene') {

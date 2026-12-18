@@ -26,12 +26,9 @@ const MATERIALS = [
   { name: '400g 哑膜白卡', caliper: 0.5, color: '#f8fafc' },
 ];
 
-/** 真实 Three.js 棚拍 3D 样机缩略图（本地 256×256 PNG，白卡 / 牛皮纸双材质实时切换，1:1 对齐原版质感） */
+/** 真实 Three.js 棚拍 3D 样机缩略图（79 款独立 3D 结构 × 白卡/牛皮纸 = 158 张 256×256 PNG，零重复） */
 function thumbVariantKey(m: PackagingModel): string {
-  if (m.window !== 'none') return 'window-box';
-  if (m.hang === 'euro' || m.hang === 'round') return 'hang-box';
-  if (m.archetype === 'rsc-shipping') return 'flat-seal';
-  return m.archetype;
+  return m.thumbKey || 'tuck_box';
 }
 
 function StudioBoxThumb({ m }: { m: PackagingModel }) {
@@ -98,7 +95,7 @@ export default function PackagingStudio() {
   const [drawerTab, setDrawerTab] = useState<'all' | 'saved'>('all');
 
   const catalogRes = useMemo(
-    () => searchCatalog({ q, category, page, pageSize: 24 }),
+    () => searchCatalog({ q, category, page, pageSize: 96 }),
     [q, category, page]
   );
 
@@ -541,11 +538,17 @@ export default function PackagingStudio() {
                 })}
               </div>
 
-              <div className="pkg-pager">
-                <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>← 上页</button>
-                <span>{catalogRes.page} / {catalogRes.totalPages}</span>
-                <button disabled={page >= catalogRes.totalPages} onClick={() => setPage((p) => p + 1)}>下页 →</button>
-              </div>
+              {catalogRes.totalPages > 1 ? (
+                <div className="pkg-pager">
+                  <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>← 上页</button>
+                  <span>{catalogRes.page} / {catalogRes.totalPages}</span>
+                  <button disabled={page >= catalogRes.totalPages} onClick={() => setPage((p) => p + 1)}>下页 →</button>
+                </div>
+              ) : (
+                <div className="pkg-pager" style={{ justifyContent: 'center', fontSize: 11, color: 'var(--muted)' }}>
+                  <span>共 {visibleItems.length} 款独立结构样机/刀版 · 全部互不重复</span>
+                </div>
+              )}
             </>
           )}
 
@@ -600,7 +603,7 @@ export default function PackagingStudio() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <strong style={{ fontSize: 13 }}>✦ AI 包装视觉生成</strong>
               <textarea className="textarea" rows={4} value={aiBoxPrompt} onChange={(e) => setAiBoxPrompt(e.target.value)} placeholder="描述包装品牌调性、材质纹理、光影氛围（如：法式轻奢羊毛针织礼盒，暖棕底色+微烫金字体）…" />
-              <button className="btn primary" disabled={renderBusy} onClick={runAiRender}>{renderBusy ? 'AI 渲染中…' : '✦ 用 Muse 生成商业包装大片'}</button>
+              <button className="btn primary" disabled={renderBusy} onClick={runAiRender}>{renderBusy ? 'AI 渲染中…' : '✦ AI 生成商业包装渲染图'}</button>
             </div>
           )}
 

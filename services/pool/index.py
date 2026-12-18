@@ -402,17 +402,12 @@ async def _run_image(tid: str, item: ImageTask) -> None:
     except Exception as e:
         DB["records"].append({"ts": int(time.time()), "kind": "image", "account": "provider", "ok": False, "detail": str(e)})
 
-    # 3) 兜底：占位产物（无账号 / Muse 未配置时保证链路可跑）
-    await asyncio.sleep(1.2)
+    # 3) 未登录账号且未配置供应商时，如实报错，绝不返回伪造纯色占位图
     task = next((t for t in DB["tasks"] if t["id"] == tid), None)
     if not task:
         return
-    png = _placeholder_png(item.prompt, 768, 768)
-    name = f"{tid}.png"
-    (MEDIA / name).write_bytes(png)
-    task["state"] = "succeeded"
-    task["outputs"] = [{"url": f"{PUBLIC_BASE}/v1/media/{name}", "kind": "image", "width": 768, "height": 768,
-                        "note": "占位产物：账号池为空或 Muse 未连通"}]
+    task["state"] = "failed"
+    task["error"] = "当前未登录 Muse/豆包账号，也未配置第三方生图 API Key；请前往「配置与连接器」登录账号或填写任意商业模型 API Key 后重试。"
     task["finished"] = int(time.time())
     save()
 
@@ -478,15 +473,12 @@ async def _run_video(tid: str, item: VideoTask) -> None:
     except Exception as e:
         DB["records"].append({"ts": int(time.time()), "kind": "video", "account": "provider", "ok": False, "detail": str(e)})
 
-    await asyncio.sleep(2.5)
+    # 未登录账号且未配置视频供应商时如实报错，绝不返回假占位图冒充视频
     task = next((t for t in DB["tasks"] if t["id"] == tid), None)
     if not task:
         return
-    name = f"{tid}.png"
-    (MEDIA / name).write_bytes(_placeholder_png(item.prompt, 1280, 720))
-    task["state"] = "succeeded"
-    task["outputs"] = [{"url": f"{PUBLIC_BASE}/v1/media/{name}", "kind": "poster",
-                        "note": "占位产物：账号池为空或 Muse 未连通"}]
+    task["state"] = "failed"
+    task["error"] = "当前未登录 Muse/豆包账号，也未配置第三方视频 API Key；请前往「配置与连接器」登录账号或填写可灵 / 即梦 / Sora / Veo / 海螺等 API Key 后重试。"
     task["finished"] = int(time.time())
     save()
 

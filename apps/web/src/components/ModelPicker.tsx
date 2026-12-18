@@ -1,6 +1,6 @@
 /**
- * ModelPicker —— 正版官方品牌矢量 Logo 全模型选择器（生图 / 改图 / 图生视频 / 文生视频 / 文本 / 配音）
- * 官方 SVG 图标源自开源 MIT 项目 @lobehub/icons-static-svg，100% 本地静态资源极速加载。
+ * ModelPicker —— 全量市面主流大模型选择器（100% 正版官方品牌矢量 Logo）
+ * 官方 SVG 图标源自开源 MIT 项目 @lobehub/icons-static-svg，本地静态秒载，亮暗色自动适配。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAiConfig } from '../lib/store';
@@ -15,7 +15,7 @@ export const REASONING_TIERS: { id: ReasoningEffort; label: string; hint: string
   { id: 'max', label: 'Max', hint: '极致深度推理，复杂编排首选' },
 ];
 
-/** Codex 极简白底圆角 4 档推理选择器（Off / Low / High / Max ✓） */
+/** 极简圆角 4 档推理选择器（Off / Low / High / Max ✓） */
 export function ReasoningEffortPicker({
   value,
   onChange,
@@ -130,10 +130,16 @@ export function ReasoningEffortPicker({
 }
 
 export type BrandKey =
-  | 'muse' | 'doubao' | 'gemini' | 'seed' | 'volcengine' | 'kling' | 'openai' | 'sora'
-  | 'anthropic' | 'deepseek' | 'comfyui' | 'tela' | 'kimi' | 'glm' | 'cogvideo' | 'audio' | 'minimax'
-  | 'hailuo' | 'vidu' | 'qwen' | 'flux' | 'siliconflow' | 'openrouter' | 'xai'
-  | 'hunyuan' | 'midjourney' | 'runway' | 'luma' | 'pika' | 'ideogram' | 'recraft' | 'suno' | 'stability' | 'custom';
+  | 'muse' | 'doubao' | 'gemini' | 'nanobanana' | 'google' | 'vertexai' | 'antigravity'
+  | 'seed' | 'volcengine' | 'kling' | 'openai' | 'codex' | 'sora' | 'dalle'
+  | 'anthropic' | 'deepseek' | 'comfyui' | 'ollama' | 'lmstudio' | 'vllm' | 'newapi' | 'mcp'
+  | 'kimi' | 'glm' | 'chatglm' | 'cogview' | 'cogvideo' | 'audio' | 'fishaudio' | 'minimax'
+  | 'hailuo' | 'vidu' | 'qwen' | 'bailian' | 'flux' | 'bfl' | 'siliconflow' | 'openrouter'
+  | 'xai' | 'hunyuan' | 'stepfun' | 'wenxin' | 'spark' | 'yi'
+  | 'meta' | 'mistral' | 'cohere' | 'perplexity' | 'groq' | 'together' | 'fireworks'
+  | 'nvidia' | 'huggingface' | 'modelscope' | 'fal' | 'replicate'
+  | 'midjourney' | 'runway' | 'luma' | 'pika' | 'ideogram' | 'recraft' | 'krea'
+  | 'suno' | 'udio' | 'stability' | 'custom';
 
 export type ModelOption = {
   value: string;
@@ -145,65 +151,78 @@ export type ModelOption = {
   group: string;
 };
 
-/** 正版官方 SVG 映射（本地 /model-logos/*.svg，mono=true 的纯黑官标在暗色模式下自动反白） */
-const OFFICIAL_BRAND_SVG: Partial<Record<BrandKey, { src: string; mono?: boolean; alt: string }>> = {
+/** 100% 真实官方品牌 SVG 映射（本地 /model-logos/*.svg，mono=true 的纯黑官标在暗色模式下自动反白） */
+const OFFICIAL_BRAND_SVG: Record<Exclude<BrandKey, 'custom'>, { src: string; mono?: boolean; alt: string }> = {
   muse: { src: '/model-logos/muse-color.svg', alt: 'Muse' },
-  doubao: { src: '/model-logos/doubao-color.svg', alt: 'Doubao' },
-  seed: { src: '/model-logos/jimeng-color.svg', alt: 'Jimeng' },
-  volcengine: { src: '/model-logos/volcengine-color.svg', alt: 'Volcengine' },
+  doubao: { src: '/model-logos/doubao-color.svg', alt: '豆包 Doubao' },
+  seed: { src: '/model-logos/jimeng-color.svg', alt: '即梦 Jimeng' },
+  volcengine: { src: '/model-logos/volcengine-color.svg', alt: '火山方舟 Volcengine' },
   gemini: { src: '/model-logos/gemini-color.svg', alt: 'Google Gemini' },
-  kling: { src: '/model-logos/kling-color.svg', alt: 'Kling' },
+  nanobanana: { src: '/model-logos/nanobanana-color.svg', alt: 'Nano Banana' },
+  google: { src: '/model-logos/google-color.svg', alt: 'Google' },
+  vertexai: { src: '/model-logos/vertexai-color.svg', alt: 'Google Vertex AI' },
+  antigravity: { src: '/model-logos/antigravity-color.svg', alt: 'Antigravity' },
+  kling: { src: '/model-logos/kling-color.svg', alt: '可灵 Kling' },
   openai: { src: '/model-logos/openai.svg', mono: true, alt: 'OpenAI' },
+  codex: { src: '/model-logos/codex-color.svg', alt: 'OpenAI Codex' },
   sora: { src: '/model-logos/sora-color.svg', alt: 'OpenAI Sora' },
-  anthropic: { src: '/model-logos/claude-color.svg', alt: 'Claude' },
+  dalle: { src: '/model-logos/dalle-color.svg', alt: 'DALL-E' },
+  anthropic: { src: '/model-logos/claude-color.svg', alt: 'Anthropic Claude' },
   deepseek: { src: '/model-logos/deepseek-color.svg', alt: 'DeepSeek' },
-  xai: { src: '/model-logos/grok.svg', mono: true, alt: 'Grok' },
-  glm: { src: '/model-logos/zhipu-color.svg', alt: 'Zhipu GLM' },
-  cogvideo: { src: '/model-logos/cogvideo-color.svg', alt: 'CogVideoX' },
-  qwen: { src: '/model-logos/qwen-color.svg', alt: 'Qwen' },
+  xai: { src: '/model-logos/grok.svg', mono: true, alt: 'xAI Grok' },
+  glm: { src: '/model-logos/zhipu-color.svg', alt: '智谱 BigModel' },
+  chatglm: { src: '/model-logos/chatglm-color.svg', alt: '智谱 ChatGLM' },
+  cogview: { src: '/model-logos/cogview-color.svg', alt: '智谱 CogView' },
+  cogvideo: { src: '/model-logos/cogvideo-color.svg', alt: '智谱清影 CogVideoX' },
+  kimi: { src: '/model-logos/kimi-color.svg', alt: 'Kimi 月之暗面' },
+  qwen: { src: '/model-logos/qwen-color.svg', alt: '通义千问 Qwen' },
+  bailian: { src: '/model-logos/bailian-color.svg', alt: '阿里云百炼' },
   minimax: { src: '/model-logos/minimax-color.svg', alt: 'MiniMax' },
-  hailuo: { src: '/model-logos/hailuo-color.svg', alt: 'Hailuo' },
-  vidu: { src: '/model-logos/vidu-color.svg', alt: 'Vidu' },
-  flux: { src: '/model-logos/flux.svg', mono: true, alt: 'Flux' },
-  siliconflow: { src: '/model-logos/siliconcloud-color.svg', alt: 'SiliconFlow' },
+  hailuo: { src: '/model-logos/hailuo-color.svg', alt: '海螺 Hailuo' },
+  vidu: { src: '/model-logos/vidu-color.svg', alt: '生数 Vidu' },
+  hunyuan: { src: '/model-logos/hunyuan-color.svg', alt: '腾讯混元' },
+  stepfun: { src: '/model-logos/stepfun-color.svg', alt: '阶跃星辰 StepFun' },
+  wenxin: { src: '/model-logos/wenxin-color.svg', alt: '百度文心 ERNIE' },
+  spark: { src: '/model-logos/spark-color.svg', alt: '讯飞星火 Spark' },
+  yi: { src: '/model-logos/yi-color.svg', alt: '零一万物 Yi' },
+  meta: { src: '/model-logos/meta-color.svg', alt: 'Meta Llama' },
+  mistral: { src: '/model-logos/mistral-color.svg', alt: 'Mistral AI' },
+  cohere: { src: '/model-logos/cohere-color.svg', alt: 'Cohere' },
+  perplexity: { src: '/model-logos/perplexity-color.svg', alt: 'Perplexity' },
+  groq: { src: '/model-logos/groq.svg', mono: true, alt: 'Groq' },
+  together: { src: '/model-logos/together-color.svg', alt: 'Together AI' },
+  fireworks: { src: '/model-logos/fireworks-color.svg', alt: 'Fireworks AI' },
+  nvidia: { src: '/model-logos/nvidia-color.svg', alt: 'NVIDIA NIM' },
+  huggingface: { src: '/model-logos/huggingface-color.svg', alt: 'Hugging Face' },
+  modelscope: { src: '/model-logos/modelscope-color.svg', alt: '魔搭 ModelScope' },
+  siliconflow: { src: '/model-logos/siliconcloud-color.svg', alt: '硅基流动 SiliconFlow' },
   openrouter: { src: '/model-logos/openrouter.svg', mono: true, alt: 'OpenRouter' },
-  comfyui: { src: '/model-logos/comfyui-color.svg', alt: 'ComfyUI' },
-  hunyuan: { src: '/model-logos/hunyuan-color.svg', alt: 'Hunyuan' },
+  fal: { src: '/model-logos/fal-color.svg', alt: 'fal.ai' },
+  replicate: { src: '/model-logos/replicate.svg', mono: true, alt: 'Replicate' },
+  flux: { src: '/model-logos/flux.svg', mono: true, alt: 'FLUX' },
+  bfl: { src: '/model-logos/bfl.svg', mono: true, alt: 'Black Forest Labs' },
   midjourney: { src: '/model-logos/midjourney.svg', mono: true, alt: 'Midjourney' },
   runway: { src: '/model-logos/runway.svg', mono: true, alt: 'Runway' },
-  luma: { src: '/model-logos/luma-color.svg', alt: 'Luma' },
+  luma: { src: '/model-logos/luma-color.svg', alt: 'Luma Dream Machine' },
   pika: { src: '/model-logos/pika.svg', mono: true, alt: 'Pika' },
   ideogram: { src: '/model-logos/ideogram.svg', mono: true, alt: 'Ideogram' },
   recraft: { src: '/model-logos/recraft.svg', mono: true, alt: 'Recraft' },
+  krea: { src: '/model-logos/krea.svg', mono: true, alt: 'Krea' },
   suno: { src: '/model-logos/suno.svg', mono: true, alt: 'Suno' },
-  stability: { src: '/model-logos/stability-color.svg', alt: 'Stability' },
-  audio: { src: '/model-logos/elevenlabs.svg', mono: true, alt: 'TTS Audio' },
+  udio: { src: '/model-logos/udio-color.svg', alt: 'Udio' },
+  stability: { src: '/model-logos/stability-color.svg', alt: 'Stability AI' },
+  audio: { src: '/model-logos/elevenlabs.svg', mono: true, alt: 'ElevenLabs' },
+  fishaudio: { src: '/model-logos/fishaudio.svg', mono: true, alt: 'Fish Audio' },
+  comfyui: { src: '/model-logos/comfyui-color.svg', alt: 'ComfyUI' },
+  ollama: { src: '/model-logos/ollama.svg', mono: true, alt: 'Ollama' },
+  lmstudio: { src: '/model-logos/lmstudio.svg', mono: true, alt: 'LM Studio' },
+  vllm: { src: '/model-logos/vllm-color.svg', alt: 'vLLM' },
+  newapi: { src: '/model-logos/newapi-color.svg', alt: 'New API / OneAPI' },
+  mcp: { src: '/model-logos/mcp.svg', mono: true, alt: 'MCP' },
 };
 
 export function BrandIcon({ brand, size = 18 }: { brand: BrandKey; size?: number }) {
-  if (brand === 'kimi') {
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        className="brand-official-icon"
-        style={{ width: size, height: size, flexShrink: 0, display: 'inline-block' }}
-        aria-label="Kimi"
-      >
-        <path
-          d="M21.846 0a1.923 1.923 0 110 3.846H20.15a.226.226 0 01-.227-.226V1.923C19.923.861 20.784 0 21.846 0z"
-          fill="#1783FF"
-        />
-        <path
-          d="M11.065 11.199l7.257-7.2c.137-.136.06-.41-.116-.41H14.3a.164.164 0 00-.117.051l-7.82 7.756c-.122.12-.302.013-.302-.179V3.82c0-.127-.083-.23-.185-.23H3.186c-.103 0-.186.103-.186.23V19.77c0 .128.083.23.186.23h2.69c.103 0 .186-.102.186-.23v-3.25c0-.069.025-.135.069-.178l2.424-2.406a.158.158 0 01.205-.023l6.484 4.772a7.677 7.677 0 003.453 1.283c.108.012.2-.095.2-.23v-3.06c0-.117-.07-.212-.164-.227a5.028 5.028 0 01-2.027-.807l-5.613-4.064c-.117-.078-.132-.279-.028-.381z"
-          fill="currentColor"
-        />
-      </svg>
-    );
-  }
-
-  const official = OFFICIAL_BRAND_SVG[brand];
+  const official = brand !== 'custom' ? OFFICIAL_BRAND_SVG[brand] : undefined;
   if (official) {
     return (
       <img
@@ -224,140 +243,163 @@ export function BrandIcon({ brand, size = 18 }: { brand: BrandKey; size?: number
       />
     );
   }
-
-  if (brand === 'tela') {
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        className="brand-official-icon"
-        style={{ width: size, height: size, flexShrink: 0, display: 'inline-block' }}
-        aria-label="Tela"
-      >
-        <path d="M4 6.5h16M12 6.5v12.5" stroke="#7C3AED" strokeWidth="2.8" strokeLinecap="round" />
-        <circle cx="18.2" cy="17.2" r="2.2" fill="#A78BFA" />
-      </svg>
-    );
-  }
-
   return (
-    <svg
+    <img
+      src="/model-logos/newapi-color.svg"
+      alt="API"
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="none"
+      loading="eager"
+      decoding="async"
       className="brand-official-icon"
-      style={{ width: size, height: size, flexShrink: 0, display: 'inline-block' }}
-      aria-label="Model"
-    >
-      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="2" />
-      <circle cx="12" cy="12" r="3" fill="currentColor" />
-    </svg>
+      style={{ width: size, height: size, objectFit: 'contain', flexShrink: 0, display: 'inline-block' }}
+    />
   );
 }
 
+/** 严格按平台与子产品优先级识别真实品牌 Logo，彻底杜绝如 SiliconFlow(Flux) 错配 Flux 图标的问题 */
 export function guessBrand(idOrName: string): BrandKey {
   const s = idOrName.toLowerCase();
-  if (s.includes('muse') || s.includes('potato-pool') || s.includes('potato-protocol')) return 'muse';
+  // 1. 聚合网关与本地运行引擎（优先匹配平台本身，避免被括号里的模型名误匹配）
+  if (s.includes('silicon') || s.includes('硅基')) return 'siliconflow';
+  if (s.includes('openrouter')) return 'openrouter';
+  if (s.includes('modelscope') || s.includes('魔搭')) return 'modelscope';
+  if (s.includes('newapi') || s.includes('oneapi') || s.includes('new-api') || s.includes('one-api')) return 'newapi';
+  if (s.includes('ollama') || s.includes(':11434')) return 'ollama';
+  if (s.includes('lmstudio') || s.includes('lm studio') || s.includes(':1234')) return 'lmstudio';
+  if (s.includes('vllm')) return 'vllm';
+  if (s.includes('comfy')) return 'comfyui';
+  if (s.includes('fal.ai') || s.includes('fal-ai') || s.startsWith('fal')) return 'fal';
+  if (s.includes('replicate')) return 'replicate';
+  if (s.includes('together')) return 'together';
+  if (s.includes('fireworks')) return 'fireworks';
+  if (s.includes('groq')) return 'groq';
+  if (s.includes('huggingface') || s.includes('hf.co')) return 'huggingface';
+  if (s.includes('nvidia') || s.includes('nim')) return 'nvidia';
+
+  // 2. 独立子产品专属真实官标
+  if (s.includes('antigravity') || s.includes('反重力')) return 'antigravity';
+  if (s.includes('nano-banana') || s.includes('nanobanana') || s.includes('nano banana')) return 'nanobanana';
   if (s.includes('sora')) return 'sora';
+  if (s.includes('codex')) return 'codex';
+  if (s.includes('dall-e') || s.includes('dalle')) return 'dalle';
+  if (s.includes('cogview')) return 'cogview';
+  if (s.includes('cogvideo') || s.includes('清影')) return 'cogvideo';
   if (s.includes('hailuo') || s.includes('海螺')) return 'hailuo';
-  if (s.includes('minimax')) return 'minimax';
   if (s.includes('jimeng') || s.includes('即梦') || s.includes('seedream') || s.includes('seedance')) return 'seed';
   if (s.includes('doubao') || s.includes('豆包')) return 'doubao';
+  if (s.includes('bailian') || s.includes('百炼')) return 'bailian';
   if (s.includes('volces') || s.includes('volcengine') || s.includes('火山')) return 'volcengine';
-  if (s.includes('claude') || s.includes('anthropic')) return 'anthropic';
+  if (s.includes('muse') || s.includes('potato-pool') || s.includes('potato-protocol')) return 'muse';
+
+  // 3. 主流模型厂商官标
   if (s.includes('deepseek')) return 'deepseek';
-  if (s.includes('gemini') || s.includes('nano-banana') || s.includes('veo') || s.includes('imagen') || s.includes('antigravity') || s.includes('反重力')) return 'gemini';
+  if (s.includes('claude') || s.includes('anthropic')) return 'anthropic';
+  if (s.includes('vertex')) return 'vertexai';
+  if (s.includes('gemini') || s.includes('veo') || s.includes('imagen')) return 'gemini';
+  if (s.includes('google')) return 'google';
+  if (s.includes('gpt') || s.includes('openai') || s.includes('chatgpt') || s.includes('o3') || s.includes('o4')) return 'openai';
+  if (s.includes('grok') || s.includes('xai') || s.includes('x.ai')) return 'xai';
   if (s.includes('kling') || s.includes('可灵')) return 'kling';
+  if (s.includes('minimax')) return 'minimax';
   if (s.includes('vidu')) return 'vidu';
   if (s.includes('qwen') || s.includes('wan') || s.includes('万相') || s.includes('通义') || s.includes('dashscope')) return 'qwen';
-  if (s.includes('flux') || s.includes('bfl')) return 'flux';
-  if (s.includes('silicon') || s.includes('硅基')) return 'siliconflow';
-  if (s.includes('openrouter') || s.includes('agnes')) return 'openrouter';
-  if (s.includes('grok') || s.includes('xai') || s.includes('x.ai')) return 'xai';
-  if (s.includes('gpt') || s.includes('openai') || s.includes('codex') || s.includes('chatgpt')) return 'openai';
-  if (s.includes('comfy')) return 'comfyui';
-  if (s.includes('tela')) return 'tela';
   if (s.includes('kimi') || s.includes('moonshot') || s.includes('月之暗面')) return 'kimi';
-  if (s.includes('cogvideo') || s.includes('清影')) return 'cogvideo';
-  if (s.includes('glm') || s.includes('zhipu') || s.includes('智谱') || s.includes('bigmodel') || s.includes('cogview')) return 'glm';
-  if (s.includes('hunyuan') || s.includes('混元')) return 'hunyuan';
-  if (s.includes('midjourney')) return 'midjourney';
+  if (s.includes('chatglm')) return 'chatglm';
+  if (s.includes('glm') || s.includes('zhipu') || s.includes('智谱') || s.includes('bigmodel')) return 'glm';
+  if (s.includes('hunyuan') || s.includes('混元') || s.includes('tencent')) return 'hunyuan';
+  if (s.includes('stepfun') || s.includes('step-') || s.includes('阶跃')) return 'stepfun';
+  if (s.includes('wenxin') || s.includes('ernie') || s.includes('文心') || s.includes('qianfan') || s.includes('baidu')) return 'wenxin';
+  if (s.includes('spark') || s.includes('星火') || s.includes('xfyun') || s.includes('iflytek')) return 'spark';
+  if (s.includes('lingyi') || s.includes('零一') || s.includes('yi-lightning') || s.includes('yi-large')) return 'yi';
+  if (s.includes('llama') || s.includes('meta')) return 'meta';
+  if (s.includes('mistral') || s.includes('pixtral')) return 'mistral';
+  if (s.includes('cohere') || s.includes('command-r')) return 'cohere';
+  if (s.includes('perplexity') || s.includes('sonar')) return 'perplexity';
+  if (s.includes('flux') || s.includes('bfl')) return 'flux';
+  if (s.includes('midjourney') || s.includes('niji')) return 'midjourney';
   if (s.includes('runway')) return 'runway';
   if (s.includes('luma')) return 'luma';
   if (s.includes('pika')) return 'pika';
   if (s.includes('ideogram')) return 'ideogram';
   if (s.includes('recraft')) return 'recraft';
-  if (s.includes('suno')) return 'suno';
+  if (s.includes('krea')) return 'krea';
   if (s.includes('stability') || s.includes('sd3') || s.includes('sd-3') || s.includes('sdxl')) return 'stability';
+  if (s.includes('suno')) return 'suno';
+  if (s.includes('udio')) return 'udio';
+  if (s.includes('fish')) return 'fishaudio';
   if (s.includes('tts') || s.includes('voice') || s.includes('eleven')) return 'audio';
-  return 'custom';
+  if (s.includes('mcp')) return 'mcp';
+  return 'newapi';
 }
 
 const BUILTIN_CATALOG: Record<ModelKind, ModelOption[]> = {
   image: [
-    { value: 'muse-image-协议', label: 'Muse Image · 新协议极速', brand: 'muse', badge: '免费直连', badgeTone: 'ok', desc: '本机账号池协议直连，支持参考图/商拍重绘', group: '本机免费账号池（已连通）' },
-    { value: 'muse-image', label: 'Muse Image · 账号池老接口', brand: 'muse', badge: '免费兜底', badgeTone: 'ok', desc: 'Muse 浏览器池自动轮转，高稳定性', group: '本机免费账号池（已连通）' },
-    { value: 'doubao-image', label: '豆包生图 · Doubao Seedream', brand: 'doubao', badge: '国内直连', badgeTone: 'ok', desc: '支持 50 账号池轮转，中文提示词理解极佳', group: '本机免费账号池（已连通）' },
-    { value: 'nano-banana-pro', label: 'Nano Banana Pro (Gemini)', brand: 'gemini', badge: '旗舰商拍', badgeTone: 'amber', desc: 'Google 4K 商拍与文字排版旗舰，支持多图参考', group: '主流商业生图 / 改图模型' },
-    { value: 'nano-banana-2', label: 'Nano Banana 2 / Imagen 4', brand: 'gemini', badge: '极速高清', badgeTone: 'amber', desc: 'Google 极速高清出图与局部精修', group: '主流商业生图 / 改图模型' },
-    { value: 'seedream-5.0', label: '即梦 Seedream 5.0', brand: 'seed', badge: '国风/电商', badgeTone: 'amber', desc: '字节系高审美电商/人像/海报生图与改图', group: '主流商业生图 / 改图模型' },
-    { value: 'gpt-image-2', label: 'OpenAI GPT Image 2', brand: 'openai', badge: '指令精准', badgeTone: 'amber', desc: '复杂多元素构图、图文编辑与精准文字渲染', group: '主流商业生图 / 改图模型' },
-    { value: 'kling-image-4.0', label: '可灵 Kling Image 4.0', brand: 'kling', badge: '写实人像', badgeTone: 'muted', desc: '自然肤质与电影棚拍光影表现出色', group: '主流商业生图 / 改图模型' },
-    { value: 'flux-pro-1.1', label: 'Flux Pro 1.1 / Kontext 改图', brand: 'flux', badge: '商业摄影', badgeTone: 'muted', desc: 'Black Forest Labs 写实摄影与指令改图模型', group: '主流商业生图 / 改图模型' },
+    { value: 'nano-banana-pro', label: 'Google Nano Banana Pro', brand: 'nanobanana', badge: '旗舰商拍', badgeTone: 'amber', desc: 'Google 多图参考商拍、4K 质感与精准文字排版', group: '主流商业生图 / 改图模型' },
+    { value: 'gpt-image-1', label: 'OpenAI GPT Image 1', brand: 'openai', badge: '指令精准', badgeTone: 'amber', desc: '复杂多元素构图、图文编辑与精准文字渲染', group: '主流商业生图 / 改图模型' },
+    { value: 'doubao-seedream-4-5', label: '即梦 Seedream 4.5 / 5.0', brand: 'seed', badge: '国风/电商', badgeTone: 'amber', desc: '火山方舟高审美电商主图、人像与海报编辑', group: '主流商业生图 / 改图模型' },
+    { value: 'kling-image-2.1', label: '可灵 Kling Image', brand: 'kling', badge: '写实人像', badgeTone: 'muted', desc: '自然肤质与电影棚拍光影表现出色', group: '主流商业生图 / 改图模型' },
+    { value: 'flux-kontext-pro', label: 'Black Forest Labs FLUX Pro / Kontext', brand: 'flux', badge: '商业摄影', badgeTone: 'muted', desc: '写实摄影、参考一致与自然语言指令改图', group: '主流商业生图 / 改图模型' },
     { value: 'midjourney-v7', label: 'Midjourney V7 / Niji 6', brand: 'midjourney', badge: '艺术审美', badgeTone: 'muted', desc: '高质感概念视觉、动漫与杂志大片', group: '主流商业生图 / 改图模型' },
-    { value: 'wan2.6-image', label: '通义万相 Wan 2.6 Image', brand: 'qwen', badge: '中文海报', badgeTone: 'muted', desc: '阿里 DashScope 高清中文图文海报与改图', group: '主流商业生图 / 改图模型' },
+    { value: 'wan2.6-image', label: '阿里通义万相 Wan 2.6', brand: 'bailian', badge: '中文海报', badgeTone: 'muted', desc: '阿里云百炼高清中文图文海报与参考改图', group: '主流商业生图 / 改图模型' },
     { value: 'hunyuan-image-3.0', label: '腾讯混元 Image 3.0', brand: 'hunyuan', badge: '国潮写实', badgeTone: 'muted', desc: '腾讯原生中文语义理解与商拍生图', group: '主流商业生图 / 改图模型' },
-    { value: 'image-01', label: 'MiniMax Image-01', brand: 'minimax', badge: '角色参考', badgeTone: 'muted', desc: '支持人物主体一致性参考生图', group: '主流商业生图 / 改图模型' },
-    { value: 'ideogram-3.0', label: 'Ideogram 3.0', brand: 'ideogram', badge: '文字排版', badgeTone: 'muted', desc: '海报/Logo/包装字体精准排版生成', group: '主流商业生图 / 改图模型' },
-    { value: 'recraft-v3', label: 'Recraft V3 (SVG/品牌)', brand: 'recraft', badge: '矢量设计', badgeTone: 'muted', desc: '商业品牌视觉、插画与矢量图标直出', group: '主流商业生图 / 改图模型' },
-    { value: 'sd-3.5-large', label: 'Stability SD 3.5 Ultra', brand: 'stability', badge: '开源生态', badgeTone: 'muted', desc: 'Stability AI 旗舰文生图与图像修复接口', group: '主流商业生图 / 改图模型' },
-    { value: 'cogview-4', label: '智谱 CogView-4', brand: 'glm', badge: '中文直出', badgeTone: 'muted', desc: '智谱官方中文长提示词高清生图', group: '主流商业生图 / 改图模型' },
-    { value: 'comfyui::local-flux', label: 'ComfyUI 本地工作流 (:8000/:8188)', brand: 'comfyui', badge: '本地显卡', badgeTone: 'muted', desc: '接入本机 ComfyUI Desktop Flux / ControlNet', group: '本地 & 扩展接口' },
-    { value: 'siliconflow::flux-schnell', label: '硅基流动 SiliconFlow 生图', brand: 'siliconflow', badge: '国内聚合', badgeTone: 'muted', desc: '国内低价高速 Flux / Kolors / Qwen-Image', group: '本地 & 扩展接口' },
-    { value: 'tela::tela-image', label: 'Tela / 自定义网关生图', brand: 'tela', badge: '扩展渠道', badgeTone: 'muted', desc: '通过 Tela 或自定义 OpenAI 兼容网关出图', group: '本地 & 扩展接口' },
+    { value: 'image-01', label: 'MiniMax Image-01', brand: 'minimax', badge: '主体参考', badgeTone: 'muted', desc: '支持人物主体一致性参考生图', group: '主流商业生图 / 改图模型' },
+    { value: 'cogview-4', label: '智谱 CogView-4', brand: 'cogview', badge: '中文直出', badgeTone: 'muted', desc: '智谱官方中文长提示词高清生图与文字渲染', group: '主流商业生图 / 改图模型' },
+    { value: 'ideogram-3.0', label: 'Ideogram 3.0', brand: 'ideogram', badge: '文字排版', badgeTone: 'muted', desc: '海报、Logo 与包装字体精准排版生成', group: '主流商业生图 / 改图模型' },
+    { value: 'recraft-v3', label: 'Recraft V3 (SVG/矢量)', brand: 'recraft', badge: '矢量设计', badgeTone: 'muted', desc: '商业品牌视觉、插画与矢量图标直出', group: '主流商业生图 / 改图模型' },
+    { value: 'sd-3.5-large', label: 'Stability SD 3.5 Ultra', brand: 'stability', badge: '开源生态', badgeTone: 'muted', desc: 'Stability AI 旗舰文生图与局部重绘', group: '主流商业生图 / 改图模型' },
+    { value: 'siliconflow::flux-schnell', label: '硅基流动 SiliconFlow', brand: 'siliconflow', badge: '国内聚合', badgeTone: 'muted', desc: '国内高速聚合 FLUX / Kolors / Qwen-Image', group: '聚合网关 & 本地引擎' },
+    { value: 'comfyui::local-flux', label: 'ComfyUI 本地工作流', brand: 'comfyui', badge: '本地显卡', badgeTone: 'muted', desc: '接入本机 ComfyUI (:8188 / :8000) 工作流', group: '聚合网关 & 本地引擎' },
+    { value: 'muse-image-协议', label: 'Muse Image（需登录账号池）', brand: 'muse', badge: '账号池', badgeTone: 'muted', desc: '登录自有 Muse 账号后可用于画布生图与改图', group: '聚合网关 & 本地引擎' },
+    { value: 'doubao-image', label: '豆包生图（需登录账号池）', brand: 'doubao', badge: '账号池', badgeTone: 'muted', desc: '登录自有豆包账号后支持中文商拍生图', group: '聚合网关 & 本地引擎' },
   ],
   video: [
-    { value: 'muse-video-协议', label: 'Muse Video · 新协议极速', brand: 'muse', badge: '免费直连', badgeTone: 'ok', desc: '本机账号池协议直连，支持 5/10/15s 9:16 竖屏', group: '本机免费账号池（已连通）' },
-    { value: 'muse-video', label: 'Muse Video · 账号池老接口', brand: 'muse', badge: '免费兜底', badgeTone: 'ok', desc: 'Muse 浏览器池轮转，支持首尾帧与参考图', group: '本机免费账号池（已连通）' },
-    { value: 'doubao-video', label: '豆包视频 · Doubao Seedance', brand: 'doubao', badge: '国内直连', badgeTone: 'ok', desc: '国内直连，最多支持 10 张参考图 / 5-15s', group: '本机免费账号池（已连通）' },
-    { value: 'seedance-2.5', label: '即梦 Seedance 2.5', brand: 'seed', badge: '漫剧首选', badgeTone: 'amber', desc: '角色表情与动作连贯性极佳，支持图生/文生视频', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'kling-4.0', label: '可灵 Kling 4.0 / O1 视频编辑', brand: 'kling', badge: '电影运镜', badgeTone: 'amber', desc: '物理动态真实，支持首尾帧、动作控制与视频重绘', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'veo-3.1', label: 'Google Veo 3.1 (Gemini)', brand: 'gemini', badge: '音画同步', badgeTone: 'amber', desc: '原生对白、环境音效与电影镜头同步生成', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'sora-2', label: 'OpenAI Sora 2', brand: 'sora', badge: '电影质感', badgeTone: 'amber', desc: '长镜头叙事、物理模拟与复杂光影视频生成', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'MiniMax-Hailuo-02', label: '海螺 MiniMax Hailuo 02 / H3', brand: 'hailuo', badge: '强镜头调度', badgeTone: 'muted', desc: '强导演运镜、人物微表情与漫剧动态生成', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'vidu-q3-pro', label: 'Vidu Q3 Pro (多主体参考)', brand: 'vidu', badge: '主体一致', badgeTone: 'muted', desc: '支持多图主体锁脸与首尾帧连续短片', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'wan2.7-i2v', label: '通义万相 Wan 2.7 I2V / T2V', brand: 'qwen', badge: '国产高清', badgeTone: 'muted', desc: '阿里万相 1080P 图生视频 / 动作特效视频', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'runway-gen4-turbo', label: 'Runway Gen-4 Turbo / Aleph', brand: 'runway', badge: '好莱坞级', badgeTone: 'muted', desc: '专业影视级运镜、图生视频与视频局部编辑', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'luma-ray-2', label: 'Luma Ray 2 (Dream Machine)', brand: 'luma', badge: '自然物理', badgeTone: 'muted', desc: '高流畅物理光影与关键帧平滑过渡', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'pika-2.2', label: 'Pika 2.2 / Pikaffects', brand: 'pika', badge: '创意特效', badgeTone: 'muted', desc: '爆款创意物理特效、物体融合与变形视频', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'cogvideox-3', label: '智谱清影 CogVideoX-3', brand: 'cogvideo', badge: '中文图生视频', badgeTone: 'muted', desc: '智谱清影高清图生视频与音频同步', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'hunyuan-video-2.0', label: '腾讯混元 HunyuanVideo', brand: 'hunyuan', badge: '大运动幅', badgeTone: 'muted', desc: '腾讯混元高动态视频生成接口', group: '主流商业视频 / 图生视频 / 视频编辑模型' },
-    { value: 'comfyui::local-video', label: 'ComfyUI 本地视频流 (Wan/LTX)', brand: 'comfyui', badge: '本地显卡', badgeTone: 'muted', desc: '通过本机 ComfyUI 运行 Wan2.1 / LTX-Video', group: '本地 & 扩展接口' },
-    { value: 'tela::tela-video', label: 'Tela / 自定义视频网关', brand: 'tela', badge: '扩展渠道', badgeTone: 'muted', desc: '通过 Tela 或自定义中转调用多模型视频', group: '本地 & 扩展接口' },
+    { value: 'seedance-2.0', label: '即梦 Seedance 2.0 / 2.5', brand: 'seed', badge: '漫剧首选', badgeTone: 'amber', desc: '角色表情与动作连贯，支持首尾帧与多图参考', group: '主流商业视频 / 图生视频模型' },
+    { value: 'kling-2.1-master', label: '可灵 Kling 2.1 / 3.0', brand: 'kling', badge: '电影运镜', badgeTone: 'amber', desc: '物理动态真实，支持首尾帧与动作笔刷控制', group: '主流商业视频 / 图生视频模型' },
+    { value: 'veo-3', label: 'Google Veo 3', brand: 'gemini', badge: '音画同步', badgeTone: 'amber', desc: 'Google 原生对白、环境音效与电影镜头同步生成', group: '主流商业视频 / 图生视频模型' },
+    { value: 'sora-2', label: 'OpenAI Sora 2', brand: 'sora', badge: '电影质感', badgeTone: 'amber', desc: '长镜头叙事、物理模拟与复杂光影视频生成', group: '主流商业视频 / 图生视频模型' },
+    { value: 'MiniMax-Hailuo-02', label: '海螺 MiniMax Hailuo 02', brand: 'hailuo', badge: '强运镜', badgeTone: 'muted', desc: '导演级镜头调度、微表情与漫剧动态表现', group: '主流商业视频 / 图生视频模型' },
+    { value: 'vidu-q2-pro', label: '生数 Vidu Q2 Pro', brand: 'vidu', badge: '多主体参考', badgeTone: 'muted', desc: '支持多图主体锁脸与首尾帧连续短片', group: '主流商业视频 / 图生视频模型' },
+    { value: 'wan2.6-i2v', label: '阿里通义万相 Wan 2.6 Video', brand: 'bailian', badge: '国产高清', badgeTone: 'muted', desc: '阿里云百炼 1080P 图生视频与文生视频', group: '主流商业视频 / 图生视频模型' },
+    { value: 'runway-gen4-turbo', label: 'Runway Gen-4 Turbo', brand: 'runway', badge: '影视级', badgeTone: 'muted', desc: 'Runway 专业影视运镜、图生视频与视频编辑', group: '主流商业视频 / 图生视频模型' },
+    { value: 'luma-ray-2', label: 'Luma Ray 2', brand: 'luma', badge: '自然物理', badgeTone: 'muted', desc: 'Luma Dream Machine 流畅物理光影与关键帧过渡', group: '主流商业视频 / 图生视频模型' },
+    { value: 'pika-2.2', label: 'Pika 2.2', brand: 'pika', badge: '创意特效', badgeTone: 'muted', desc: '爆款创意物理特效与物体融合视频', group: '主流商业视频 / 图生视频模型' },
+    { value: 'cogvideox-3', label: '智谱清影 CogVideoX-3', brand: 'cogvideo', badge: '声画同步', badgeTone: 'muted', desc: '智谱清影高清图生/文生视频', group: '主流商业视频 / 图生视频模型' },
+    { value: 'hunyuan-video', label: '腾讯混元 HunyuanVideo', brand: 'hunyuan', badge: '大动态', badgeTone: 'muted', desc: '腾讯混元高动态视频生成接口', group: '主流商业视频 / 图生视频模型' },
+    { value: 'comfyui::local-video', label: 'ComfyUI 本地视频流 (Wan/LTX)', brand: 'comfyui', badge: '本地显卡', badgeTone: 'muted', desc: '本机运行开源 Wan / LTX-Video 工作流', group: '聚合网关 & 本地引擎' },
+    { value: 'muse-video-协议', label: 'Muse Video（需登录账号池）', brand: 'muse', badge: '账号池', badgeTone: 'muted', desc: '登录自有 Muse 账号后可用于 5-15s 视频生成', group: '聚合网关 & 本地引擎' },
+    { value: 'doubao-video', label: '豆包视频（需登录账号池）', brand: 'doubao', badge: '账号池', badgeTone: 'muted', desc: '登录自有豆包账号后支持多图参考视频', group: '聚合网关 & 本地引擎' },
   ],
   text: [
-    { value: 'deepseek-v4.1-flash', label: 'DeepSeek-V4.1-Flash', brand: 'deepseek', badge: '4档推理', badgeTone: 'ok', desc: '支持 Off / Low / High / Max 四档自适应思考推理，极速编排画布与剧本', group: '主流旗舰大语言模型' },
-    { value: 'deepseek-v4.1', label: 'DeepSeek-V4.1', brand: 'deepseek', badge: '旗舰推理', badgeTone: 'amber', desc: '超强长剧本拆镜、多章漫剧导演规划与数据分析（支持 4 档推理）', group: '主流旗舰大语言模型' },
-    { value: 'muse-local::muse-spark', label: 'Muse Spark · 本机账号池', brand: 'muse', badge: '免费直连', badgeTone: 'ok', desc: '零 API Key 直接对话、写漫剧剧本与分镜', group: '本机免费直连' },
-    { value: 'deepseek-chat', label: 'DeepSeek V3 / R1 (含 Harness)', brand: 'deepseek', badge: '性价比旗舰', badgeTone: 'amber', desc: '中文剧本拆镜、爆款文案与数据分析报告', group: '主流旗舰大语言模型' },
-    { value: 'claude-opus-4-6', label: 'Claude Opus 4.6', brand: 'anthropic', badge: '导演编排', badgeTone: 'amber', desc: 'Anthropic 旗舰长上下文与复杂工作流编排', group: '主流旗舰大语言模型' },
-    { value: 'claude-sonnet-4-5', label: 'Claude Sonnet 4.5', brand: 'anthropic', badge: '平衡旗舰', badgeTone: 'amber', desc: '强逻辑工作流拆解与剧本写作', group: '主流旗舰大语言模型' },
-    { value: 'gemini-2.5-pro', label: 'Google Gemini 2.5 Pro', brand: 'gemini', badge: '多模态', badgeTone: 'amber', desc: '图文拆解与 Antigravity 本地接口', group: '主流旗舰大语言模型' },
-    { value: 'gpt-5', label: 'OpenAI ChatGPT / GPT-5 / Codex', brand: 'openai', badge: '通用旗舰', badgeTone: 'amber', desc: 'ChatGPT 官方接口，强推理、代码与多模态理解', group: '主流旗舰大语言模型' },
-    { value: 'grok-4', label: 'xAI Grok 4', brand: 'xai', badge: '实时洞察', badgeTone: 'muted', desc: 'X 社媒热点与快速推理分析', group: '主流旗舰大语言模型' },
-    { value: 'kimi-k2', label: 'Kimi K2 (月之暗面)', brand: 'kimi', badge: '长文本', badgeTone: 'muted', desc: '超长小说改漫剧剧本', group: '主流旗舰大语言模型' },
-    { value: 'qwen-max', label: '通义千问 Qwen Max', brand: 'qwen', badge: '中文创作', badgeTone: 'muted', desc: '阿里通义旗舰中文大模型', group: '主流旗舰大语言模型' },
-    { value: 'glm-4-plus', label: '智谱 GLM-4-Plus', brand: 'glm', badge: '中文润色', badgeTone: 'muted', desc: '国内低延迟对话与文案润色', group: '主流旗舰大语言模型' },
+    { value: 'deepseek-chat', label: 'DeepSeek-V3.2 / V3', brand: 'deepseek', badge: '国内直连', badgeTone: 'ok', desc: '中文剧本拆镜、电商文案与工作流编排性价比旗舰', group: '主流旗舰大语言模型' },
+    { value: 'deepseek-reasoner', label: 'DeepSeek-R1', brand: 'deepseek', badge: '深度推理', badgeTone: 'amber', desc: '深度思维链推理，适合复杂长剧规划与数据分析', group: '主流旗舰大语言模型' },
+    { value: 'gpt-5', label: 'OpenAI GPT-5 / GPT-4o', brand: 'openai', badge: '通用旗舰', badgeTone: 'amber', desc: 'OpenAI 旗舰多模态与复杂任务规划模型', group: '主流旗舰大语言模型' },
+    { value: 'claude-opus-4-6', label: 'Anthropic Claude Opus 4.6', brand: 'anthropic', badge: '导演编排', badgeTone: 'amber', desc: '长上下文、剧本写作与精细工作流编排旗舰', group: '主流旗舰大语言模型' },
+    { value: 'claude-sonnet-4-6', label: 'Anthropic Claude Sonnet 4.6', brand: 'anthropic', badge: '平衡旗舰', badgeTone: 'amber', desc: '高响应速度与强逻辑规划能力兼顾', group: '主流旗舰大语言模型' },
+    { value: 'gemini-2.5-pro', label: 'Google Gemini 2.5 Pro', brand: 'gemini', badge: '多模态', badgeTone: 'amber', desc: '超长上下文与原生图文/视频多模态理解', group: '主流旗舰大语言模型' },
+    { value: 'grok-4', label: 'xAI Grok 4', brand: 'xai', badge: '实时推理', badgeTone: 'muted', desc: 'xAI 旗舰推理与实时趋势洞察', group: '主流旗舰大语言模型' },
+    { value: 'qwen3-max', label: '阿里通义千问 Qwen3 Max', brand: 'qwen', badge: '中文旗舰', badgeTone: 'muted', desc: '阿里云百炼旗舰中文创作与工具调用模型', group: '主流旗舰大语言模型' },
+    { value: 'doubao-1.5-pro', label: '字节豆包 Doubao Pro', brand: 'doubao', badge: '长输出', badgeTone: 'muted', desc: '火山方舟高并发中文剧本与电商文案模型', group: '主流旗舰大语言模型' },
+    { value: 'kimi-k2', label: '月之暗面 Kimi K2', brand: 'kimi', badge: '超长文本', badgeTone: 'muted', desc: '整本小说改漫剧剧本与长文档分析', group: '主流旗舰大语言模型' },
+    { value: 'glm-4.5', label: '智谱 GLM-4.5', brand: 'glm', badge: '国产推理', badgeTone: 'muted', desc: '智谱 BigModel 混合推理与智能体模型', group: '主流旗舰大语言模型' },
+    { value: 'minimax-m1', label: 'MiniMax M1 / Text-01', brand: 'minimax', badge: '百万上下文', badgeTone: 'muted', desc: '超长上下文剧本与角色对话生成', group: '主流旗舰大语言模型' },
+    { value: 'hunyuan-turbos', label: '腾讯混元 Hunyuan-TurboS', brand: 'hunyuan', badge: '中文创作', badgeTone: 'muted', desc: '腾讯云原生中文语义与营销文案模型', group: '主流旗舰大语言模型' },
+    { value: 'step-2', label: '阶跃星辰 Step-2', brand: 'stepfun', badge: '多模态', badgeTone: 'muted', desc: '阶跃星辰多模态理解与内容创作模型', group: '主流旗舰大语言模型' },
+    { value: 'ernie-4.5', label: '百度文心 ERNIE 4.5', brand: 'wenxin', badge: '千帆', badgeTone: 'muted', desc: '百度千帆中文知识增强大模型', group: '主流旗舰大语言模型' },
+    { value: 'spark-4.0', label: '讯飞星火 Spark 4.0', brand: 'spark', badge: '中文语音', badgeTone: 'muted', desc: '讯飞开放平台旗舰中文大模型', group: '主流旗舰大语言模型' },
+    { value: 'llama-4', label: 'Meta Llama 4', brand: 'meta', badge: '开源旗舰', badgeTone: 'muted', desc: '通过 OpenRouter / Together / Ollama 调用', group: '开源 & 本地推理' },
+    { value: 'mistral-large', label: 'Mistral Large', brand: 'mistral', badge: '多语种', badgeTone: 'muted', desc: 'Mistral AI 官方多语种旗舰模型', group: '开源 & 本地推理' },
+    { value: 'ollama::local', label: 'Ollama 本地大模型 (:11434)', brand: 'ollama', badge: '本机免费', badgeTone: 'ok', desc: '本机离线运行 Qwen3 / DeepSeek-R1 / Llama', group: '开源 & 本地推理' },
+    { value: 'lmstudio::local', label: 'LM Studio 本地服务 (:1234)', brand: 'lmstudio', badge: '本机免费', badgeTone: 'ok', desc: '接入 LM Studio 本地 OpenAI 兼容端点', group: '开源 & 本地推理' },
   ],
   audio: [
-    { value: 'edge-tts', label: '本机 Edge-TTS 多角色情绪配音', brand: 'audio', badge: '本机免费', badgeTone: 'ok', desc: '晓北/云希/云健/晓伊/Aria 等 14 种真实情感音色', group: '本机配音引擎' },
-    { value: 'speech-02-hd', label: 'MiniMax Speech-02 HD', brand: 'minimax', badge: '拟人情绪', badgeTone: 'amber', desc: '高拟真中文情绪配音与声音克隆', group: '商业配音接口' },
-    { value: 'eleven-multilingual-v2', label: 'ElevenLabs Multilingual V2', brand: 'audio', badge: '电影配音', badgeTone: 'muted', desc: '多语言情感配音与声线克隆', group: '商业配音接口' },
-    { value: 'gpt-4o-mini-tts', label: 'OpenAI GPT-4o Mini TTS', brand: 'openai', badge: '情绪指令', badgeTone: 'muted', desc: '支持自然语言情绪指令控制', group: '商业配音接口' },
-    { value: 'suno-v4.5', label: 'Suno V4.5 AI 配乐/歌曲', brand: 'suno', badge: 'BGM 作曲', badgeTone: 'muted', desc: '漫剧与电商视频原创背景配乐生成', group: '商业配音接口' },
+    { value: 'edge-tts', label: '本机 Edge-TTS 多角色情绪配音', brand: 'audio', badge: '本机免费', badgeTone: 'ok', desc: '晓北/云希/云健/晓伊等 14 种高自然度情感音色', group: '本机配音引擎' },
+    { value: 'speech-02-hd', label: 'MiniMax Speech-02 HD', brand: 'minimax', badge: '拟人情绪', badgeTone: 'amber', desc: '高拟真中文情绪配音与声音克隆', group: '商业配音 & AI 音乐' },
+    { value: 'eleven-multilingual-v2', label: 'ElevenLabs Multilingual V2', brand: 'audio', badge: '电影配音', badgeTone: 'muted', desc: '多语言情感配音与声线克隆', group: '商业配音 & AI 音乐' },
+    { value: 'fish-speech-1.5', label: 'Fish Audio S1', brand: 'fishaudio', badge: '中文克隆', badgeTone: 'muted', desc: '极低延迟中文语音克隆与角色配音', group: '商业配音 & AI 音乐' },
+    { value: 'gpt-4o-mini-tts', label: 'OpenAI GPT-4o Mini TTS', brand: 'openai', badge: '情绪指令', badgeTone: 'muted', desc: '支持自然语言语气与情绪控制', group: '商业配音 & AI 音乐' },
+    { value: 'suno-v4.5', label: 'Suno V4.5 AI 配乐/歌曲', brand: 'suno', badge: 'BGM 作曲', badgeTone: 'muted', desc: '漫剧与电商视频原创背景配乐生成', group: '商业配音 & AI 音乐' },
+    { value: 'udio-v1.5', label: 'Udio AI 音乐创作', brand: 'udio', badge: '影视原声', badgeTone: 'muted', desc: '高保真影视原声与人声音乐生成', group: '商业配音 & AI 音乐' },
   ],
 };
 
@@ -401,9 +443,9 @@ export default function ModelPicker({
         base.unshift({
           value: val,
           label: `${ch.name} · ${m.name}`,
-          brand: guessBrand(`${ch.id} ${ch.name} ${m.name}`),
-          badge: ch.apiKey ? '已配Key' : ch.id.startsWith('muse') ? '免费直连' : '已添加',
-          badgeTone: ch.apiKey || ch.id.startsWith('muse') ? 'ok' : 'muted',
+          brand: guessBrand(`${ch.id} ${ch.name} ${ch.baseUrl} ${m.name}`),
+          badge: ch.apiKey ? '已配Key' : ch.id.startsWith('muse') ? '本地池' : '已添加',
+          badgeTone: ch.apiKey ? 'ok' : 'muted',
           desc: ch.baseUrl,
           group: '我已配置的模型渠道',
         });
@@ -456,7 +498,7 @@ export default function ModelPicker({
             <input
               className="input"
               style={{ width: '100%', padding: '5px 9px', fontSize: 12, borderRadius: 8 }}
-              placeholder="🔍 搜索生图/改图/视频模型（Muse / Sora / Kling / Runway / Flux…）"
+              placeholder="搜索模型（DeepSeek / GPT / Claude / Gemini / 即梦 / 可灵 / Flux…）"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />

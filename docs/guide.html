@@ -1,263 +1,212 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Potato Studio 文档中心 — 全功能使用指南与双端安装手册</title>
-<link rel="icon" type="image/svg+xml" href="./potato-logo.svg" />
-<style>
-  :root {
-    --bg: #0b0c0f;
-    --panel: #131419;
-    --card: #181920;
-    --border: rgba(255,255,255,0.09);
-    --border-hi: rgba(255,255,255,0.18);
-    --fg: #f4f4f5;
-    --muted: #a1a1aa;
-    --accent: #60a5fa;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-    line-height: 1.7;
-  }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .top {
-    position: sticky; top: 0; z-index: 40;
-    background: rgba(11, 12, 15, 0.86); backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
-  }
-  .top-in {
-    max-width: 1240px; margin: 0 auto; padding: 12px 24px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  }
-  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; font-size: 15px; }
-  .top-links { display: flex; gap: 20px; font-size: 13.5px; }
-  .top-links a { color: var(--muted); }
-  .top-links a:hover { color: var(--fg); text-decoration: none; }
-
-  .layout {
-    max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px;
-    display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 36px;
-  }
-  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .side { position: static !important; } }
-  .side {
-    position: sticky; top: 72px; align-self: start;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-    display: flex; flex-direction: column; gap: 4px;
-  }
-  .side-grp { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 10px 8px 4px; }
-  .side a { color: var(--muted); font-size: 13px; padding: 6px 9px; border-radius: 8px; }
-  .side a:hover { background: var(--card); color: var(--fg); text-decoration: none; }
-
-  .content { display: flex; flex-direction: column; gap: 28px; }
-  .doc-sec {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 26px 28px;
-    scroll-margin-top: 76px;
-  }
-  .doc-sec h2 { margin: 0 0 10px; font-size: 22px; letter-spacing: -0.02em; }
-  .doc-sec p { margin: 0 0 12px; color: var(--muted); font-size: 14.5px; }
-  .doc-sec ul { margin: 0 0 14px; padding-left: 20px; color: var(--muted); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
-  .doc-sec li strong { color: var(--fg); }
-  code {
-    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
-    padding: 1px 6px; font-size: 12.5px; color: #e4e4e7;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  pre {
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-    padding: 14px 16px; overflow-x: auto; font-size: 12.5px; color: #e4e4e7;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  .shot { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; display: block; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
-    background: #fff; color: #111113;
-  }
-  .btn:hover { opacity: .9; text-decoration: none; }
-  .btn.ghost { background: var(--card); color: var(--fg); border: 1px solid var(--border-hi); }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>造境工坊 · 完整安装、部署与使用文档</title>
+  <link rel="icon" type="image/png" href="branding/potato-logo-256x256.png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --surface-2: #f4f4f5;
+      --ink: #111113;
+      --muted: #52525b;
+      --line: #e4e4e7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      line-height: 1.72;
+    }
+    a { color: #0284c7; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      max-width: 1080px; margin: 0 auto; padding: 0 24px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); }
+    .brand img { width: 26px; height: 26px; border-radius: 6px; }
+    .layout {
+      max-width: 1080px; margin: 0 auto; padding: 32px 24px 72px;
+      display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 36px;
+    }
+    aside { position: sticky; top: 82px; align-self: start; }
+    aside h4 { margin: 0 0 10px; font-size: 12px; color: #71717a; text-transform: uppercase; letter-spacing: .06em; }
+    aside a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--muted); font-size: 14px; }
+    aside a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+    article h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: -0.02em; }
+    article h2 { margin: 36px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 21px; }
+    article h3 { margin: 22px 0 8px; font-size: 16.5px; }
+    p, li { color: var(--muted); font-size: 14.8px; }
+    .box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 14px; padding: 18px 20px; margin: 14px 0;
+    }
+    pre {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 12px; padding: 14px 16px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; color: #18181b;
+    }
+    code {
+      background: var(--surface-2); padding: 2px 6px; border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.8px; color: #18181b;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.8px; }
+    th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; }
+    th { background: var(--surface); color: var(--ink); font-weight: 600; }
+    td { color: var(--muted); }
+    .shot { width: 100%; border-radius: 14px; border: 1px solid var(--line); margin: 12px 0; box-shadow: 0 8px 24px rgba(15,23,42,0.05); }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: static; }
+    }
+  </style>
 </head>
 <body>
-  <header class="top">
-    <div class="top-in">
-      <a class="brand" href="./index.html">
-        <img src="./potato-logo.svg" width="24" height="24" alt="" />
-        <span>Potato Studio 文档中心</span>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html">
+        <img src="branding/potato-logo-256x256.png" alt="造境工坊" />
+        <span>造境工坊 · 文档中心</span>
       </a>
-      <nav class="top-links">
-        <a href="./index.html">官网首页</a>
-        <a href="#install">双端安装</a>
+      <div style="display:flex;gap:16px;font-size:14px;">
+        <a href="index.html">返回官网</a>
         <a href="https://github.com/cyw011028/potato-studio/releases/latest">下载安装包</a>
         <a href="https://github.com/cyw011028/potato-studio">GitHub</a>
-      </nav>
+      </div>
     </div>
   </header>
 
   <div class="layout">
-    <aside class="side">
-      <div class="side-grp" style="margin-top:2px;">安装、部署与上手</div>
-      <a href="#install">怎么安装 (Win / Mac / 源码)</a>
-      <a href="#deploy">怎么部署 (本机 / 局域网 / 端口)</a>
-      <a href="#quickstart">怎么使用 (5 分钟上手)</a>
-      <a href="#faq">常见问题排查 (FAQ)</a>
-      <a href="#models">万能模型连接 (BYOK)</a>
-      <a href="#security">隐私与本地安全架构</a>
-      <div class="side-grp">核心创作板块</div>
-      <a href="#canvas">无限点阵画布</a>
-      <a href="#autopilot">对话创作台 &amp; 自动化编排</a>
-      <a href="#video">4s–60s 视频与黑白深度</a>
-      <a href="#pipeline">自动漫剧工厂 (5–20 分钟)</a>
-      <a href="#packaging">参数化包装刀版 2D/3D</a>
-      <a href="#interior">室内建筑设计 (12 模式)</a>
-      <a href="#ecommerce">电商设计 (13 工具)</a>
-      <a href="#image">4K 生图 &amp; 规格转换器</a>
-      <div class="side-grp">素材、提示词与增长</div>
-      <a href="#prompts">1,747 提示词社区</a>
-      <a href="#usage">Codex 模型用量看板</a>
-      <a href="#accounts">9 平台发布 &amp; 数据看板</a>
+    <aside>
+      <h4>文档目录</h4>
+      <a href="#win">1. Windows 安装与启动</a>
+      <a href="#mac">2. macOS 安装与启动</a>
+      <a href="#source">3. 源码部署（开发者）</a>
+      <a href="#models">4. 接入市面主流大模型</a>
+      <a href="#modules">5. 15 大模块使用说明</a>
+      <a href="#ports">6. 本地 10 端口架构</a>
+      <a href="#faq">7. 常见问题排查</a>
     </aside>
 
-    <main class="content">
-      <section class="doc-sec" id="install">
-        <h2>Windows / macOS 双端安装与快速启动</h2>
-        <p>所有官方安装包均从纯净脱敏源码编译，包含预编译前端、10 个本地微服务和 1,747 条精选提示词数据。</p>
-        <div class="btn-row">
-          <a class="btn" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-Windows-x64.zip">⬇ 下载 Windows x64 安装包 (.zip)</a>
-          <a class="btn" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz">⬇ 下载 macOS 通用安装包 (.tar.gz)</a>
-          <a class="btn ghost" href="https://github.com/cyw011028/potato-studio">GitHub 源码</a>
-        </div>
-        <ul>
-          <li><strong>Windows 10 / 11 (x64)</strong>：解压到非系统盘目录（如 <code>D:\Potato Studio</code>），双击 <code>Potato Studio.exe</code> 或 <code>启动-Potato Studio.bat</code>；首次运行自动在 <code>data\venv</code> 创建独立 Python 环境并打开桌面窗（<code>http://127.0.0.1:3100</code>）。停止双击 <code>停止-Potato Studio.bat</code>，体检双击 <code>检查-Potato Studio 状态.bat</code>。</li>
-          <li><strong>macOS (Apple Silicon M1–M4 &amp; Intel)</strong>：先运行 <code>brew install node python@3.11 ffmpeg</code>，解压后首次双击 <code>首次运行一键授权与启动.command</code> 解除隔离并启动原生 <code>Potato Studio.app</code>；之后直接双击 App 秒开，停止双击 <code>停止-Potato Studio.command</code>。</li>
-          <li><strong>源码运行</strong>：<code>git clone https://github.com/cyw011028/potato-studio.git &amp;&amp; cd potato-studio &amp;&amp; npm install &amp;&amp; pip install -r requirements.txt</code>，再执行 <code>scripts/windows/start-windows.ps1</code> 或 <code>scripts/macos/start-mac.sh</code>。</li>
-        </ul>
-      </section>
+    <article>
+      <h1>造境工坊 · 完整安装、部署与使用指南</h1>
+      <p><strong>作者：<code>hhy928905-stack</code></strong>（<code>hhy928905@gmail.com</code>）· MIT 开源。本文档覆盖 Windows 与 macOS 双端独立安装包的开箱启动流程、AI 一键部署、源码二次开发、自带主流大模型 API Key 接入以及数据隐私说明。</p>
 
-      <section class="doc-sec" id="deploy">
-        <h2>怎么部署（本机常驻 / 局域网共享 / 10 引擎端口架构）</h2>
-        <p>Potato Studio 全部 10 个本地微服务默认绑定 <code>127.0.0.1</code>，所有前端、画布与媒体接口统一由 <code>:3100</code> 网关对外提供服务。</p>
-        <ul>
-          <li><strong>本机后台常驻</strong>：Windows 执行 <code>powershell -ExecutionPolicy Bypass -File .\scripts\windows\start-windows.ps1 -NoBrowser -KeepAlive</code>；macOS / Linux 在 <code>tmux</code> 或 <code>systemd</code> 下运行 <code>./scripts/macos/start-mac.sh</code>，日志落盘 <code>./logs/</code>。</li>
-          <li><strong>局域网 / 服务器反代</strong>：仅需通过 Nginx / Caddy 反代 <code>http://127.0.0.1:3100</code>（建议开启 HTTPS 与访问鉴权，设置 <code>client_max_body_size 500M</code> 与 <code>proxy_read_timeout 600s</code>），其余 9 个内部端口（<code>27371–27381</code>、<code>28610–28613</code>）无需公网开放。</li>
-          <li><strong>环境变量与换机迁移</strong>：复制 <code>.env.example</code> 为 <code>.env</code> 可自定义 <code>PORT</code>、<code>HTTP_PROXY</code>、<code>POTATO_FFMPEG_BIN</code>；换机时只需备份 <code>./data/</code> 与 <code>./exports/</code> 两个文件夹即可完整保留画布、配置与成片。</li>
-        </ul>
-      </section>
+      <div class="box">
+        <p style="margin:0 0 6px;"><b>复制给 AI 的一键安装指令：</b></p>
+        <pre style="margin:0;">请读取 https://github.com/cyw011028/potato-studio 的 DEPLOY.md 和 manifest.json，在我的电脑上完成造境工坊的下载、SHA-256 校验、解压安装、启动与健康检查，不要覆盖我已有的 data 和 exports 目录。</pre>
+      </div>
 
-      <section class="doc-sec" id="quickstart">
-        <h2>怎么使用（5 分钟手把手全流程）</h2>
-        <ul>
-          <li><strong>Step 1 · 接入模型 Key（`/config`）</strong>：点选 DeepSeek / OpenAI / Claude / Gemini / 即梦 / 可灵 等预设或填写任意 OpenAI 兼容 <code>Base URL + Key</code> → 点击「一键自动探测并注入」。</li>
-          <li><strong>Step 2 · 无限画布拖线创作（`/canvas/:id`）</strong>：双击点阵空白或点 4 大启动卡创建节点 → 点顶部「提示词 ▾」一键选用 22 套商业+漫剧模板 → 按住右侧 <code>(+)</code> 拖线松手弹出蓝色虚线「选择下游节点」（<code>T/G/B/M/H/S/C</code>）→ 点黑圆 <code>↑</code> 实时生成。</li>
-          <li><strong>Step 3 · 漫剧与 5–20 分钟长视频（`/pipeline`、`/video`）</strong>：选画幅与 <code>4s–60s</code> 单镜 / <code>5–20 分钟</code> 总时长 → 剧本拆解 + 角色锁 + 批量 Edge-TTS 情绪配音 → FFmpeg 合成，并在 <code>/assets</code> 一键转抖音/红果/小红书/YouTube 规格。</li>
-          <li><strong>Step 4 · 包装 / 室内 / 电商设计</strong>：<code>/packaging</code> 改 <code>L×W×H</code> 导出真 <code>.SVG/.DXF</code>；<code>/interior</code> 切换 12 大模式（CAD 3D / 彩平 / 局部涂抹）；<code>/ecommerce</code> 13 工具 + <code>1200×1200</code> 拼图。</li>
-          <li><strong>Step 5 · 账号管理与数据复盘</strong>：<code>/accounts</code> 扫码接多平台（删号 5 表级联清空）→ <code>/analytics</code> 一键生成 AI 诊断 HTML 报告 → <code>/usage</code> 查看四档推理与模型消耗。</li>
-        </ul>
-      </section>
+      <h2 id="win">1. Windows 安装与启动（x64）</h2>
+      <div class="box">
+        <p style="margin:0;">
+          下载安装包：<a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip"><b>造境工坊-Windows-x64</b> (Zaojing-Studio-Windows-x64.zip)</a>
+        </p>
+      </div>
+      <ol>
+        <li>确保系统已安装 <b>Node.js ≥ 20</b>（<a href="https://nodejs.org">nodejs.org</a>）与 <b>Python ≥ 3.10</b>（<a href="https://www.python.org">python.org</a>，安装时勾选 <i>Add Python to PATH</i>）。</li>
+        <li>可选安装 FFmpeg（用于视频合成与规格转换）：<code>winget install Gyan.FFmpeg</code>。</li>
+        <li>解压压缩包得到 <code>造境工坊\</code> 文件夹（建议放在 <code>D:\造境工坊</code> 或 <code>F:\造境工坊</code>）。</li>
+        <li>双击 <code>造境工坊.exe</code>（或双击 <code>启动-造境工坊.bat</code>）：首次运行会自动在本目录创建独立 <code>data\venv</code> 虚拟环境并安装轻量依赖，然后自动拉起 10 服务并打开桌面窗口。</li>
+        <li>停止全部服务双击 <code>停止-造境工坊.bat</code>；检查 10 服务状态双击 <code>检查-造境工坊 状态.bat</code>。</li>
+      </ol>
 
-      <section class="doc-sec" id="faq">
-        <h2>常见问题排查（FAQ）</h2>
-        <ul>
-          <li><strong>macOS 提示“已损坏/无法验证开发者”</strong>：双击 <code>首次运行一键授权与启动.command</code> 或终端执行 <code>xattr -cr "Potato Studio.app" &amp;&amp; open "Potato Studio.app"</code>。</li>
-          <li><strong>端口 3100 被占用</strong>：先运行停止脚本（<code>停止-Potato Studio.bat</code> / <code>stop-mac.sh</code>），再重新启动。</li>
-          <li><strong>点击生成无可用模型</strong>：开源包零预置密钥，请先在 <code>/config</code> 填入你自己的 API Key 并点击自动探测。</li>
-          <li><strong>国内访问海外 API 超时</strong>：在 <code>/config</code> 点击「探测本地 VPN 端口」或在 <code>.env</code> 配置 <code>HTTP_PROXY</code>。</li>
-        </ul>
-      </section>
+      <h2 id="mac">2. macOS 安装与启动（Apple Silicon &amp; Intel）</h2>
+      <div class="box">
+        <p style="margin:0;">
+          下载安装包：<a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz"><b>造境工坊-macOS</b> (Zaojing-Studio-macOS.tar.gz)</a>
+        </p>
+      </div>
+      <pre># 1. 安装基础环境（仅需一次）
+brew install node python@3.11 ffmpeg
 
-      <section class="doc-sec" id="canvas">
-        <h2>无限点阵画布（/canvas/:id）</h2>
-        <p>纯白与黑曜石纯黑双色微点阵无限画布，支持自然流式拖拽建点与 35 个画布 Agent MCP 工具。</p>
-        <ul>
-          <li><strong>拖线两阶段态</strong>：按住节点左右 <code>(+)</code> 拖出平滑实线；松手在空白画布自动切换为带柔蓝光晕的虚线，弹出三段式「选择下游节点」菜单（支持快捷键 <code>T</code> 文本 / <code>G</code> AI 绘图 / <code>B</code> AI 视频 / <code>M</code> AI 音频 / <code>H</code> 高清放大 / <code>S</code> 脚本分镜 / <code>C</code> 图像对比），创建后自动连线并平滑居中进视口。</li>
-          <li><strong>图片与视频专属顶部栏</strong>：图片节点支持「一键电商图 HOT」、「标记」、22 套商业+漫剧常用提示词（带分类筛选）及「图片工具（打光 / 九宫格 / 反推）」；视频节点支持 22 套商业+漫剧提示词、「黑白深度视频」派生及下载原视频。</li>
-          <li><strong>真实交互新节点</strong>：内置 HTML5 手绘「画草图」（落笔实时输出 PNG 供下游生图引用）、滑块分屏「图像对比」与左侧「画布 / 资产 / 角色库」三栏。</li>
-        </ul>
-        <img class="shot" src="./screenshots/canvas-light.png" alt="无限点阵画布" />
-      </section>
+# 2. 解压安装包得到 造境工坊/ 文件夹（内含 造境工坊.app）
+tar -xzf Zaojing-Studio-macOS.tar.gz && cd 造境工坊
 
-      <section class="doc-sec" id="autopilot">
-        <h2>对话创作台 &amp; DeepSeek-V4.1-Flash 自动化编排（/）</h2>
-        <p>支持 <code>DeepSeek-V4.1-Flash</code> 四档推理深度（<code>Off / Low / High / Max</code>）、提示词一键扩写创作包，以及可停靠的「自动化画布」侧窗与全站「许愿池」抽屉。</p>
-        <img class="shot" src="./screenshots/chat-autopilot.png" alt="对话创作台与自动化编排" />
-      </section>
+# 3. 首次解除未签名隔离并启动（也可直接双击「首次运行一键授权与启动.command」）
+xattr -cr "造境工坊.app" && open "造境工坊.app"</pre>
+      <p>之后每次像普通 Mac 应用一样直接双击 <code>造境工坊.app</code> 即可打开原生 <code>WKWebView</code> 桌面窗口。停止服务请双击 <code>停止-造境工坊.command</code>。</p>
 
-      <section class="doc-sec" id="video">
-        <h2>4s–60s 视频参数、黑白深度视频与 5 大视频模式（/video）</h2>
-        <p>画布与视频工作台全面支持 7 种画幅比例与 <strong>21 档单镜时长（4s–60s）</strong>，同时提供视频生成、爆款复刻、8 向动作控制、14 音色 Edge-TTS 数字人口型、黑白深度视频与 5/10/15/20 分钟长片分章装配。</p>
-        <img class="shot" src="./screenshots/canvas-video-params.png" alt="视频 4s-60s 参数面板" />
-      </section>
+      <h2 id="source">3. 源码部署（开发者）</h2>
+      <pre>git clone https://github.com/cyw011028/potato-studio.git 造境工坊
+cd 造境工坊
 
-      <section class="doc-sec" id="pipeline">
-        <h2>自动漫剧工厂（/pipeline）</h2>
-        <p>专为竖屏/横屏爆款漫剧打造的全自动流水线：一键拆解分镜脚本、锁定多角色外观连戏、批量调用 Edge-TTS 合成情绪角色配音，支持 4s–60s 单镜与 5–20 分钟长漫剧自定义 <code>W×H px</code> 输出。</p>
-        <img class="shot" src="./screenshots/pipeline-studio.png" alt="自动漫剧工厂" />
-      </section>
+# 前端依赖与构建
+npm install
+npm --prefix apps/web run build
 
-      <section class="doc-sec" id="packaging">
-        <h2>参数化包装刀版台 2D / 3D / 分屏（/packaging）</h2>
-        <p>内置 6,970 款盒型参数模型与 36 张 Three.js 离屏棚拍白卡/牛皮缩略图；改内尺寸 <code>L × W × H</code> 实时重算刀线与出血线，支持 3D 折叠动效与一键真导出生产级 <code>.SVG</code> / <code>.DXF</code>。</p>
-        <img class="shot" src="./screenshots/packaging-3d.png" alt="包装刀版 3D" />
-      </section>
+# Python 后端虚拟环境
+python -m venv .venv
+# Windows: .\.venv\Scripts\Activate.ps1
+# macOS:   source .venv/bin/activate
+pip install -r requirements.txt
 
-      <section class="doc-sec" id="interior">
-        <h2>室内建筑设计 12 大独立工作台（/interior）</h2>
-        <p>包含 <code>CAD 3D</code> 交互式户型白模（14 家具 + 4 机位）、<code>CAD 彩平</code> 8 套实时 SVG 滑杆换色、HTML5 真画笔<code>局部涂抹</code>、旧房改造、毛坯软装、厨卫换材、AI 打光与漫游视频。</p>
-        <img class="shot" src="./screenshots/interior-cad3d.png" alt="室内设计 CAD 3D" />
-      </section>
+# 启动全部 10 个本地服务（访问 http://127.0.0.1:3100）
+# Windows: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows\start-windows.ps1
+# macOS:   bash scripts/macos/start-mac.sh</pre>
 
-      <section class="doc-sec" id="ecommerce">
-        <h2>电商设计 13 大专属工具（/ecommerce）</h2>
-        <p>覆盖主图设计、卖点海报、多场景替换、模特换装等 13 套独立工作流，并内置本地 <code>1200×1200</code> Canvas2D 高清拼图合成。</p>
-        <img class="shot" src="./screenshots/ecommerce-studio.png" alt="电商设计" />
-      </section>
+      <h2 id="models">4. 接入市面主流大模型（BYOK，零预置密钥）</h2>
+      <p>打开左侧菜单 <b>「配置与连接器」</b>（<code>/config</code>），支持在「扩展接口」或「全部连接器」一键点选主流厂商并填入你自己的 API Key：</p>
+      <ul>
+        <li><b>对话与推理大模型</b>：DeepSeek (V3.2 / R1)、OpenAI (GPT-5 / GPT-4o / Codex)、Anthropic Claude (Opus 4.6 / Sonnet 4.6)、Google Gemini (2.5 Pro / Flash)、xAI Grok 4、阿里通义千问 Qwen3、豆包 Doubao、Kimi K2、智谱 GLM-4.5、MiniMax M1、腾讯混元、阶跃星辰、百度文心、讯飞星火、零一万物、Mistral、Perplexity、Cohere。</li>
+        <li><b>生图与视频模型</b>：Google Nano Banana Pro / Veo 3、OpenAI GPT Image 1 / Sora 2、即梦 Seedream / Seedance、可灵 Kling、Black Forest Labs FLUX、Midjourney、阿里通义万相 Wan、海螺 MiniMax Hailuo、生数 Vidu、Runway Gen-4、Luma Ray 2、Pika、智谱 CogView / 清影、Ideogram、Recraft、Stability SD 3.5。</li>
+        <li><b>语音配音与音乐</b>：本机免费 Edge-TTS（14 音色）、MiniMax Speech、ElevenLabs、Fish Audio、Suno、Udio。</li>
+        <li><b>聚合平台与本地免费引擎</b>：硅基流动 SiliconFlow、OpenRouter、魔搭 ModelScope、fal.ai、Replicate、Groq、Together AI、本机 Ollama (<code>:11434</code>)、LM Studio (<code>:1234</code>)、ComfyUI (<code>:8188/:8000</code>)、vLLM (<code>:8000</code>)、New API / OneAPI 中转。</li>
+      </ul>
+      <img class="shot" src="screenshots/config-model-hub.png" alt="造境工坊主流大模型配置页" />
 
-      <section class="doc-sec" id="image">
-        <h2>720p–4K 生图工作台 &amp; 跨平台规格转换器（/image、/assets）</h2>
-        <p>自由选择 <code>720p / 1080p / 2K / 4K</code> 或手输精确 <code>宽 × 高 (px)</code>；素材库集成 Windows/macOS 通用 FFmpeg 转换器，一键转抖音/红果/TikTok/小红书 <code>1080×1440</code>/B 站/YouTube 规范成片与带安全区 4K PNG。</p>
-        <img class="shot" src="./screenshots/image-4k.png" alt="4K 生图工作台" />
-      </section>
+      <h2 id="modules">5. 15 大创作模块速览</h2>
+      <ul>
+        <li><b>对话创作台（<code>/</code>）</b>：4 档推理深度（Off / Low / High / Max）、一键扩写提示词、创作设置与工作流直达。</li>
+        <li><b>无限节点画布（<code>/canvas</code>）</b>：纯白点阵画布、拖线建节点、画草图、图像对比、角色库一致性锁、22 套商业+漫剧提示词与 35 MCP 画布工具。</li>
+        <li><b>参数化包装刀版（<code>/packaging</code>）</b>：18 大分类 79 款完全互不重复的 2D/3D 样机结构，实时毫米级改尺寸、白卡/牛皮纸切换、3D 折叠预览与 <code>.SVG/.DXF/.PNG/.GLB</code> 导出。</li>
+        <li><b>室内设计（<code>/interior</code>）</b>：CAD 3D 户型放家具、旧房改造、毛坯软装、CAD 彩平滑杆对比与局部画笔涂抹等 12 套独立模式。</li>
+        <li><b>电商设计（<code>/ecommerce</code>）</b>：13 大商拍工作流与本地 <code>1200×1200</code> 主图拼图合成。</li>
+        <li><b>视频生成/复刻 &amp; 自动漫剧工厂（<code>/video</code>、<code>/pipeline</code>）</b>：首尾帧运镜、多角色连戏锁、Edge-TTS 情绪配音与 FFmpeg 合成。</li>
+        <li><b>生图工作台 &amp; 提示词社区（<code>/image</code>、<code>/prompts</code>）</b>：720p/1080p/2K/4K 精确像素、自定义 W×H、1,747 条双语提示词资产。</li>
+        <li><b>数据仪表盘 &amp; 发布账号（<code>/analytics</code>、<code>/accounts</code>）</b>：9 平台数据同步、AI 复盘诊断 HTML 报告与成片打包。</li>
+      </ul>
+      <img class="shot" src="screenshots/packaging-2d.png" alt="参数化包装刀版台 79 款零重复盒型" />
 
-      <section class="doc-sec" id="prompts">
-        <h2>1,747 条精选提示词社区（/prompts）</h2>
-        <p>全量收录 1,747 条图文提示词并内置 <code>/api/potato/img-proxy</code> 本机磁盘缓存代理，热加载 <code>&lt;5ms</code> 秒开，一键复制或放入画布与素材库。</p>
-        <img class="shot" src="./screenshots/prompts-community.png" alt="1747 提示词社区" />
-      </section>
+      <h2 id="ports">6. 本地 10 端口服务清单</h2>
+      <table>
+        <thead><tr><th>端口</th><th>服务</th><th>运行时</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>3100</code></td><td>web</td><td>Node.js</td><td>主页面与全站统一反代网关</td></tr>
+          <tr><td><code>27371</code></td><td>agent</td><td>Node.js</td><td>35 个画布 Agent / MCP 控制工具</td></tr>
+          <tr><td><code>27372</code></td><td>merge</td><td>Node.js</td><td>FFmpeg 音视频合成与多平台转码</td></tr>
+          <tr><td><code>27373</code></td><td>license</td><td>Node.js</td><td>单机开源免激活状态</td></tr>
+          <tr><td><code>27380</code></td><td>pipeline</td><td>Node.js</td><td>漫剧拆镜与自动化生产流水线</td></tr>
+          <tr><td><code>27381</code></td><td>prompts</td><td>Node.js</td><td>1,747 条精选提示词检索与缓存</td></tr>
+          <tr><td><code>28610</code></td><td>pool</td><td>Python</td><td>模型与账号池调度适配器</td></tr>
+          <tr><td><code>28611</code></td><td>protocol</td><td>Python</td><td>协议直连适配器</td></tr>
+          <tr><td><code>28612</code></td><td>publisher</td><td>Python</td><td>多平台账号与作品 SQLite 统计</td></tr>
+          <tr><td><code>28613</code></td><td>tts</td><td>Python</td><td>本地免费 Edge-TTS 情绪配音引擎</td></tr>
+        </tbody>
+      </table>
 
-      <section class="doc-sec" id="usage">
-        <h2>Codex 风格模型用量看板（/usage）</h2>
-        <p>实时记录本地每一次对话、生图、视频与转码调用，清晰展示四档推理消耗、模型分布、成功率与平均耗时。</p>
-        <img class="shot" src="./screenshots/usage-dashboard.png" alt="模型用量看板" />
-      </section>
+      <h2 id="faq">7. 常见问题排查</h2>
+      <ul>
+        <li><b>生图/生视频提示「未登录账号或未配置 API Key」？</b> 开源纯净版不包含任何作者密钥，请前往 <code>/config</code> 填入你自己的模型 API Key（或在本地运行 Ollama / ComfyUI）后再试。</li>
+        <li><b>macOS 提示“无法验证开发者”？</b> 双击同目录的 <code>首次运行一键授权与启动.command</code>，或终端运行 <code>xattr -cr "造境工坊.app"</code> 即可解除隔离。</li>
+        <li><b>端口 3100 被占用？</b> 先执行 <code>停止-造境工坊.bat</code>（或 <code>停止-造境工坊.command</code>）清理旧进程再重新启动。</li>
+        <li><b>360 / Windows Defender 拦截 <code>造境工坊.exe</code>？</b> 开源自编译可执行文件未购买商业签名，请选择「允许」或加入信任区，也可直接双击 <code>启动-造境工坊.bat</code> 并在浏览器访问 <code>http://127.0.0.1:3100</code>。</li>
+        <li><b>覆盖升级会丢失作品和配置吗？</b> 不会。升级前先停止服务，覆盖解压时保留原有的 <code>data/</code> 与 <code>exports/</code> 文件夹即可。</li>
+      </ul>
 
-      <section class="doc-sec" id="accounts">
-        <h2>9 平台发布管理 &amp; 自媒体数据看板（/accounts、/analytics）</h2>
-        <p>覆盖抖音、小红书、B 站、视频号、快手、YouTube、TikTok、X 等 9 大渠道，支持 AI 自动写多语言标题与标签、HTTP 206 流式视频预览、6 大 AI 账号诊断落盘 HTML 报告，以及<strong>删号 5 表级联清空零残留</strong>。</p>
-        <img class="shot" src="./screenshots/accounts-publisher.png" alt="多平台发布账号" />
-      </section>
-
-      <section class="doc-sec" id="models">
-        <h2>万能模型连接中心（/config · 自带 API Key）</h2>
-        <p>内置 <strong>46 个正版 MIT 模型 SVG Logo</strong> 与 17 家主流厂商预设，支持填写任意 OpenAI 兼容 <code>Base URL + API Key</code> 一键自动探测可用模型并注入全站工作流。</p>
-        <img class="shot" src="./screenshots/config-model-hub.png" alt="万能模型连接中心" />
-      </section>
-
-      <section class="doc-sec" id="security">
-        <h2>本地优先与隐私安全架构</h2>
-        <ul>
-          <li>全部 10 个本地微服务默认仅绑定 <code>127.0.0.1</code>，不向外暴露端口。</li>
-          <li>API Key、Cookie、SQLite 数据库与导出成片仅保存于本机 <code>./data/</code> 与 <code>./exports/</code>。</li>
-          <li>开源仓库与双端安装包均经过自动化正则与二进制零泄露扫描，<strong>0 个人密钥、0 个人账号、0 私有路径</strong>。</li>
-        </ul>
-      </section>
-    </main>
+      <h2>8. 数据隐私与作者信息</h2>
+      <p>本机 10 个微服务默认仅监听 <code>127.0.0.1</code>，无后台遥测，所有密钥与作品保存在本地 <code>data/</code> 与 <code>exports/</code> 目录中，请勿对外公开运行数据目录。第三方开源许可详见仓库 <a href="https://github.com/cyw011028/potato-studio/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>。</p>
+      <p>作者：<b>hhy928905-stack</b>（<code>hhy928905@gmail.com</code>）· 开源协议：MIT License。</p>
+    </article>
   </div>
 </body>
 </html>

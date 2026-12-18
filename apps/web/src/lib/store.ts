@@ -8,12 +8,67 @@ import type { CanvasProject, CanvasNode, CanvasConnection, Asset, PromptSource, 
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
+/** 校验媒体链接有效性，自动拦截空的 data:image/png;base64, 等损坏占位链接 */
+export function isValidMediaUrl(u: unknown): boolean {
+  if (typeof u !== 'string') return false;
+  const s = u.trim();
+  if (!s) return false;
+  if (/^data:[^;]+;base64,\s*$/i.test(s)) return false;
+  if (s.startsWith('data:')) {
+    const comma = s.indexOf(',');
+    if (comma < 0 || s.length - comma - 1 < 48) return false;
+  }
+  return /^(https?:\/\/|\/|data:|blob:)/i.test(s);
+}
+
+/** 自动清理损坏的 0 字节节点图片，并解除同列纵向重叠的节点坐标 */
+function sanitizeProjectNodes(nodes: CanvasNode[]): CanvasNode[] {
+  const cleaned = (nodes || []).map((n) => {
+    if (n.type !== 'image' && n.type !== 'video') return n;
+    const rawUrl = (n.metadata?.url as string) || n.assetId || '';
+    if (rawUrl && !isValidMediaUrl(rawUrl)) {
+      const nextMeta = { ...(n.metadata || {}) };
+      delete nextMeta.url;
+      return {
+        ...n,
+        assetId: undefined,
+        status: 'idle' as const,
+        metadata: { ...nextMeta, error: '原图片链接已失效，请重新配置模型后点击生成' },
+      };
+    }
+    return n;
+  });
+  // 按横坐标分桶检查纵向重叠，避免自动化编排的多个节点叠在一起
+  const sorted = [...cleaned].sort((a, b) => a.y - b.y || a.x - b.x);
+  const adjusted = new Map<string, number>();
+  for (let i = 0; i < sorted.length; i++) {
+    const cur = sorted[i];
+    if (cur.type === 'group') continue;
+    let curY = adjusted.get(cur.id) ?? cur.y;
+    for (let j = 0; j < i; j++) {
+      const prev = sorted[j];
+      if (prev.type === 'group') continue;
+      const prevY = adjusted.get(prev.id) ?? prev.y;
+      const xOverlap = cur.x < prev.x + prev.width - 12 && cur.x + cur.width > prev.x + 12;
+      const yOverlap = curY < prevY + prev.height + 28 && curY + cur.height > prevY;
+      if (xOverlap && yOverlap) {
+        curY = prevY + prev.height + 44;
+      }
+    }
+    adjusted.set(cur.id, curY);
+  }
+  return cleaned.map((n) => {
+    const ny = adjusted.get(n.id);
+    return ny !== undefined && ny !== n.y ? { ...n, y: ny } : n;
+  });
+}
+
 /* ---------------- 主题 / 语言 ---------------- */
 type ThemeState = { theme: 'dark' | 'light'; toggle: () => void; setTheme: (t: 'dark' | 'light') => void };
 export const useTheme = create<ThemeState>()(
   persist(
     (set, get) => ({
-      theme: 'dark',
+      theme: 'light',
       toggle: () => {
         const t = get().theme === 'dark' ? 'light' : 'dark';
         document.documentElement.classList.toggle('dark', t === 'dark');
@@ -193,6 +248,15 @@ export const useCanvas = create<CanvasState>()(
     {
       name: 'infinite-canvas:canvas_store',
       partialize: (s) => ({ projects: s.projects, activeId: s.activeId }) as any,
+      onRehydrateStorage: () => (state) => {
+        if (!state || !Array.isArray(state.projects)) return;
+        const cleaned = state.projects.map((p) => ({
+          ...p,
+          nodes: sanitizeProjectNodes(p.nodes || []),
+        }));
+        state.projects = cleaned;
+        queueMicrotask(() => useCanvas.setState({ projects: cleaned }));
+      },
     }
   )
 );
@@ -207,10 +271,23 @@ export const useAssets = create<AssetState>()(
   persist(
     (set, get) => ({
       assets: [],
-      add: (a) => set({ assets: [{ ...a, id: uid(), createdAt: new Date().toISOString() } as Asset, ...get().assets] }),
+      add: (a) => {
+        if (!isValidMediaUrl(a.url)) return;
+        set({ assets: [{ ...a, id: uid(), createdAt: new Date().toISOString() } as Asset, ...get().assets] });
+      },
       remove: (id) => set({ assets: get().assets.filter((x) => x.id !== id) }),
     }),
-    { name: 'infinite-canvas:asset_store' }
+    {
+      name: 'infinite-canvas:asset_store',
+      onRehydrateStorage: () => (state) => {
+        if (!state || !Array.isArray(state.assets)) return;
+        const cleaned = state.assets.filter((a) => isValidMediaUrl(a?.url));
+        if (cleaned.length !== state.assets.length) {
+          state.assets = cleaned;
+          queueMicrotask(() => useAssets.setState({ assets: cleaned }));
+        }
+      },
+    }
   )
 );
 
@@ -323,13 +400,13 @@ export const useAiConfig = create<AiConfigState>()(
 
 /* ---------------- Potato AI 内置提示词频道 ---------------- */
 export const BUILTIN_SOURCES: PromptSource[] = [
-  { id: 'potato-general', name: 'Potato 精选通用提示词库', url: '/prompts-api/v1/prompts?category=创意趣味', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-poster', name: 'Potato 商业海报与排版库', url: '/prompts-api/v1/prompts?category=海报广告', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-ecom', name: 'Potato 电商商拍与包装库', url: '/prompts-api/v1/prompts?category=电商商品', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-portrait', name: 'Potato 人像与角色设定库', url: '/prompts-api/v1/prompts?category=人像写真', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-manju', name: 'Potato 漫剧分镜与插画库', url: '/prompts-api/v1/prompts?category=插画绘本', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-scene', name: 'Potato 场景建筑与室内库', url: '/prompts-api/v1/prompts?category=场景建筑', homepage: '/prompts', enabled: true, builtIn: true },
-  { id: 'potato-photo', name: 'Potato 电影摄影光影库', url: '/prompts-api/v1/prompts?category=摄影风格', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-general', name: '造境工坊 · 精选通用提示词库', url: '/prompts-api/v1/prompts?category=创意趣味', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-poster', name: '造境工坊 · 商业海报与排版库', url: '/prompts-api/v1/prompts?category=海报广告', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-ecom', name: '造境工坊 · 电商商拍与包装库', url: '/prompts-api/v1/prompts?category=电商商品', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-portrait', name: '造境工坊 · 人像与角色设定库', url: '/prompts-api/v1/prompts?category=人像写真', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-manju', name: '造境工坊 · 漫剧分镜与插画库', url: '/prompts-api/v1/prompts?category=插画绘本', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-scene', name: '造境工坊 · 场景建筑与室内库', url: '/prompts-api/v1/prompts?category=场景建筑', homepage: '/prompts', enabled: true, builtIn: true },
+  { id: 'potato-photo', name: '造境工坊 · 电影摄影光影库', url: '/prompts-api/v1/prompts?category=摄影风格', homepage: '/prompts', enabled: true, builtIn: true },
 ];
 
 type PromptSourceState = { sources: PromptSource[]; toggle: (id: string) => void; add: (s: PromptSource) => void; remove: (id: string) => void };

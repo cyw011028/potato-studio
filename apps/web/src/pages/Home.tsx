@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useCanvas, useAssets, useAiConfig, useLocale } from '../lib/store';
+import { useCanvas, useAssets, useAiConfig, useLocale, isValidMediaUrl } from '../lib/store';
 import ModelPicker, { ReasoningEffortPicker, type ReasoningEffort } from '../components/ModelPicker';
 import DeepSeekAutopilotPanel, { type AutopilotEngine } from '../components/DeepSeekAutopilotPanel';
 import { resolveImagePixels, type ImageQualityTier } from '../lib/mediaSpecs';
@@ -20,7 +20,7 @@ const SKILL_CAPSULES = [
 const VERTICAL_MATRIX = [
   { to: '/pipeline', icon: '⚡', bg: 'linear-gradient(135deg,#1d243b,#2b3a67)', t: '短剧剧本拆镜', d: '输入故事大纲，一键拆分镜头、锁角色外貌并批量出图成片' },
   { to: '/ecommerce', icon: '◫', bg: 'linear-gradient(135deg,#17323f,#165c78)', t: '电商设计与套图', d: '商品套图、详情页、模特上身图、爆款图复刻一站搞定' },
-  { to: '/packaging', icon: '⬡', bg: 'linear-gradient(135deg,#2d223f,#513285)', t: '包装刀版 CAD', d: '6,970 款 2D/3D 参数化刀版、SVG/DXF/GLB 导出与 AI 渲染' },
+  { to: '/packaging', icon: '⬡', bg: 'linear-gradient(135deg,#2d223f,#513285)', t: '包装刀版 CAD', d: '79 款独立 2D/3D 参数化刀版、18 大全分类、SVG/DXF/GLB 导出' },
   { to: '/interior', icon: '⌂', bg: 'linear-gradient(135deg,#35241a,#6d4123)', t: '室内设计与改造', d: '旧房改造、毛坯软装、白模渲染、12 大模式与前后对比滑块' },
 ];
 
@@ -30,7 +30,7 @@ const BENTO_TASKS = [
   { to: '/projects', icon: '◰', bg: 'linear-gradient(135deg,#1c2e38,#184e68)', t: '项目与素材中心', d: '跨工作流统一管理全部项目与共享主体/商品素材' },
   { to: '/prompts', icon: '◈', bg: 'linear-gradient(135deg,#33221a,#6b3a1e)', t: '1747 提示词社区', d: '中英双语分类提示词资产，一键复制或存入素材库' },
   { to: '/analytics', icon: '▤', bg: 'linear-gradient(135deg,#183029,#0f5c43)', t: '自媒体数据仪表盘', d: '9 平台原生登录、一键填表发布与实时数据同步' },
-  { to: '/config', icon: '⚙', bg: 'linear-gradient(135deg,#22242a,#383c47)', t: '扩展连接器中心', d: 'Muse 账号池 · ComfyUI · Tela · Gemini · 反重力' },
+  { to: '/config', icon: '⚙', bg: 'linear-gradient(135deg,#22242a,#383c47)', t: '主流模型与连接器', d: '62+ 主流大模型官方接口 · Ollama · ComfyUI · Antigravity' },
 ];
 
 const SHOWCASE_ITEMS = [
@@ -96,7 +96,9 @@ export default function Home() {
   const [showStrip, setShowStrip] = useState(true);
   const [galleryTab, setGalleryTab] = useState<'all' | 'templates' | 'ecommerce' | 'interior' | 'skills'>('all');
   const [services, setServices] = useState<Svc[]>([]);
+  const [brokenUrls, setBrokenUrls] = useState<Record<string, boolean>>({});
   const refInput = useRef<HTMLInputElement>(null);
+  const validImageAssets = assets.filter((a) => a.kind === 'image' && isValidMediaUrl(a.url) && !brokenUrls[a.url]);
 
   useEffect(() => {
     fetch('/api/potato/services')
@@ -147,9 +149,8 @@ export default function Home() {
     if (clean) {
       try { sessionStorage.setItem('potato_draft_prompt', clean); } catch { /* ignore */ }
     }
-    if (modePill === 'autopilot' || (createType === 'agent' && clean && /画布|deepseek|自动.*(生图|视频|漫剧)/i.test(clean))) {
-      setModePill('autopilot');
-      if (clean) setAutopilotCmd({ prompt: clean, engine: 'deepseek-v4.1-flash', reasoningEffort, ts: Date.now() });
+    if (modePill === 'autopilot') {
+      if (clean) setAutopilotCmd({ prompt: clean, engine: 'deepseek-chat', reasoningEffort, ts: Date.now() });
       return;
     }
     nav(modePill === 'canvas' ? '/canvas' : target);
@@ -204,9 +205,12 @@ export default function Home() {
                 <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>左侧下达一句话，右侧画布实时自动编排</h3>
                 <p className="small muted">支持接入任意大模型拆解剧本、自动建节点连线，并实时调用生图、图生视频与情绪配音。</p>
               </div>
-            ) : (
-              <div style={{ position: 'relative', minWidth: 1120, minHeight: 720, padding: 24 }}>
-                <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+            ) : (() => {
+              const boardW = Math.max(1120, ...nodes.map((n) => n.x + n.width + 80));
+              const boardH = Math.max(720, ...nodes.map((n) => n.y + n.height + 80));
+              return (
+              <div style={{ position: 'relative', minWidth: boardW, minHeight: boardH, padding: 24 }}>
+                <svg style={{ position: 'absolute', inset: 0, width: boardW, height: boardH, pointerEvents: 'none' }}>
                   {conns.map((c) => {
                     const a = nodeById.get(c.fromNodeId);
                     const b = nodeById.get(c.toNodeId);
@@ -229,17 +233,18 @@ export default function Home() {
                   })}
                 </svg>
                 {nodes.map((n) => {
-                  const mediaUrl = String(n.metadata?.url || n.assetId || '');
+                  const rawUrl = String(n.metadata?.url || n.assetId || '');
+                  const mediaUrl = isValidMediaUrl(rawUrl) && !brokenUrls[rawUrl] ? rawUrl : '';
                   return (
                     <div
                       key={n.id}
                       className={`ds-node-card ${n.status || 'idle'}`}
-                      style={{ left: n.x, top: n.y, width: n.width, minHeight: Math.min(n.height, 220) }}
+                      style={{ left: n.x, top: n.y, width: n.width, height: n.height }}
                     >
                       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6, flexWrap: 'nowrap' }}>
                         <strong style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(n.metadata?.title || n.type)}</strong>
                         <span className={`tag ${n.status === 'succeeded' ? 'ok' : n.status === 'failed' ? 'err' : ''}`} style={{ fontSize: 10, padding: '1px 6px' }}>
-                          {n.status === 'running' ? '生成中…' : n.status === 'succeeded' ? '已完成' : n.status === 'failed' ? '失败' : '待执行'}
+                          {n.status === 'running' ? '生成中…' : n.status === 'succeeded' ? '已完成' : n.status === 'failed' ? '需配模型' : '待执行'}
                         </span>
                       </div>
                       {n.type === 'text' && (
@@ -249,16 +254,33 @@ export default function Home() {
                       )}
                       {n.type === 'image' && (
                         mediaUrl ? (
-                          <img src={mediaUrl} alt={String(n.metadata?.title || '')} style={{ width: '100%', height: 158, objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+                          <img
+                            src={mediaUrl}
+                            alt={String(n.metadata?.title || '')}
+                            onError={() => setBrokenUrls((p) => ({ ...p, [mediaUrl]: true }))}
+                            style={{ width: '100%', height: 158, objectFit: 'cover', borderRadius: 8, display: 'block' }}
+                          />
                         ) : (
-                          <div className="ds-node-placeholder">{n.status === 'running' ? '正在调用生图模型…' : String(n.metadata?.prompt || '').slice(0, 72)}</div>
+                          <div className="ds-node-placeholder">
+                            {n.status === 'running'
+                              ? '正在调用生图模型…'
+                              : n.metadata?.error
+                                ? String(n.metadata.error).slice(0, 74)
+                                : String(n.metadata?.prompt || '').slice(0, 72)}
+                          </div>
                         )
                       )}
                       {n.type === 'video' && (
                         mediaUrl ? (
-                          <video src={mediaUrl} controls style={{ width: '100%', height: 158, objectFit: 'cover', borderRadius: 8, display: 'block', background: '#000' }} />
+                          <video src={mediaUrl} controls style={{ width: '100%', height: 158, objectFit: 'cover', borderRadius: 8, display: 'block', background: '#f4f4f5' }} />
                         ) : (
-                          <div className="ds-node-placeholder">{n.status === 'running' ? '正在调用图生视频模型…' : String(n.metadata?.prompt || '').slice(0, 72)}</div>
+                          <div className="ds-node-placeholder">
+                            {n.status === 'running'
+                              ? '正在调用图生视频模型…'
+                              : n.metadata?.error
+                                ? String(n.metadata.error).slice(0, 74)
+                                : String(n.metadata?.prompt || '').slice(0, 72)}
+                          </div>
                         )
                       )}
                       {n.type === 'audio' && (
@@ -275,7 +297,8 @@ export default function Home() {
                   );
                 })}
               </div>
-            )}
+              );
+            })()}
           </div>
         </section>
       </div>
@@ -293,7 +316,7 @@ export default function Home() {
           <div className="row" style={{ gap: 8 }}>
             <span className="spark">✦</span>
             <span>
-              <b>Potato Studio</b> 全栈创作工坊 · 漫剧流水线 · 电商设计 · 包装刀版 · 室内设计 · 视频复刻 · 9 平台数据同步
+              <b>造境工坊</b> 全栈创作工坊 · 漫剧流水线 · 电商设计 · 包装刀版 · 室内设计 · 视频复刻 · 9 平台数据同步
             </span>
           </div>
           <div className="row" style={{ gap: 8 }}>
@@ -304,35 +327,6 @@ export default function Home() {
       )}
 
       <h1 className="hero-greeting">{isEn ? 'Hi, what would you like to create today?' : '你好，今天想要创作什么？'}</h1>
-
-      {/* 生成 | DeepSeek 控制画布 | 画布 三态分段切换 */}
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-        <div style={{ display: 'inline-flex', background: 'var(--card-2)', border: '1px solid var(--line)', borderRadius: 999, padding: 3, gap: 4 }}>
-          <button
-            className={`pill-tab ${modePill === 'generate' ? 'active' : ''}`}
-            style={{ border: 'none', minWidth: 96 }}
-            onClick={() => setModePill('generate')}
-          >{isEn ? 'Generate' : '生成'}</button>
-          <button
-            className="pill-tab"
-            style={{ border: 'none', minWidth: 118, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-            onClick={() => setModePill('autopilot')}
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <path d="M17.5 14v7M14 17.5h7" />
-            </svg>
-            <span>{isEn ? 'Auto Canvas' : '自动化画布'}</span>
-          </button>
-          <button
-            className={`pill-tab ${modePill === 'canvas' ? 'active' : ''}`}
-            style={{ border: 'none', minWidth: 96 }}
-            onClick={() => setModePill('canvas')}
-          >{isEn ? `Canvas (${projects.length})` : `画布 (${projects.length})`}</button>
-        </div>
-      </div>
 
       {/* 极简 Prompt Composer 卡片 */}
       <section className="composer-box">
@@ -363,7 +357,7 @@ export default function Home() {
         <div className="composer-bar" style={{ position: 'relative' }}>
           <div className="composer-left">
             <button type="button" className="chip" onClick={() => setOpenPop((p) => (p === 'refs' ? '' : 'refs'))}>
-              📎 参考素材 ({pickedRefs.length || assets.length})
+              📎 参考素材 ({pickedRefs.length || validImageAssets.length})
             </button>
             <button type="button" className="chip agent" onClick={() => setOpenPop((p) => (p === 'agent' ? '' : 'agent'))}>
               {createType === 'agent' ? '✦ Agent 模式 ⌄' : createType === 'image' ? '🖼 图片生成 ⌄' : '🎬 视频生成 ⌄'}
@@ -379,20 +373,9 @@ export default function Home() {
               className="chip"
               disabled={enhanceBusy}
               onClick={runPromptEnhance}
-              title="借鉴 MIT prompt-optimizer + MoneyPrinterTurbo：一键自动扩写生图提示词、视频运镜、口播文案与标题话题"
+              title="一键自动扩写生图提示词、视频运镜、口播文案与标题话题"
             >
               <span>{enhanceBusy ? '扩写中…' : '✦ 扩写提示词 & 文案'}</span>
-            </button>
-            <button
-              type="button"
-              className="chip"
-              onClick={() => {
-                setModePill('autopilot');
-                if (prompt.trim()) setAutopilotCmd({ prompt: prompt.trim(), engine: 'deepseek-v4.1-flash', reasoningEffort, ts: Date.now() });
-              }}
-              title="打开自动化画布侧窗总控，接入 DeepSeek-V4.1-Flash 或任意模型自动建节点并生图/视频/漫剧"
-            >
-              <span>❖ 自动化画布</span>
             </button>
             <ReasoningEffortPicker value={reasoningEffort} onChange={setReasoningEffort} compact />
             <button type="button" className="chip" onClick={() => setOpenPop((p) => (p === 'connectors' ? '' : 'connectors'))}>
@@ -464,17 +447,22 @@ export default function Home() {
                     <button className="btn small primary" onClick={() => refInput.current?.click()}>＋ 上传图片</button>
                   </div>
                   <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                    {assets.filter((a) => a.kind === 'image').slice(0, 8).map((a) => (
+                    {validImageAssets.slice(0, 8).map((a) => (
                       <button
                         key={a.id}
                         type="button"
                         onClick={() => { setPickedRefs((p) => (p.includes(a.url) ? p : [...p, a.url].slice(0, 6))); setOpenPop(''); }}
                         style={{ padding: 0, border: '1px solid var(--line)', borderRadius: 8, overflow: 'hidden', cursor: 'pointer', background: 'none' }}
                       >
-                        <img src={a.url} alt={a.title} style={{ width: 52, height: 52, objectFit: 'cover', display: 'block' }} />
+                        <img
+                          src={a.url}
+                          alt={a.title}
+                          onError={() => setBrokenUrls((p) => ({ ...p, [a.url]: true }))}
+                          style={{ width: 52, height: 52, objectFit: 'cover', display: 'block' }}
+                        />
                       </button>
                     ))}
-                    {assets.filter((a) => a.kind === 'image').length === 0 && <span className="small muted">暂无图片素材，点右上角上传即可</span>}
+                    {validImageAssets.length === 0 && <span className="small muted">暂无有效图片素材，点右上角上传即可</span>}
                   </div>
                 </div>
               )}
@@ -706,7 +694,7 @@ export default function Home() {
         <div className="card" style={{ marginTop: 18, padding: '12px 16px' }}>
           <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
             <b style={{ fontSize: 13 }}>本地全栈微服务状态（{okCount}/{services.length || 13} 在线）</b>
-            <span className="small muted">全部项目、资产与登录态保存在本机 ./</span>
+            <span className="small muted">全部项目、资产与登录态均保存在本机工作目录，零云端上传</span>
           </div>
           <div className="row" style={{ gap: 12 }}>
             {services.map((s) => (

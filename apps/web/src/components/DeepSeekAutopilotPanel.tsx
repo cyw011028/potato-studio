@@ -101,7 +101,7 @@ export default function DeepSeekAutopilotPanel({
   const ai = useAiConfig();
   const addAsset = useAssets((s) => s.add);
 
-  const [engine, setEngine] = useState<AutopilotEngine>('deepseek-v4.1-flash');
+  const [engine, setEngine] = useState<AutopilotEngine>('deepseek-chat');
   const [reasoningEffort, setReasoningEffort] = useState<ReasoningEffort>('high');
   const [wfMode, setWfMode] = useState<AutopilotMode>('auto');
   const [autoRun, setAutoRun] = useState(true);
@@ -285,18 +285,33 @@ export default function DeepSeekAutopilotPanel({
       }
       onCanvasReady?.(targetId);
 
+      // 按当前画布已有节点的真实最底边动态排版，保证任何连续编排都 0 重叠
+      const curProj = useCanvas.getState().projects.find((p) => p.id === targetId);
+      const existingNodes = curProj?.nodes || [];
+      const baseStartY = existingNodes.length
+        ? Math.max(...existingNodes.map((n) => n.y + n.height)) + 72
+        : 72;
+      const colIdxMap: Record<string, number> = { text: 0, image: 1, video: 2, audio: 3 };
+      const colYOffset: Record<number, number> = { 0: baseStartY, 1: baseStartY, 2: baseStartY, 3: baseStartY };
+
       const keyToId = new Map<string, string>();
       const newNodes: CanvasNode[] = [];
       for (const pn of plan.nodes) {
         const nid = `ds_${Math.random().toString(36).slice(2, 9)}`;
         keyToId.set(pn.key, nid);
+        const col = colIdxMap[pn.type] ?? 1;
+        const nw = pn.w || (pn.type === 'text' ? 280 : pn.type === 'audio' ? 270 : 280);
+        const nh = pn.h || (pn.type === 'text' ? 200 : pn.type === 'audio' ? 160 : 240);
+        const nx = 70 + col * 340;
+        const ny = colYOffset[col];
+        colYOffset[col] = ny + nh + 56;
         newNodes.push({
           id: nid,
           type: pn.type,
-          x: pn.x,
-          y: pn.y,
-          width: pn.w,
-          height: pn.h,
+          x: nx,
+          y: ny,
+          width: nw,
+          height: nh,
           text: pn.type === 'text' ? `${pn.title}\n\n${pn.prompt}` : undefined,
           status: pn.type === 'text' ? 'succeeded' : 'idle',
           metadata: {
@@ -590,15 +605,13 @@ export default function DeepSeekAutopilotPanel({
       <div className="ds-controls">
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 6, alignItems: 'center' }}>
           <select className="select" value={engine} onChange={(e) => setEngine(e.target.value as AutopilotEngine)} style={{ fontSize: 12, padding: '5px 8px' }}>
-            <option value="deepseek-v4.1-flash">DeepSeek-V4.1-Flash (4档推理)</option>
-            <option value="deepseek-v4.1">DeepSeek-V4.1 (旗舰推理)</option>
+            <option value="deepseek-chat">DeepSeek-V3.2 / V3 (官方)</option>
+            <option value="deepseek-reasoner">DeepSeek-R1 (深度推理)</option>
             <option value="deepseek-harness">DeepSeek Harness (:9230)</option>
-            <option value="deepseek-chat">DeepSeek-V3 (官方)</option>
-            <option value="deepseek-reasoner">DeepSeek-R1 (推理导演)</option>
-            <option value="muse-spark">Muse Spark (免Key直连)</option>
+            <option value="muse-spark">Muse Spark (账号池)</option>
             {customChannels.map((c) => (
               <option key={c.id} value={`custom:${c.id}`}>
-                ⚡ {c.name} ({c.defaultModel})
+                {c.name} ({c.defaultModel})
               </option>
             ))}
           </select>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useAiConfig, useAssets, useCanvas, useLocale, useTheme } from '../lib/store';
+import { useAiConfig, useAssets, useCanvas, useLocale, useTheme, isValidMediaUrl } from '../lib/store';
 import { canvasApi } from '../lib/api';
 import { generateAudio, generateImage, generateVideo, runNodeGeneration } from '../canvas/generate';
 import {
@@ -226,6 +226,7 @@ export default function CanvasEditor() {
   const [nodeSearch, setNodeSearch] = useState('');
   const [exportFiles, setExportFiles] = useState<any[]>([]);
   const [rowMenuId, setRowMenuId] = useState<string | null>(null);
+  const [brokenUrls, setBrokenUrls] = useState<Record<string, boolean>>({});
 
   // 顶部与弹窗状态
   const [renamingTitle, setRenamingTitle] = useState(false);
@@ -906,7 +907,7 @@ export default function CanvasEditor() {
           flash(isDepth ? '黑白深度视频生成完成' : '视频生成完成');
         }
       } else if (node.type === 'audio') {
-        const promptText = combinedPrompt || '你好，欢迎使用 Potato Studio 无限画布配音引擎。';
+        const promptText = combinedPrompt || '你好，欢迎使用 造境工坊 无限画布配音引擎。';
         patchNode(node.id, (x) => ({ ...x, status: 'running', metadata: { ...x.metadata, prompt: promptText } }), true);
         const urls = await generateAudio({
           type: 'audio',
@@ -1102,16 +1103,16 @@ export default function CanvasEditor() {
 
   const modelChoicesFor = (cap: string) => {
     const defaults = cap === 'video'
-      ? ['muse-video-协议', 'muse-video', 'muse-video-pro', 'Seedance 2.0']
+      ? ['seedance-2.0', 'kling-2.1-master', 'veo-3', 'sora-2', 'MiniMax-Hailuo-02', 'vidu-q2-pro', 'wan2.6-i2v', 'runway-gen4-turbo', 'luma-ray-2']
       : cap === 'audio'
-        ? ['edge-tts', 'gpt-4o-mini-tts']
+        ? ['edge-tts', 'speech-02-hd', 'eleven-multilingual-v2', 'fish-speech-1.5', 'gpt-4o-mini-tts', 'suno-v4.5']
         : cap === 'text'
-          ? ['agent-default', 'deepseek-chat', 'gemini-2.5-pro']
-          : ['muse-image-协议', 'muse-image', 'muse-image-pro', 'Nano Banana Pro'];
+          ? ['deepseek-chat', 'deepseek-reasoner', 'gpt-5', 'claude-sonnet-4-6', 'gemini-2.5-pro', 'qwen3-max', 'kimi-k2', 'glm-4.5']
+          : ['nano-banana-pro', 'gpt-image-1', 'doubao-seedream-4-5', 'kling-image-2.1', 'flux-kontext-pro', 'midjourney-v7', 'wan2.6-image', 'cogview-4'];
     const fromChannels = ai.channels.flatMap((c) =>
       (c.models || []).filter((m) => m.capability === cap).map((m) => `${c.id}::${m.name}`)
     );
-    return Array.from(new Set([...defaults, ...fromChannels]));
+    return Array.from(new Set([...fromChannels, ...defaults]));
   };
 
   const applyGridMode = (m: GridStyle) => {
@@ -1175,7 +1176,7 @@ export default function CanvasEditor() {
       {/* ==================== 最左 52px 纤细模块导航轨 ==================== */}
       <nav className="pc-app-rail" aria-label="主导航">
         <div className="pc-app-rail-top">
-          <Link to="/" className="pc-rail-logo" title="Potato Studio 首页">
+          <Link to="/" className="pc-rail-logo" title="造境工坊 首页">
             <PotatoLogo size={24} />
           </Link>
           <button
@@ -1364,7 +1365,7 @@ export default function CanvasEditor() {
             <button className="pc-top-ic" title="切换画布" onClick={() => setSwitcherOpen((v) => !v)}><CanvasIcon name="layout" size={14.5} /></button>
             {switcherOpen && (
               <div className="pc-dropdown">
-                <Link to="/" className="pc-dd-item" style={{ display: 'flex', alignItems: 'center', gap: 7 }}><CanvasIcon name="home" size={13.5} /> 返回 Potato Studio 首页</Link>
+                <Link to="/" className="pc-dd-item" style={{ display: 'flex', alignItems: 'center', gap: 7 }}><CanvasIcon name="home" size={13.5} /> 返回 造境工坊 首页</Link>
                 <Link to="/canvas" className="pc-dd-item" style={{ display: 'flex', alignItems: 'center', gap: 7 }}><CanvasIcon name="layers" size={13.5} /> 全部画布列表</Link>
                 <div className="pc-dd-sep" />
                 {store.projects.map((p) => (
@@ -1431,7 +1432,7 @@ export default function CanvasEditor() {
               </div>
             )}
           </div>
-          <Link to="/" className="pc-top-btn pc-home-btn" title="返回 Potato Studio 首页">
+          <Link to="/" className="pc-top-btn pc-home-btn" title="返回 造境工坊 首页">
             <CanvasIcon name="home" size={13.5} />
             <span>{locale === 'en' ? 'Home' : '首页'}</span>
           </Link>
@@ -1557,7 +1558,8 @@ export default function CanvasEditor() {
               const inVidNodes = inNodes.filter((x) => x.type === 'video' && Boolean(x.metadata?.url || x.assetId));
               const inVidCount = inNodes.filter((x) => x.type === 'video').length;
               const groupChildrenCount = n.type === 'group' ? getGroupChildren(n).length : 0;
-              const mediaUrl = String(n.metadata?.url || n.assetId || '');
+              const rawMediaUrl = String(n.metadata?.url || n.assetId || '');
+              const mediaUrl = isValidMediaUrl(rawMediaUrl) && !brokenUrls[rawMediaUrl] ? rawMediaUrl : '';
               const displayTitle = getNodeDisplayTitle(n, project.nodes);
               const isDepthVideo = Boolean(n.metadata?.isDepthVideo);
               const isEcomMode = ecomModeNodeId === n.id;
@@ -1885,7 +1887,11 @@ export default function CanvasEditor() {
                             setNodePromptDraft((prev) => prev + tagStr);
                           }}
                         >
-                          <img src={mediaUrl} alt="" />
+                          <img
+                            src={mediaUrl}
+                            alt=""
+                            onError={() => setBrokenUrls((prev) => ({ ...prev, [mediaUrl]: true }))}
+                          />
                           {marks.map((mk, idx) => (
                             <span key={idx} className="pc-mark-pin" style={{ left: `${mk.x}%`, top: `${mk.y}%` }}>{idx + 1}</span>
                           ))}
@@ -1898,8 +1904,14 @@ export default function CanvasEditor() {
                       ) : (
                         <div className="pc-empty-media">
                           <div className="pc-empty-ic-flat"><CanvasIcon name="image" size={24} /></div>
-                          <span className="pc-empty-title">{n.status === 'running' ? '正在生成图片…' : '等待图片生成'}</span>
-                          <span className="pc-empty-sub">可连接参考图，或直接输入提示词开始生图。</span>
+                          <span className="pc-empty-title">
+                            {n.status === 'running' ? '正在生成图片…' : n.status === 'failed' ? '未生成图片（需配置模型）' : '等待图片生成'}
+                          </span>
+                          <span className="pc-empty-sub">
+                            {n.metadata?.error
+                              ? String(n.metadata.error).slice(0, 68)
+                              : '可连接参考图，或直接输入提示词开始生图。'}
+                          </span>
                           <div className="pc-empty-try-col" onMouseDown={(e) => e.stopPropagation()}>
                             <span className="pc-try-lbl">尝试:</span>
                             <div className="pc-empty-try">

@@ -7,11 +7,11 @@ export default function PublishHub() {
   const [videoPath, setVideoPath] = useState('');
   const [cover3x4Path, setCover3x4Path] = useState('');
   const [cover4x3Path, setCover4x3Path] = useState('');
-  const [douyinTitle, setDouyinTitle] = useState('Potato Studio 漫剧第 1 集');
+  const [douyinTitle, setDouyinTitle] = useState('造境工坊 漫剧第 1 集');
   const [douyinBody, setDouyinBody] = useState('全 AI 漫剧 6 镜头实测成片，欢迎评论区催更下一集！');
   const [douyinTopics, setDouyinTopics] = useState('AI漫剧,二次元,原创动画');
   const [xhsTitle, setXhsTitle] = useState('AI漫剧第1集实测');
-  const [xhsBody, setXhsBody] = useState('用 Potato 工作台做的 6 镜头 AI 漫剧，保持角色一致性并完成配音合成。');
+  const [xhsBody, setXhsBody] = useState('用 造境工坊 做的 6 镜头 AI 漫剧，保持角色一致性并完成配音合成。');
   const [xhsTopics, setXhsTopics] = useState('AI漫剧,AI动画,漫剧制作');
   const [result, setResult] = useState<any>(null);
   const [episodes, setEpisodes] = useState<any[]>([]);
@@ -66,7 +66,7 @@ export default function PublishHub() {
     <main className="page">
       <h1 className="page-title">Potato 成片打包导出</h1>
       <p className="page-sub">
-        把 Potato 画布与漫剧工厂产出的成片 MP4 + 封面 + 各平台差异化文案自动执行 FFmpeg faststart 封装并生成标准交付包，随时送往「发布账号」一键填入各平台上传页。
+        把 造境工坊 画布与漫剧工厂产出的成片 MP4 + 封面 + 各平台差异化文案自动执行 FFmpeg faststart 封装并生成标准交付包，随时送往「发布账号」一键填入各平台上传页。
       </p>
 
       <div className="grid two">

@@ -121,7 +121,7 @@ export default function Accounts() {
   // 可展开直接发片区（支持 Potato Studio 成品库 + 本地电脑视频 + AI 自动生成分平台标题与话题标签）
   const [pubOpen, setPubOpen] = useState(false);
   const [selectedAccounts, setSelectedAccounts] = useState<Record<string, boolean>>({});
-  const [videoPath, setVideoPath] = useState('./exports/demo-output.mp4');
+  const [videoPath, setVideoPath] = useState('');
   const [videoPreviewUrl, setVideoPreviewUrl] = useState('/api/potato/export-file/muse-live-test/%E9%9D%A2%E8%AF%95%E6%8A%BC%E9%87%91%E5%B1%80-30%E7%A7%92%E6%BC%AB%E5%89%A7%E6%88%90%E7%89%87.mp4');
   const [studioVideos, setStudioVideos] = useState<{ name: string; fullPath: string; url: string; sizeMB: number; source: string }[]>([]);
   const [uploadingVid, setUploadingVid] = useState(false);
@@ -306,7 +306,7 @@ export default function Accounts() {
     try {
       const r: any = await publishApi.publish({
         videoPath: videoPath.trim(),
-        title: title.trim() || 'Potato Studio 作品',
+        title: title.trim() || '造境工坊 作品',
         desc: desc.trim(),
         tags: tags.split(/[,，\s#]+/).filter(Boolean),
         targets: picked.map((a) => ({ platform: a.platform, account: a.account, mode: 'confirm' })),
@@ -630,7 +630,7 @@ export default function Accounts() {
         <div>
           <h1 className="page-title" style={{ marginBottom: 4 }}>{isEn ? 'Publish Channels & Accounts' : '发布渠道与连接器'}</h1>
           <p className="page-sub" style={{ margin: 0 }}>
-            {isEn ? 'Connect social media creator accounts to publish and sync real-time analytics directly in Potato Studio.' : '连接自媒体发布平台账号，在 Potato Studio 中一键发布并自动同步实时数据。'}
+            {isEn ? 'Connect social media creator accounts to publish and sync real-time analytics directly in Zaojing Studio.' : '连接自媒体发布平台账号，在 造境工坊 中一键发布并自动同步实时数据。'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -690,7 +690,7 @@ export default function Accounts() {
                 if (hit) { setVideoPath(hit.fullPath); setVideoPreviewUrl(hit.url); }
               }}
             >
-              <option value="">选择 Potato Studio 已生成的成片视频（{studioVideos.length} 个）…</option>
+              <option value="">选择 造境工坊 已生成的成片视频（{studioVideos.length} 个）…</option>
               {studioVideos.map((v) => (
                 <option key={v.fullPath} value={v.fullPath}>
                   [{v.source === 'studio' ? '站内成品' : '本地导入'}] {v.name} ({v.sizeMB} MB)

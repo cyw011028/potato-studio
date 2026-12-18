@@ -1,261 +1,513 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Potato Studio — 本地优先 AI 无限画布、视觉设计与长视频创作工作台</title>
-<link rel="icon" type="image/svg+xml" href="./potato-logo.svg" />
-<style>
-  :root {
-    --bg: #0b0c0f;
-    --panel: #131419;
-    --card: #181920;
-    --border: rgba(255,255,255,0.09);
-    --border-hi: rgba(255,255,255,0.18);
-    --fg: #f4f4f5;
-    --muted: #a1a1aa;
-    --cta-bg: #ffffff;
-    --cta-fg: #111113;
-    --accent: #3b82f6;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    line-height: 1.6;
-  }
-  a { color: inherit; text-decoration: none; }
-  .nav {
-    position: sticky; top: 0; z-index: 50;
-    backdrop-filter: blur(18px);
-    background: rgba(11, 12, 15, 0.82);
-    border-bottom: 1px solid var(--border);
-  }
-  .nav-inner {
-    max-width: 1120px; margin: 0 auto; padding: 14px 24px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  }
-  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
-  .brand-mark {
-    width: 28px; height: 28px; border-radius: 50%; background: #fff;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
-  .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; color: var(--muted); }
-  .nav-links a:hover { color: var(--fg); }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
-    border: 1px solid var(--border-hi); background: var(--card); color: var(--fg);
-    transition: transform .14s ease, border-color .14s ease, opacity .14s ease;
-    cursor: pointer;
-  }
-  .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.34); }
-  .btn.primary { background: var(--cta-bg); color: var(--cta-fg); border-color: transparent; }
-  .btn.primary:hover { opacity: 0.92; }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>造境工坊 · 本地优先 AI 无限画布与全栈视觉创作工作台</title>
+  <meta name="description" content="造境工坊 (Zaojing Studio) — 作者 hhy928905-stack (hhy928905@gmail.com)。本地优先、零云端绑定、MIT 开源的一站式 AI 无限节点画布、参数化包装刀版、室内设计与漫剧视觉创作工作台。" />
+  <link rel="icon" type="image/png" href="branding/potato-logo-256x256.png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --surface-2: #f4f4f5;
+      --ink: #111113;
+      --muted: #52525b;
+      --subtle: #71717a;
+      --line: #e4e4e7;
+      --line-strong: #d4d4d8;
+      --accent: #111113;
+      --accent-fg: #ffffff;
+      --radius: 18px;
+      --shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
 
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  .hero { padding: 72px 0 48px; text-align: center; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 5px 13px; border-radius: 999px;
-    background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
-    color: #93c5fd; font-size: 12px; font-weight: 600; margin-bottom: 18px;
-  }
-  h1 {
-    margin: 0 auto 16px; max-width: 820px;
-    font-size: clamp(32px, 5vw, 52px); line-height: 1.15; letter-spacing: -0.03em; font-weight: 700;
-  }
-  .sub {
-    margin: 0 auto 30px; max-width: 680px;
-    font-size: 16px; color: var(--muted);
-  }
-  .hero-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-bottom: 42px; }
-  .video-shell {
-    border-radius: 18px; overflow: hidden;
-    border: 1px solid var(--border-hi);
-    background: #000;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
-  }
-  .video-shell video { width: 100%; display: block; }
+    /* Top Nav — Pure White Frosted */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-in {
+      max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-btn {
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+    }
+    .nav-btn:hover { background: var(--surface-2); }
 
-  .section { padding: 64px 0; border-top: 1px solid var(--border); }
-  .sec-title { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin: 0 0 8px; }
-  .sec-sub { color: var(--muted); font-size: 14.5px; margin: 0 0 28px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 
-  .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  @media (max-width: 780px) { .dl-grid { grid-template-columns: 1fr; } }
-  .dl-card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-    padding: 24px; display: flex; flex-direction: column; gap: 14px;
-  }
-  .dl-card:hover { border-color: var(--border-hi); }
-  .dl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .dl-head h3 { margin: 0; font-size: 19px; font-weight: 700; }
-  .dl-tag { font-size: 11.5px; color: var(--muted); background: var(--card); border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; }
-  .dl-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; display: flex; flex-direction: column; gap: 5px; }
-  .dl-meta { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
-  .dl-foot { margin-top: auto; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    /* Hero */
+    .hero { padding: 56px 0 36px; text-align: center; }
+    .pill-tag {
+      display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+      padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--line); color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 auto 14px; max-width: 840px;
+      font-size: clamp(30px, 4.2vw, 48px); line-height: 1.18; letter-spacing: -0.03em; font-weight: 800;
+    }
+    .hero p {
+      margin: 0 auto 26px; max-width: 740px;
+      font-size: 15.8px; color: var(--muted);
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 34px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: 12px; font-size: 14.5px; font-weight: 600;
+      border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+      cursor: pointer;
+      transition: transform .14s ease, box-shadow .14s ease, background .14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: var(--surface); box-shadow: 0 6px 18px rgba(15,23,42,0.06); }
+    .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .btn.primary:hover { background: #27272a; }
 
-  .feat-list { display: flex; flex-direction: column; gap: 22px; }
-  .feat-row {
-    display: grid; grid-template-columns: 4fr 6fr; gap: 28px; align-items: center;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 24px;
-  }
-  @media (max-width: 860px) { .feat-row { grid-template-columns: 1fr; } }
-  .feat-copy h3 { margin: 0 0 10px; font-size: 20px; letter-spacing: -0.02em; }
-  .feat-copy p { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
-  .feat-img { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #0e0f12; }
-  .feat-img img { width: 100%; display: block; }
+    .hero-frame {
+      border-radius: 22px; overflow: hidden;
+      border: 1px solid var(--line); background: var(--bg);
+      box-shadow: var(--shadow);
+    }
 
-  .footer {
-    border-top: 1px solid var(--border); padding: 36px 0 56px;
-    color: var(--muted); font-size: 13px; text-align: center;
-  }
-  .footer a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
-</style>
+    section { padding: 48px 0; }
+    .sec-head { margin-bottom: 24px; }
+    .sec-head h2 { margin: 0 0 8px; font-size: 27px; letter-spacing: -0.02em; }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Download & Notice Cards */
+    .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 24px 26px;
+    }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .card h3 { margin: 0; font-size: 18.5px; }
+    .chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--bg); border: 1px solid var(--line); color: var(--muted);
+    }
+    .card ul { margin: 0 0 16px; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    .card li { margin-bottom: 6px; }
+    .card .meta { font-size: 12.5px; color: var(--subtle); margin-bottom: 14px; font-family: ui-monospace, monospace; }
+
+    .notice-box {
+      margin-top: 16px; background: var(--bg); border: 1px solid var(--line);
+      border-radius: 14px; padding: 18px 22px; font-size: 14px; color: var(--muted);
+    }
+    .notice-box p { margin: 6px 0; }
+    .notice-box strong { color: var(--ink); }
+
+    /* AI Prompt Copy Box */
+    .ai-box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 20px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .ai-code {
+      flex: 1; min-width: 260px; margin: 0; padding: 12px 14px; border-radius: 10px;
+      background: #ffffff; border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; color: #18181b; white-space: pre-wrap; word-break: break-all;
+    }
+
+    /* Demo Box */
+    .demo-box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; padding: 20px; box-shadow: var(--shadow);
+    }
+    .demo-box video, .demo-box img {
+      width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #ffffff;
+    }
+
+    /* Alternating Feature Showcase */
+    .feat-list { display: flex; flex-direction: column; gap: 20px; }
+    .feat-row {
+      display: grid; grid-template-columns: 1fr 1.25fr; gap: 30px; align-items: center;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; padding: 26px;
+    }
+    .feat-row.rev { grid-template-columns: 1.25fr 1fr; }
+    .feat-row.rev .feat-copy { order: 2; }
+    .feat-row.rev .feat-img { order: 1; }
+    .feat-copy h3 { margin: 0 0 10px; font-size: 20.5px; letter-spacing: -0.015em; }
+    .feat-copy p { margin: 0 0 10px; color: var(--muted); font-size: 14.5px; }
+    .feat-copy ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.8px; }
+    .feat-copy li { margin-bottom: 5px; }
+    .feat-img img {
+      width: 100%; border-radius: 14px; border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); background: #ffffff;
+    }
+
+    /* Steps & Table */
+    .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .step-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 22px;
+    }
+    .step-num {
+      display: inline-flex; width: 28px; height: 28px; border-radius: 8px;
+      align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+      background: var(--ink); color: #fff; margin-bottom: 12px;
+    }
+    .step-card h3 { margin: 0 0 8px; font-size: 16px; }
+    .step-card p { margin: 0 0 10px; color: var(--muted); font-size: 13.8px; }
+
+    table {
+      width: 100%; border-collapse: collapse; background: var(--bg);
+      border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 14px;
+    }
+    th, td { border-bottom: 1px solid var(--line); padding: 12px 16px; text-align: left; vertical-align: top; }
+    th { background: var(--surface); color: var(--ink); font-weight: 600; }
+    td { color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+
+    pre {
+      margin: 8px 0 0; padding: 12px 14px; border-radius: 10px;
+      background: #ffffff; border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; color: #18181b; overflow-x: auto;
+    }
+    code {
+      padding: 2px 6px; border-radius: 6px; background: var(--surface-2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: #18181b;
+    }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 34px 0 54px; margin-top: 32px;
+      color: var(--subtle); font-size: 13.5px;
+    }
+    .foot-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @media (max-width: 900px) {
+      .dl-grid, .feat-row, .feat-row.rev, .steps-grid { grid-template-columns: 1fr; }
+      .feat-row.rev .feat-copy, .feat-row.rev .feat-img { order: unset; }
+      .nav-links { display: none; }
+    }
+  </style>
 </head>
 <body>
   <header class="nav">
-    <div class="nav-inner">
-      <a class="brand" href="#">
-        <span class="brand-mark">
-          <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#111113"/><path d="M12 1.5A10.5 10.5 0 0 0 12 22.5A5.25 5.25 0 0 1 12 12A5.25 5.25 0 0 0 12 1.5Z" fill="#ffffff"/><circle cx="12" cy="6.75" r="1.7" fill="#111113"/><circle cx="12" cy="17.25" r="1.7" fill="#ffffff"/></svg>
-        </span>
-        <span>Potato Studio</span>
+    <div class="nav-in">
+      <a class="brand" href="#top">
+        <img src="branding/potato-logo-256x256.png" alt="造境工坊" />
+        <span>造境工坊</span>
       </a>
       <nav class="nav-links">
         <a href="#download">安装包</a>
-        <a href="./guide.html#install">安装与部署</a>
-        <a href="./guide.html#quickstart">使用教程</a>
-        <a href="./guide.html">完整文档</a>
-        <a href="https://github.com/cyw011028/potato-studio/releases/latest" target="_blank" rel="noreferrer">Releases</a>
-        <a class="btn" style="padding:7px 14px;" href="https://github.com/cyw011028/potato-studio" target="_blank" rel="noreferrer">GitHub 源码</a>
+        <a href="#ai-install">AI 一键装</a>
+        <a href="#demo">功能演示</a>
+        <a href="#features">核心功能介绍</a>
+        <a href="#prereq">功能与前提</a>
+        <a href="guide.html">完整文档</a>
       </nav>
+      <a class="nav-btn" href="https://github.com/cyw011028/potato-studio">GitHub 源码</a>
     </div>
   </header>
 
-  <main class="wrap">
+  <main id="top" class="wrap">
     <section class="hero">
-      <div class="pill">MIT 开源 · Windows &amp; macOS 双端独立安装包</div>
-      <h1>本地优先 AI 无限画布、视觉设计与长视频创作工作台</h1>
-      <p class="sub">
-        自带你的任意模型 API Key（DeepSeek / OpenAI / Claude / Gemini / 即梦 / 可灵 / ComfyUI）。零云端绑定、零预设隐私数据，一套工作台涵盖无限点阵画布、包装刀版 CAD、室内 12 模式、电商 13 工具、4s–60s 与 5–20 分钟漫剧生产。
+      <div class="pill-tag">MIT 开源 · Windows &amp; macOS 双端独立安装包 · 作者：hhy928905-stack (hhy928905@gmail.com)</div>
+      <h1>造境工坊 · 本地优先 AI 无限画布与全栈视觉创作工作台</h1>
+      <p>
+        把主流大模型、无限节点画布、18 分类 79 款零重复参数化包装刀版、室内 12 模式、电商 13 工具与自动漫剧整合在一套本机工作台里：
+        一张画布上做图、做视频、配音、合成成片，完全运行在你的电脑上，零预置个人密钥。
       </p>
-      <div class="hero-cta">
-        <a class="btn primary" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-Windows-x64.zip">⬇ 下载 Windows 安装包 (x64 · 9.93 MB)</a>
-        <a class="btn primary" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz">⬇ 下载 macOS 安装包 (M1–M4 / Intel · 9.67 MB)</a>
-        <a class="btn" href="./guide.html">阅读完整文档 →</a>
-        <a class="btn" href="https://github.com/cyw011028/potato-studio" target="_blank" rel="noreferrer">GitHub 仓库</a>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip">↓ 下载 Windows 版 (v1.9.2)</a>
+        <a class="btn primary" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz">↓ 下载 macOS 版 (v1.9.2)</a>
+        <a class="btn" href="guide.html">完整安装与使用文档 →</a>
+        <a class="btn" href="https://github.com/cyw011028/potato-studio">GitHub 仓库</a>
       </div>
-      <div class="video-shell">
-        <video controls autoplay muted loop playsinline poster="./screenshots/canvas-light.png">
-          <source src="./demo/potato-studio-demo.mp4" type="video/mp4" />
+      <div class="hero-frame">
+        <img src="screenshots/hero-showcase.png" alt="造境工坊纯白亮面工作台总览" />
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download">
+      <div class="sec-head">
+        <h2>选择你的系统安装包（v1.9.2）</h2>
+        <p>由纯净脱敏开源代码独立打包，压缩包内只有一个「造境工坊」文件夹，解压到哪都不会散落文件。</p>
+      </div>
+      <div class="dl-grid">
+        <div class="card">
+          <div class="card-top">
+            <h3>造境工坊-Windows-x64</h3>
+            <span class="chip">Windows 10 / 11 · x64</span>
+          </div>
+          <ul>
+            <li>解压得到 <code>造境工坊/</code> 文件夹，双击 <code>造境工坊.exe</code>（原生 WebView2 窗口）或 <code>启动-造境工坊.bat</code> 即开即用</li>
+            <li>首次运行自动在本目录创建独立 <code>data\venv</code> 虚拟环境并安装轻量依赖</li>
+            <li>环境要求：Node.js ≥ 20、Python ≥ 3.10（推荐安装 FFmpeg）</li>
+          </ul>
+          <div class="meta">Zaojing-Studio-Windows-x64.zip</div>
+          <a class="btn primary" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-Windows-x64.zip">↓ 立即下载 Windows 版</a>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <h3>造境工坊-macOS</h3>
+            <span class="chip">Apple Silicon &amp; Intel</span>
+          </div>
+          <ul>
+            <li>解压得到 <code>造境工坊/</code> 文件夹，内含原生 <code>造境工坊.app</code>（Retina 图标 + Swift <code>WKWebView</code> 窗口）</li>
+            <li>首次双击 <code>首次运行一键授权与启动.command</code> 自动解除未签名隔离并初始化虚拟环境，之后直接双击 <code>造境工坊.app</code></li>
+            <li>终端一行准备环境：<code>brew install node python@3.11 ffmpeg</code></li>
+          </ul>
+          <div class="meta">Zaojing-Studio-macOS.tar.gz</div>
+          <a class="btn primary" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Zaojing-Studio-macOS.tar.gz">↓ 立即下载 macOS 版</a>
+        </div>
+      </div>
+
+      <div class="notice-box">
+        <p><strong>全新安装与覆盖升级：</strong>全新安装和覆盖升级使用同一个包，配置、模型渠道与本地素材独立保存在 <code>data/</code> 与 <code>exports/</code>。升级前先等当前任务完成、关闭页面并运行停止脚本，再覆盖解压即可保留原数据。</p>
+        <p><strong>杀毒软件拦截提醒：</strong>Windows Defender / 360 等杀软可能因开源自编译 <code>造境工坊.exe</code> 未购买商业签名而误报拦截，请选择「允许」或加入信任；也可直接双击 <code>启动-造境工坊.bat</code> 并在浏览器打开 <code>http://127.0.0.1:3100</code>。</p>
+        <p><strong>验收说明：</strong>已完成端到端自动化测试、画布 1:1 交互测试、离线设计/合成引擎验证与零私钥脱敏审计；云端大模型的实际生成效果取决于你本人填入的 API Key、账号额度与网络连通性。</p>
+      </div>
+    </section>
+
+    <!-- Copy to AI Installer -->
+    <section id="ai-install">
+      <div class="sec-head">
+        <h2>复制给 AI 的安装指令</h2>
+        <p>直接发给 Antigravity / Codex / Claude Code / Cursor，自动读取 <code>DEPLOY.md</code> 与 <code>manifest.json</code> 完成下载、校验与启动。</p>
+      </div>
+      <div class="ai-box">
+        <pre class="ai-code" id="ai-prompt-text">请读取 https://github.com/cyw011028/potato-studio 的 DEPLOY.md 和 manifest.json，在我的电脑上完成造境工坊的下载、SHA-256 校验、解压安装、启动与健康检查，不要覆盖我已有的 data 和 exports 目录。</pre>
+        <button class="btn primary" id="copy-ai-btn" type="button" onclick="copyAiPrompt()">复制指令</button>
+      </div>
+    </section>
+
+    <!-- Live Walkthrough Video -->
+    <section id="demo">
+      <div class="sec-head">
+        <h2>全功能实机演示录屏</h2>
+        <p>全亮面真机录制，一站浏览无限画布、零重复包装刀版、室内 12 模式、电商 13 工具与主流模型接入。</p>
+      </div>
+      <div class="demo-box">
+        <video controls playsinline muted poster="screenshots/hero-showcase.png">
+          <source src="demo/potato-studio-demo.mp4" type="video/mp4" />
+          <img src="demo/potato-studio-preview.gif" alt="造境工坊演示预览" />
         </video>
       </div>
     </section>
 
-    <section class="section" id="download">
-      <h2 class="sec-title">选择你的系统安装包</h2>
-      <p class="sec-sub">全部由纯净脱敏开源代码独立打包，内置预编译前端与 1,747 条精选提示词数据，零个人密钥、零私有账号。</p>
-      <div class="dl-grid">
-        <div class="dl-card">
-          <div class="dl-head">
-            <h3>Windows 安装包</h3>
-            <span class="dl-tag">Win 10 / 11 · x64</span>
+    <!-- Core Features -->
+    <section id="features">
+      <div class="sec-head">
+        <h2>核心功能介绍</h2>
+        <p>以下全部为本机 Chrome 全亮面实机截图，所有模块均可本地真实交互运行。</p>
+      </div>
+      <div class="feat-list">
+        <div class="feat-row">
+          <div class="feat-copy">
+            <h3>无限节点画布 · 点阵工作台</h3>
+            <p>极简纯白微点阵画布，内置 4 大启动卡、左侧「画布 / 资产 / 角色库」三栏切换与 35 个画布 MCP 智能编排工具。</p>
+            <ul>
+              <li>自由缩放、编组、撤销重做与画布自动防重叠排版</li>
+              <li>内置角色外观连戏锁，多镜保持人物造型一致</li>
+            </ul>
           </div>
-          <ul class="dl-list">
-            <li>内含原生 <code>Potato Studio.exe</code>（WebView2 桌面窗）与一键启动 / 停止 / 状态体检脚本</li>
-            <li>首次启动自动创建独立 <code>data\venv</code> 虚拟环境并安装轻量后端依赖</li>
-            <li>需要 Node.js ≥ 20、Python ≥ 3.10（推荐安装 FFmpeg）</li>
-          </ul>
-          <div class="dl-meta">Windows 10 / 11 (x64) · 9.93 MB</div>
-          <div class="dl-foot">
-            <a class="btn primary" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-Windows-x64.zip">⬇ 立即下载 Windows 版</a>
-          </div>
+          <div class="feat-img"><img src="screenshots/canvas-empty.png" alt="无限节点画布" /></div>
         </div>
 
-        <div class="dl-card">
-          <div class="dl-head">
-            <h3>macOS 通用安装包</h3>
-            <span class="dl-tag">Apple Silicon &amp; Intel</span>
+        <div class="feat-row rev">
+          <div class="feat-copy">
+            <h3>拖线建节点 · 贝塞尔曲线联动</h3>
+            <p>按住任意节点边缘 <code>(+)</code> 拖出实线曲线，松手弹出三分区节点选择器，自动生成下游节点并连线居中。</p>
+            <ul>
+              <li>支持 <code>T / G / B / M / H / S / C</code> 全键盘快捷键</li>
+              <li>内置交互式「画草图」画板与左右分屏「图像对比」</li>
+            </ul>
           </div>
-          <ul class="dl-list">
-            <li>内含原生 <code>Potato Studio.app</code>（Retina 高清图标 + Swift WKWebView 原生窗）</li>
-            <li>附带 <code>首次运行一键授权与启动.command</code>，自动解除未签名隔离并初始化虚拟环境</li>
-            <li>终端一行准备环境：<code>brew install node python@3.11 ffmpeg</code></li>
-          </ul>
-          <div class="dl-meta">Apple Silicon M1–M4 &amp; Intel · 9.67 MB</div>
-          <div class="dl-foot">
-            <a class="btn primary" href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz">⬇ 立即下载 macOS 版</a>
+          <div class="feat-img"><img src="screenshots/canvas-wire-picker.png" alt="拖线建节点" /></div>
+        </div>
+
+        <div class="feat-row">
+          <div class="feat-copy">
+            <h3>商业视觉与漫剧提示词库</h3>
+            <p>节点顶部胶囊集成一键电商图、画布坐标标记、打光/九宫格/反推图片工具，以及 22 套商业 + 漫剧提示词分类预设。</p>
           </div>
+          <div class="feat-img"><img src="screenshots/canvas-manju-prompts.png" alt="提示词预设库" /></div>
+        </div>
+
+        <div class="feat-row rev">
+          <div class="feat-copy">
+            <h3>4s–60s 视频参数与深度视频</h3>
+            <p>支持 7 种画幅比例 + 21 档时长（<code>4s–60s</code>）向上完整展开、首尾帧/首帧生视频/全能参考模式，以及一键派生「黑白深度视频」。</p>
+          </div>
+          <div class="feat-img"><img src="screenshots/canvas-video-params.png" alt="视频参数面板" /></div>
+        </div>
+
+        <div class="feat-row">
+          <div class="feat-copy">
+            <h3>参数化包装刀版台（18 分类 · 79 款零重复）</h3>
+            <p>完整覆盖纸盒、精装盒、手提袋、封套卡片、纸箱、软包装、内衬、展示架、异形盒、瓶子、罐子、杯桶碗管、胶片盒、印刷品、服装、设备与家居周边。</p>
+            <ul>
+              <li>79 款独立 3D 几何结构，白卡 / 牛皮纸即时切换</li>
+              <li>毫米级 <code>L×W×H</code> 实时重算刀线，真导出 <code>.SVG / .DXF / .PNG / .GLB</code></li>
+            </ul>
+          </div>
+          <div class="feat-img"><img src="screenshots/packaging-2d.png" alt="参数化包装刀版 2D" /></div>
+        </div>
+
+        <div class="feat-row rev">
+          <div class="feat-copy">
+            <h3>包装 3D 实时折箱预览</h3>
+            <p>支持 2D / 3D / 双屏同看，实时拉动折箱进度条、360° 自由旋转与多机位切换，直接导出高清样机图与 3D 模型。</p>
+          </div>
+          <div class="feat-img"><img src="screenshots/packaging-3d.png" alt="包装刀版 3D 预览" /></div>
+        </div>
+
+        <div class="feat-row">
+          <div class="feat-copy">
+            <h3>室内设计 12 大独立工作台</h3>
+            <p>涵盖 CAD 3D 户型白模、旧房改造、毛坯软装、白模线稿、CAD 彩平对比滑块、局部涂抹画笔、一键清场与厨卫换材。</p>
+          </div>
+          <div class="feat-img"><img src="screenshots/interior-cad.png" alt="室内设计工作台" /></div>
+        </div>
+
+        <div class="feat-row rev">
+          <div class="feat-copy">
+            <h3>电商设计 13 大专属工具</h3>
+            <p>商品主图、套图、模特上身、换景与详情页一站搞定，内置本地 <code>1200×1200</code> 高清主图拼图合成。</p>
+          </div>
+          <div class="feat-img"><img src="screenshots/ecommerce-studio.png" alt="电商设计工作台" /></div>
+        </div>
+
+        <div class="feat-row">
+          <div class="feat-copy">
+            <h3>自动漫剧工厂与 4K 生图工作台</h3>
+            <p>剧本自动拆镜、多角色外观一致、免费本机 Edge-TTS 14 音色情绪配音与 FFmpeg 自动化成片合成，支持 <code>720p / 1080p / 2K / 4K</code> 精确像素与自定义尺寸。</p>
+          </div>
+          <div class="feat-img"><img src="screenshots/pipeline-drama.png" alt="自动漫剧工厂" /></div>
+        </div>
+
+        <div class="feat-row rev">
+          <div class="feat-copy">
+            <h3>1,747 条提示词社区与多平台数据仪表盘</h3>
+            <p>内置 1,747 条分类视觉提示词资产；同步支持 9 大自媒体平台创作数据复盘、AI 全面诊断与独立 HTML 报告导出。</p>
+          </div>
+          <div class="feat-img"><img src="screenshots/prompts-hub.png" alt="提示词社区" /></div>
+        </div>
+
+        <div class="feat-row">
+          <div class="feat-copy">
+            <h3>主流大模型连接中心（自带 API Key）</h3>
+            <p>覆盖 DeepSeek、OpenAI、Claude、Gemini / Nano Banana、Grok、火山方舟、阿里云百炼、Kimi、智谱、可灵、海螺 MiniMax、Vidu、腾讯混元、FLUX、Runway、Luma、Suno、ElevenLabs 以及本机 Ollama / LM Studio / ComfyUI / vLLM / New API。</p>
+            <ul>
+              <li>填写任意 OpenAI 兼容 Base URL + API Key 一键自动探测并注入全站</li>
+              <li>零预置个人 Key，全部密钥仅保存本机目录</li>
+            </ul>
+          </div>
+          <div class="feat-img"><img src="screenshots/config-model-hub.png" alt="主流大模型连接中心" /></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="features">
-      <h2 class="sec-title">核心功能实拍</h2>
-      <p class="sec-sub">以下全部为本机 Chrome 实机截图，所有模块均可真实交互运行。</p>
-      <div class="feat-list">
-        <div class="feat-row">
-          <div class="feat-copy">
-            <h3>无限点阵画布 · 拖线即选下游节点</h3>
-            <p>按住左右 <code>(+)</code> 拖出平滑贝塞尔曲线，松手在空白处弹出蓝色虚线「选择下游节点」三段式菜单（快捷键 T/G/B/M/H/S/C）。</p>
-            <p>支持一键电商图、标记、打光/九宫格/反推、22 套商业+漫剧常用提示词、手绘「画草图」与分屏「图像对比」。</p>
-          </div>
-          <div class="feat-img"><img src="./screenshots/canvas-light.png" alt="无限点阵画布" /></div>
-        </div>
+    <!-- Features & Prerequisites -->
+    <section id="prereq">
+      <div class="sec-head">
+        <h2>功能与前提</h2>
+        <p>明确区分开箱即用的离线引擎与需要自带 API Key 的云端生成能力。</p>
+      </div>
+      <table>
+        <thead>
+          <tr><th style="width:36%;">功能</th><th>需要什么</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>无限画布编排、草图画板、角色库、1,747 提示词库</strong></td><td>包内自带环境，开箱可用</td></tr>
+          <tr><td><strong>参数化包装刀版（79 款 2D/3D + SVG/DXF/PNG/GLB）</strong></td><td>包内自带 WebGL 与 CAD 几何引擎，完全离线可用</td></tr>
+          <tr><td><strong>室内 CAD 3D 白模、2D 彩平对比、画笔局部涂抹</strong></td><td>包内自带交互引擎，离线可用；AI 实景渲染需填入生图 API Key</td></tr>
+          <tr><td><strong>电商 1200×1200 拼版、Edge-TTS 配音、FFmpeg 合成</strong></td><td>本机已安装 Python 3.10+ 与 FFmpeg（推荐）</td></tr>
+          <tr><td><strong>AI 生图 / 图生图 / 4s–60s 视频生成</strong></td><td>在「配置与连接器」填入你自己的大模型 API Key（或本机 ComfyUI / 账号池），需有效额度与可达网络</td></tr>
+          <tr><td><strong>自动化画布 / AI 剧本拆镜 / 提示词扩写</strong></td><td>填入你自己的文本模型 API Key（DeepSeek / OpenAI / Claude / Gemini 等）或本机 Ollama / LM Studio</td></tr>
+          <tr><td><strong>9 平台自媒体数据看板与发布助手</strong></td><td>需在本机登录你自己的对应平台账号（数据仅存本机）</td></tr>
+        </tbody>
+      </table>
+    </section>
 
-        <div class="feat-row">
-          <div class="feat-copy">
-            <h3>黑曜石暗色画布 · 自动化编排</h3>
-            <p>纯白与黑曜石纯黑双主题高定适配；接入 <code>DeepSeek-V4.1-Flash</code> 四档推理与 35 个画布 Agent MCP 工具，一句话自动生成完整节点工作流。</p>
-          </div>
-          <div class="feat-img"><img src="./screenshots/canvas-dark.png" alt="暗色画布" /></div>
+    <!-- Quick Install & Privacy -->
+    <section id="install">
+      <div class="sec-head">
+        <h2>手动安装、部署与数据隐私</h2>
+        <p>下载解压即用，或克隆开源源码自行二次开发。</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>解压即启动</h3>
+          <p>核对 <code>manifest.json</code> 校验值后解压到非系统盘；Windows 双击 <code>造境工坊.exe</code>，macOS 首次双击授权脚本。</p>
+          <pre># macOS 准备环境
+brew install node python@3.11 ffmpeg
+xattr -cr "造境工坊.app" && open "造境工坊.app"</pre>
         </div>
-
-        <div class="feat-row">
-          <div class="feat-copy">
-            <h3>4s–60s 视频参数与 5–20 分钟长漫剧</h3>
-            <p>7 种画幅比例 + 21 档时长（4s–60s）向上完整展开零裁切；支持 5–20 分钟长漫剧分章、多角色 Edge-TTS 配音与 FFmpeg 装配。</p>
-          </div>
-          <div class="feat-img"><img src="./screenshots/canvas-video-params.png" alt="视频参数面板" /></div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>接入你自己的大模型</h3>
+          <p>在 <code>/config</code> 点选主流厂商并粘贴你的 API Key，一键探测注入全站；也支持零费用本机模型：</p>
+          <pre>Ollama:    http://127.0.0.1:11434/v1
+LM Studio: http://127.0.0.1:1234/v1
+ComfyUI:   http://127.0.0.1:8188</pre>
         </div>
-
-        <div class="feat-row">
-          <div class="feat-copy">
-            <h3>参数化包装刀版台（2D / 3D / SVG / DXF）</h3>
-            <p>6,970 款盒型库、36 张 Three.js 离屏棚拍白卡/牛皮缩略图，实时重算 L×W×H 刀线并直接导出生产级 <code>.SVG</code> / <code>.DXF</code>。</p>
-          </div>
-          <div class="feat-img"><img src="./screenshots/packaging-3d.png" alt="包装刀版 3D" /></div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>数据和隐私承诺</h3>
+          <p>全部密钥、配置和作品保存在本机 <code>data/</code> 与 <code>exports/</code>，服务仅监听 <code>127.0.0.1</code>，无遥测、无强制联网。</p>
+          <pre># 开发者源码部署
+git clone https://github.com/cyw011028/potato-studio.git 造境工坊
+cd 造境工坊 && npm install && npm --prefix apps/web run build</pre>
         </div>
-
-        <div class="feat-row">
-          <div class="feat-copy">
-            <h3>室内建筑设计（12 大独立模式）</h3>
-            <p>内置 <code>CAD 3D</code> 户型白模、<code>CAD 彩平</code> 8 套实时换色滑杆、HTML5 真实画笔局部涂抹与厨卫换材，12 套模式各配独立界面。</p>
-          </div>
-          <div class="feat-img"><img src="./screenshots/interior-cad3d.png" alt="室内设计 CAD 3D" /></div>
-        </div>
-
-        <div class="feat-row">
-          <div class="feat-copy">
-            <h3>万能模型连接中心（46 正版官方 Logo）</h3>
-            <p>填写任意 OpenAI 兼容 <code>Base URL + API Key</code> 一键自动探测并分类注入全站工作流，全部密钥仅保存本地。</p>
-          </div>
-          <div class="feat-img"><img src="./screenshots/config-model-hub.png" alt="模型连接中心" /></div>
-        </div>
+      </div>
+      <div style="margin-top:20px; text-align:center;">
+        <a class="btn" href="guide.html">查看详细安装、10 端口清单与常见问题排查 →</a>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap">
-      Potato Studio · MIT License · <a href="https://github.com/cyw011028/potato-studio">GitHub</a> · <a href="https://github.com/cyw011028/potato-studio/releases/latest">Releases</a>
+  <footer>
+    <div class="wrap foot-in">
+      <span>造境工坊 (Zaojing Studio) · 作者：hhy928905-stack (hhy928905@gmail.com) · MIT License</span>
+      <span>
+        <a href="guide.html">完整文档</a> ·
+        <a href="https://github.com/cyw011028/potato-studio/blob/main/DEPLOY.md">DEPLOY.md</a> ·
+        <a href="https://github.com/cyw011028/potato-studio/blob/main/THIRD-PARTY-NOTICES.md">第三方许可</a> ·
+        <a href="https://github.com/cyw011028/potato-studio">GitHub</a>
+      </span>
     </div>
   </footer>
+
+  <script>
+    function copyAiPrompt() {
+      var el = document.getElementById('ai-prompt-text');
+      var btn = document.getElementById('copy-ai-btn');
+      if (!el || !navigator.clipboard) return;
+      navigator.clipboard.writeText(el.textContent.trim()).then(function () {
+        btn.textContent = '已复制 ✓';
+        setTimeout(function () { btn.textContent = '复制指令'; }, 1800);
+      });
+    }
+  </script>
 </body>
 </html>

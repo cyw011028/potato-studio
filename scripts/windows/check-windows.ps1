@@ -11,7 +11,7 @@ $services = @(
   @{ Port=28613; Name='Edge-TTS Voice' }
 )
 $up = 0
-Write-Host '=== Potato Studio (Windows) Service Health ==='
+Write-Host '=== 造境工坊 (Windows) Service Health ==='
 foreach ($s in $services) {
   $ok = $null -ne (Get-NetTCPConnection -LocalPort $s.Port -State Listen -ErrorAction SilentlyContinue)
   if ($ok) {

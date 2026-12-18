@@ -878,14 +878,17 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // 统一按列排布画布坐标（左到右 DAG：text -> image -> video -> audio）
+    // 统一按列排布画布坐标（左到右 DAG：text -> image -> video -> audio，绝不与已有节点重叠）
     const colOrder = { text: 0, image: 1, video: 2, audio: 3 };
-    const colCounts = { 0: 0, 1: 0, 2: 0, 3: 0 };
-    const yBase = existingCount > 0 ? Math.min(600, Math.floor(existingCount / 3) * 340 + 80) : 80;
+    const colYCursor = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    const yBase = existingCount > 0 ? Math.max(80, Math.ceil(existingCount / 3) * 380 + 120) : 80;
     const normNodes = parsed.nodes.slice(0, 8).map((n, i) => {
       const t = ['text', 'image', 'video', 'audio'].includes(n.type) ? n.type : 'image';
       const col = colOrder[t];
-      const row = colCounts[col]++;
+      const w = t === 'text' ? 280 : t === 'audio' ? 270 : 280;
+      const h = t === 'text' ? 200 : t === 'audio' ? 160 : 240;
+      const y = yBase + colYCursor[col];
+      colYCursor[col] += h + 64;
       return {
         key: String(n.key || `n${i + 1}`),
         type: t,
@@ -894,10 +897,10 @@ const server = http.createServer(async (req, res) => {
         ratio: String(n.ratio || ratio),
         seconds: Number(n.seconds || seconds),
         voice: String(n.voice || 'zh-CN-XiaoyiNeural'),
-        x: 70 + col * 330,
-        y: yBase + row * 280,
-        w: t === 'text' ? 280 : t === 'audio' ? 270 : 280,
-        h: t === 'text' ? 200 : t === 'audio' ? 160 : 240,
+        x: 70 + col * 340,
+        y,
+        w,
+        h,
       };
     });
     const validKeys = new Set(normNodes.map((n) => n.key));
@@ -1943,14 +1946,17 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // 统一按列排布画布坐标（左到右 DAG：text -> image -> video -> audio）
+    // 统一按列排布画布坐标（左到右 DAG：text -> image -> video -> audio，绝不与已有节点重叠）
     const colOrder = { text: 0, image: 1, video: 2, audio: 3 };
-    const colCounts = { 0: 0, 1: 0, 2: 0, 3: 0 };
-    const yBase = existingCount > 0 ? Math.min(600, Math.floor(existingCount / 3) * 340 + 80) : 80;
+    const colYCursor = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    const yBase = existingCount > 0 ? Math.max(80, Math.ceil(existingCount / 3) * 380 + 120) : 80;
     const normNodes = parsed.nodes.slice(0, 8).map((n, i) => {
       const t = ['text', 'image', 'video', 'audio'].includes(n.type) ? n.type : 'image';
       const col = colOrder[t];
-      const row = colCounts[col]++;
+      const w = t === 'text' ? 280 : t === 'audio' ? 270 : 280;
+      const h = t === 'text' ? 200 : t === 'audio' ? 160 : 240;
+      const y = yBase + colYCursor[col];
+      colYCursor[col] += h + 64;
       return {
         key: String(n.key || `n${i + 1}`),
         type: t,
@@ -1959,10 +1965,10 @@ const server = http.createServer(async (req, res) => {
         ratio: String(n.ratio || ratio),
         seconds: Number(n.seconds || seconds),
         voice: String(n.voice || 'zh-CN-XiaoyiNeural'),
-        x: 70 + col * 330,
-        y: yBase + row * 280,
-        w: t === 'text' ? 280 : t === 'audio' ? 270 : 280,
-        h: t === 'text' ? 200 : t === 'audio' ? 160 : 240,
+        x: 70 + col * 340,
+        y,
+        w,
+        h,
       };
     });
     const validKeys = new Set(normNodes.map((n) => n.key));

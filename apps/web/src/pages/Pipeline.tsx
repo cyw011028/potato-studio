@@ -75,7 +75,7 @@ export default function Pipeline() {
   const generateLongformDramaScript = async (secOverride?: number) => {
     const dur = secOverride ?? targetTotalSec;
     setLongPlanBusy(true);
-    setMsg(`正在用 DeepSeek-V4.1-Flash 按「${formatDurationLabel(dur)}」工业规格自动拆分漫剧章节与对白…`);
+    setMsg(`正在用 DeepSeek 按「${formatDurationLabel(dur)}」工业规格自动拆分漫剧章节与对白…`);
     try {
       const topic = script.trim().split('\n')[0]?.slice(0, 60) || '都市职场反套路逆袭漫剧';
       const r = await fetch('/api/potato/video/longform-plan', {
@@ -87,7 +87,7 @@ export default function Pipeline() {
           clipSeconds: seconds,
           ratio: aspectRatio,
           resolution,
-          engine: 'deepseek-v4.1-flash',
+          engine: 'deepseek-chat',
           reasoningEffort: 'high',
         }),
       }).then((x) => x.json());

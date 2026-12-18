@@ -70,7 +70,7 @@ export default function SettingsModal({ open, onClose, initialTab = '渠道' }: 
   const [connectors, setConnectors] = useState({
     comfyui: { url: 'http://127.0.0.1:8188', apiKey: '', workflow: 'default', enabled: true },
     tela: { baseUrl: 'https://api.tela.ai/v1', apiKey: '', model: 'tela-video', capability: 'video', enabled: true },
-    gemini: { baseUrl: 'https://generativelanguage.googleapis.com', apiKey: '', model: 'gemini-2.5-flash-image', profileDir: './data/profiles/gemini-chrome', enabled: true },
+    gemini: { baseUrl: 'https://generativelanguage.googleapis.com', apiKey: '', model: 'gemini-2.5-flash-image', profileDir: './data/gemini-chrome-profile', enabled: true },
     antigravity: { baseUrl: 'http://127.0.0.1:8045/v1', apiKey: '', model: 'gemini-2.5-pro', mcpToolsUrl: 'http://127.0.0.1:3100/agent-api/api/tools?token=potato-agent-local-token', enabled: true },
   });
   const [geminiProfileExists, setGeminiProfileExists] = useState(false);
@@ -151,7 +151,7 @@ export default function SettingsModal({ open, onClose, initialTab = '渠道' }: 
       } catch { return 0; }
     };
     return [
-      { title: 'Potato 画布 主数据', key: 'infinite-canvas:canvas_store', count: `${canvas.projects.length} 个画布`, bytes: sizeOf('infinite-canvas:canvas_store') },
+      { title: '造境工坊 · 画布主数据', key: 'infinite-canvas:canvas_store', count: `${canvas.projects.length} 个画布`, bytes: sizeOf('infinite-canvas:canvas_store') },
       { title: 'AI 渠道与偏好缓存', key: 'infinite-canvas:ai_config_store', count: `${ai.channels.length} 个渠道`, bytes: sizeOf('infinite-canvas:ai_config_store') },
       { title: '素材资产库', key: 'infinite-canvas:asset_store', count: `${assets.assets.length} 条`, bytes: sizeOf('infinite-canvas:asset_store') },
       { title: '生图记录', key: 'image_generation_logs', count: `${countArr('image_generation_logs')} 条`, bytes: sizeOf('image_generation_logs') },
@@ -242,7 +242,7 @@ export default function SettingsModal({ open, onClose, initialTab = '渠道' }: 
   const exportConfigJson = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      brand: 'Potato Studio',
+      brand: '造境工坊',
       aiConfig: {
         channels: ai.channels,
         imageModel: ai.imageModel,
@@ -955,7 +955,7 @@ export default function SettingsModal({ open, onClose, initialTab = '渠道' }: 
               <div className="pm-box">
                 <div className="pm-ch-name">画布备份 · 仅保存在本机</div>
                 <div className="pm-muted" style={{ margin: '4px 0 10px' }}>
-                  备份保存在本机 ./data/backups，包含全部画布节点、连线与资产清单。
+                  备份保存在本机 ./data/backups 目录，包含全部画布节点、连线与资产清单。
                 </div>
                 <div className="pm-act-row" style={{ marginBottom: 10 }}>
                   <button className="pm-btn" onClick={createBackupNow}>立即备份</button>
@@ -978,7 +978,7 @@ export default function SettingsModal({ open, onClose, initialTab = '渠道' }: 
                 <div className="pm-sec-head" style={{ marginBottom: 10 }}>
                   <div>
                     <div className="pm-ch-name">▤ IndexedDB / 本地存储使用情况</div>
-                    <div className="pm-muted">查看 Potato Studio 在浏览器中保存的数据量，并按对象仓库统计内容体积。</div>
+                    <div className="pm-muted">查看 造境工坊 在浏览器中保存的数据量，并按对象仓库统计内容体积。</div>
                   </div>
                   <button className="pm-btn sm" onClick={refreshStorage}>↻ 刷新统计</button>
                 </div>

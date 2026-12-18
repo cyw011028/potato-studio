@@ -92,7 +92,7 @@ const NAV_MANAGE: NavEntry[] = [
 ];
 
 const ROUTE_TITLES: Record<string, [string, string]> = {
-  '/': ['Potato Studio · 创作对话台', 'Potato Studio · Creative Chat'],
+  '/': ['造境工坊 · 创作对话台', 'Zaojing Studio · Creative Chat'],
   '/canvas': ['无限画布', 'Infinite Canvas'],
   '/ecommerce': ['智能电商设计工作台', 'E-Commerce Design Studio'],
   '/packaging': ['参数化包装刀版台（2D/3D）', 'Parametric Packaging Studio (2D/3D)'],
@@ -162,9 +162,9 @@ function Shell() {
     <div className="studio-shell">
       <aside className={`studio-sidebar ${collapsed ? 'collapsed' : ''}`}>
         <div className="sb-head">
-          <Link to="/" className="sb-brand" title="Potato Studio">
+          <Link to="/" className="sb-brand" title="造境工坊">
             <PotatoLogo size={24} />
-            {!collapsed && <span>Potato Studio</span>}
+            {!collapsed && <span>{isEn ? 'Zaojing Studio' : '造境工坊'}</span>}
           </Link>
           <button
             className="sb-icon-btn"
@@ -225,7 +225,7 @@ function Shell() {
                 <span style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{isEn ? 'Usage' : '模型用量'}</span>
                 <span className="mono muted" style={{ whiteSpace: 'nowrap', fontSize: 11.5 }}>{isEn ? `${usageMini.today}/${usageMini.total}` : `今日 ${usageMini.today} · ${usageMini.total}`}</span>
               </Link>
-              <Link to="/config" className="sb-status-mini" title="Muse · ComfyUI · Tela · Gemini · DeepSeek · ChatGPT · 反重力">
+              <Link to="/config" className="sb-status-mini" title="DeepSeek · OpenAI · Claude · Gemini · 即梦 · 可灵 · ComfyUI · Ollama">
                 <span className="row" style={{ gap: 7, flexWrap: 'nowrap' }}>
                   <i className={`dot ${svcSummary.ok > 0 ? 'ok' : 'err'}`} />
                   <span style={{ fontWeight: 500 }}>{isEn ? 'Local Engines' : '本地引擎'}</span>
@@ -278,14 +278,14 @@ function Shell() {
         {!inPackaging && (
         <header className="studio-topbar">
           <div className="crumb">
-            <span>{(ROUTE_TITLES[loc.pathname] ? ROUTE_TITLES[loc.pathname][isEn ? 1 : 0] : 'Potato Studio')}</span>
+            <span>{(ROUTE_TITLES[loc.pathname] ? ROUTE_TITLES[loc.pathname][isEn ? 1 : 0] : (isEn ? 'Zaojing Studio' : '造境工坊'))}</span>
           </div>
           <div className="tools">
             <button className="pill" onClick={() => setWishOpen((v) => !v)} title={isEn ? 'Open Wish Pool (Claude / Codex Canvas Assistant)' : '打开全局许愿池（Claude / Codex 画布助手）'}>
               <NavIcon name="wish" size={14} />
               <span>{isEn ? 'Wish Pool' : '许愿池'}</span>
             </button>
-            <button className="pill" onClick={() => setSettingsOpen(true)} title={isEn ? 'Preferences & Local Connectors' : '配置与用户偏好（ComfyUI / Tela / Gemini / Antigravity）'}>
+            <button className="pill" onClick={() => setSettingsOpen(true)} title={isEn ? 'Preferences & Local Connectors' : '配置与用户偏好（主流模型 / ComfyUI / Ollama / Antigravity）'}>
               <NavIcon name="config" size={14} />
               <span>{isEn ? 'Config' : '配置'}</span>
             </button>

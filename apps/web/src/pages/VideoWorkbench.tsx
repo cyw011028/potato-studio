@@ -111,12 +111,12 @@ export default function VideoWorkbench() {
   const buildLongformPlan = async () => {
     const topic = prompt.trim() || '高端科技新品与都市叙事长视频';
     setLongBusy(true);
-    setNote(`正在用 DeepSeek-V4.1-Flash 规划「${formatDurationLabel(seconds)}」长视频章节与分镜…`);
+    setNote(`正在用 DeepSeek 规划「${formatDurationLabel(seconds)}」长视频章节与分镜…`);
     try {
       const r = await fetch('/api/potato/video/longform-plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, totalSeconds: Math.max(60, seconds), clipSeconds: 10, ratio, resolution, engine: 'deepseek-v4.1-flash', reasoningEffort: 'max' }),
+        body: JSON.stringify({ topic, totalSeconds: Math.max(60, seconds), clipSeconds: 10, ratio, resolution, engine: 'deepseek-chat', reasoningEffort: 'max' }),
       }).then((x) => x.json());
       if (!r?.ok) throw new Error(r?.error || '长视频规划失败');
       setLongPlan(r);
@@ -178,7 +178,7 @@ export default function VideoWorkbench() {
   const subjInputRef = useRef<HTMLInputElement>(null);
 
   const previewAvatarTts = async () => {
-    const txt = prompt.trim() || '欢迎来到 Potato Studio 演播室，这款琥珀修护精华液质地轻盈、三秒吸收、光感透亮！';
+    const txt = prompt.trim() || '欢迎来到 造境工坊 演播室，这款琥珀修护精华液质地轻盈、三秒吸收、光感透亮！';
     setTtsBusy(true);
     setNote('正在用本机 Edge-TTS 合成情绪口播试听音频…');
     try {
@@ -655,7 +655,7 @@ export default function VideoWorkbench() {
                 <span className="tag ok num">约 {Math.ceil(seconds / 10)} 镜</span>
               </div>
               <div className="small muted">
-                单次 AI 模型片段为 5–15 秒；5 / 10 / 15 / 20 分钟长视频自动采用「DeepSeek-V4.1-Flash 多章拆镜 → 批量出片 → FFmpeg 无缝装配」。
+                单次 AI 模型片段为 5–15 秒；5 / 10 / 15 / 20 分钟长视频自动采用「大模型多章拆镜 → 批量出片 → FFmpeg 无缝装配」。
               </div>
               <div className="row" style={{ gap: 6 }}>
                 <button type="button" className="btn primary" disabled={longBusy} onClick={buildLongformPlan} style={{ flex: 1, fontSize: 12 }}>

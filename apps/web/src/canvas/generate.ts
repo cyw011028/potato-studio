@@ -63,12 +63,34 @@ export function collectRefs(project: CanvasProject, nodeId: string, kind: 'defau
 const refUrl = (n: CanvasNode) => (n.assetId ? n.assetId : (n.metadata?.url as string) || '');
 const dataUrlToBlob = async (u: string) => (await fetch(u)).blob();
 
-function normalizeMediaUrl(u: string, basePrefix = POOL_URL): string {
-  if (/^https?:\/\/(127\.0\.0\.1|localhost):18611\//i.test(u)) {
-    return u.replace(/^https?:\/\/(127\.0\.0\.1|localhost):18611/i, PROTOCOL_URL);
+export function isValidMediaUrl(u: unknown): boolean {
+  if (typeof u !== 'string') return false;
+  const s = u.trim();
+  if (!s) return false;
+  if (/^data:[^;]+;base64,\s*$/i.test(s)) return false;
+  if (s.startsWith('data:')) {
+    const comma = s.indexOf(',');
+    if (comma < 0 || s.length - comma - 1 < 48) return false;
   }
-  if (/^https?:\/\/(127\.0\.0\.1|localhost):18610\//i.test(u)) {
-    return u.replace(/^https?:\/\/(127\.0\.0\.1|localhost):18610/i, POOL_URL);
+  return /^(https?:\/\/|\/|data:|blob:)/i.test(s);
+}
+
+function extractApiError(payload: any, fallback: string): string {
+  const msg =
+    payload?.detail?.error?.message ||
+    payload?.error?.message ||
+    (typeof payload?.detail === 'string' ? payload.detail : '') ||
+    (typeof payload?.error === 'string' ? payload.error : '') ||
+    payload?.message;
+  return msg ? String(msg) : fallback;
+}
+
+function normalizeMediaUrl(u: string, basePrefix = POOL_URL): string {
+  if (/^https?:\/\/(127\.0\.0\.1|localhost):(18611|28611)\//i.test(u)) {
+    return u.replace(/^https?:\/\/(127\.0\.0\.1|localhost):(18611|28611)/i, PROTOCOL_URL);
+  }
+  if (/^https?:\/\/(127\.0\.0\.1|localhost):(18610|28610)\//i.test(u)) {
+    return u.replace(/^https?:\/\/(127\.0\.0\.1|localhost):(18610|28610)/i, POOL_URL);
   }
   if (u.startsWith('/v1/')) {
     return `${basePrefix.replace(/\/$/, '')}${u}`;
@@ -81,14 +103,22 @@ function extractPoolUrls(st: any, basePrefix = POOL_URL): string[] {
   const walk = (x: any) => {
     if (!x) return;
     if (typeof x === 'string') {
-      if (/^(https?:\/\/|\/pool-api\/|\/protocol-api\/|\/v1\/media\/|\/v1\/videos\/|data:)/i.test(x)) out.push(normalizeMediaUrl(x, basePrefix));
+      if (/^(https?:\/\/|\/pool-api\/|\/protocol-api\/|\/v1\/media\/|\/v1\/videos\/|data:)/i.test(x)) {
+        const norm = normalizeMediaUrl(x, basePrefix);
+        if (isValidMediaUrl(norm)) out.push(norm);
+      }
       return;
     }
     if (Array.isArray(x)) { x.forEach(walk); return; }
     if (typeof x === 'object') {
-      if (typeof x.b64_json === 'string') out.push(`data:image/png;base64,${x.b64_json}`);
+      if (typeof x.b64_json === 'string' && x.b64_json.trim().length >= 48) {
+        out.push(`data:image/png;base64,${x.b64_json.trim()}`);
+      }
       for (const k of ['url', 'video_url', 'image_url', 'download_url', 'src']) {
-        if (typeof x[k] === 'string' && x[k]) out.push(normalizeMediaUrl(x[k], basePrefix));
+        if (typeof x[k] === 'string' && x[k]) {
+          const norm = normalizeMediaUrl(x[k], basePrefix);
+          if (isValidMediaUrl(norm)) out.push(norm);
+        }
       }
       for (const k of ['outputs', 'data', 'result', 'videos', 'images', 'items']) {
         if (x[k]) walk(x[k]);
@@ -148,8 +178,8 @@ async function callPoolImage(cfg: GenerationConfig, model: string, refs: string[
   }
   const directUrls = extractPoolUrls(created, channel.baseUrl);
   if (directUrls.length) return directUrls;
-  const id = created.id || created.task_id;
-  if (!id) throw new Error(`池未返回任务 id: ${JSON.stringify(created).slice(0, 200)}`);
+  const id = created?.id || created?.task_id;
+  if (!id) throw new Error(extractApiError(created, `生图服务未返回有效图片或任务 ID`));
   const t0 = Date.now();
   for (;;) {
     await new Promise((r) => setTimeout(r, POLL_MS));
@@ -169,15 +199,21 @@ async function callOpenAIImage(cfg: GenerationConfig, model: string, refs: strin
   const base = channel.baseUrl.replace(/\/$/, '');
   const headers: Record<string, string> = { Authorization: `Bearer ${channel.apiKey}` };
   if (!refs.length) {
-    const d = await fetch(`${base}/images/generations`, {
+    const resp = await fetch(`${base}/images/generations`, {
       method: 'POST',
       headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model, prompt: cfg.prompt, n: cfg.count || 1, size: cfg.size || '1024x1024',
         quality: cfg.quality || 'high', response_format: 'b64_json',
       }),
-    }).then((r) => r.json());
-    return (d.data || []).map((x: any) => (x.b64_json ? `data:image/png;base64,${x.b64_json}` : x.url)).filter(Boolean);
+    });
+    const d = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(extractApiError(d, `生图接口返回 HTTP ${resp.status}`));
+    const urls = (d.data || [])
+      .map((x: any) => (x.b64_json && x.b64_json.length >= 48 ? `data:image/png;base64,${x.b64_json}` : x.url))
+      .filter(isValidMediaUrl);
+    if (!urls.length) throw new Error(extractApiError(d, '生图接口未返回有效图片'));
+    return urls;
   }
   const form = new FormData();
   form.set('model', model);
@@ -245,8 +281,8 @@ export async function generateVideo(cfg: GenerationConfig, frames: { first?: str
         first_frame: frames.first, last_frame: frames.last, images: frames.refs,
       }),
     }).then((r) => r.json());
-    const id = created.id || created.task_id;
-    if (!id) throw new Error(`池未返回视频任务 id: ${JSON.stringify(created).slice(0, 200)}`);
+    const id = created?.id || created?.task_id;
+    if (!id) throw new Error(extractApiError(created, `视频服务未返回有效任务 ID`));
     const t0 = Date.now();
     for (;;) {
       await new Promise((r) => setTimeout(r, 2500));

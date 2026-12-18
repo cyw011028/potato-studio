@@ -25,7 +25,7 @@ export default function PotatoLogo({
         display: 'block',
         borderRadius: rounded ? '50%' : 12,
       }}
-      aria-label="Potato Studio"
+      aria-label="造境工坊"
     >
       <circle cx="32" cy="32" r="30.8" fill="#FFFFFF" />
       <path

@@ -97,7 +97,7 @@ function Start-Svc($Name, $Port, $Exe, $ArgsList, $EnvMap) {
   $null = [System.Threading.Tasks.Task]::Run([Action]{ try { $t = $p.StandardError.ReadToEnd(); if ($t) { Set-Content -Path $errPath -Value $t -Encoding UTF8 } } catch {} })
 }
 
-Write-Host "[1/3] Starting Potato Studio local 10-service cluster (logs: $LogDir)"
+Write-Host "[1/3] Starting Zaojing Studio local 10-service cluster (logs: $LogDir)"
 Start-Svc 'license'   27373 $NodeExe @('services\license\index.mjs') @{ MC_LICENSE_CLIENT_PORT='27373'; MC_LICENSE_DIR="$DataDir\license" }
 Start-Svc 'agent'     27371 $NodeExe @('services\agent\index.mjs')   @{ PORT='27371'; CANVAS_AGENT_TOKEN='potato-agent-local-token'; CANVAS_STATE_DIR="$DataDir\agent-state" }
 Start-Svc 'merge'     27372 $NodeExe @('services\merge\index.mjs')   @{ MERGE_PORT='27372'; POTATO_FFMPEG_BIN=$FfmpegBin }
@@ -109,7 +109,7 @@ Start-Svc 'tts'       28613 $PyExe   @('services\tts\index.py')      @{ MC_TTS_P
 Start-Svc 'pipeline'  27380 $NodeExe @('services\pipeline\index.mjs') @{ PIPELINE_PORT='27380'; PIPELINE_DATA="$DataDir\pipeline"; SKILLS_DIR="$DataDir\skills"; POOL_URL='http://127.0.0.1:28610'; MUSE2API_KEY='potato-pool-local-key'; TTS_URL='http://127.0.0.1:28613'; MERGE_URL='http://127.0.0.1:27372'; PUBLISHER_URL='http://127.0.0.1:28612'; MC_PUBLISHER_KEY='potato-pub-local-key' }
 Start-Svc 'web'       3100  $NodeExe @('services\web\index.mjs')     @{ PORT='3100'; POTATO_EXPORTS_DIR=$ExportsDir; POTATO_FFMPEG_BIN=$FfmpegBin; AGENT_PORT='27371'; MERGE_PORT='27372'; MC_LICENSE_CLIENT_PORT='27373'; PIPELINE_PORT='27380'; PROMPTS_PORT='27381'; POOL_PORT='28610'; MC_PROTOCOL_PORT='28611'; PUBLISHER_PORT='28612'; MC_TTS_PORT='28613' }
 
-Write-Host '[2/3] Waiting for Potato Studio gateway http://127.0.0.1:3100 ...'
+Write-Host '[2/3] Waiting for Zaojing Studio gateway http://127.0.0.1:3100 ...'
 for ($i = 0; $i -lt 45; $i++) {
   try {
     $r = Invoke-WebRequest -Uri 'http://127.0.0.1:3100/health' -TimeoutSec 2 -UseBasicParsing
@@ -118,9 +118,9 @@ for ($i = 0; $i -lt 45; $i++) {
   Start-Sleep -Seconds 1
 }
 
-Write-Host '[3/3] Potato Studio is ready: http://127.0.0.1:3100' -ForegroundColor Green
+Write-Host '[3/3] 造境工坊 (Zaojing Studio) is ready: http://127.0.0.1:3100' -ForegroundColor Green
 if (-not $NoBrowser) {
-  $NativeExe = Join-Path $Root 'Potato Studio.exe'
+  $NativeExe = Join-Path $Root '造境工坊.exe'
   if (Test-Path $NativeExe) {
     Start-Process $NativeExe -ArgumentList @('http://127.0.0.1:3100')
   } else {
