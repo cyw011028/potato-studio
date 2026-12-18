@@ -1,0 +1,33 @@
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+.vite/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+
+# Local Runtime Data, Accounts, Keys & Media Outputs (NEVER COMMIT)
+data/
+logs/
+exports/
+runtime/
+profiles/
+*.sqlite
+*.sqlite3
+*.db
+*.cookie
+*.cookies
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Packaging & OS Junk
+*.app/
+*.tar.gz
+*.zip
+*.exe
+*.dll
+.DS_Store
+Thumbs.db

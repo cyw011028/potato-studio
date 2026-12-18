@@ -1,0 +1,30 @@
+{
+  "name": "musecanvas-rebuilt",
+  "private": true,
+  "version": "0.23.7-compat",
+  "description": "按逆向契约重建的 AI 画布工作台（前端 + 8 个本机服务）",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:web": "npm --workspace apps/web run dev",
+    "build:web": "npm --workspace apps/web run build",
+    "start:web": "node services/web/index.mjs",
+    "start:agent": "node services/agent/index.mjs",
+    "start:merge": "node services/merge/index.mjs",
+    "start:license": "node services/license/index.mjs",
+    "start:pool": "python services/pool/index.py",
+    "start:protocol": "python services/protocol/index.py",
+    "start:publisher": "python services/publisher/index.py",
+    "start:tts": "python services/tts/index.py",
+    "start:prompts": "node services/prompts/index.mjs",
+    "start:pipeline": "node services/pipeline/index.mjs",
+    "canvas:gen": "node tools/canvas-generate.mjs",
+    "prompts:import": "node tools/prompt-import.mjs --assets ./apps/web/assets --out ./prompts",
+    "check": "node --check services/web/index.mjs && node --check services/agent/index.mjs && node --check services/merge/index.mjs && node --check services/license/index.mjs"
+  },
+  "requirements": {
+    "node": ">=18",
+    "python": ">=3.10",
+    "pythonPackages": ["fastapi", "uvicorn", "pydantic", "python-multipart"],
+    "optional": ["playwright", "faster-whisper", "edge-tts", "espeak-ng/piper", "ffmpeg"]
+  }
+}
