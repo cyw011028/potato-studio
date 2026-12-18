@@ -14,9 +14,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip"><strong>Download for Windows</strong></a>
+  <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-Windows-x64.zip"><strong>Download for Windows</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz"><strong>Download for macOS</strong></a>
+  <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz"><strong>Download for macOS</strong></a>
   &nbsp;·&nbsp;
   <a href="https://cyw011028.github.io/potato-studio/guide.html"><strong>Explore Docs →</strong></a>
 </p>
@@ -49,8 +49,8 @@
 
 | Platform | Target System / Arch | Direct Download | Included Desktop App & Launchers | Size |
 | :--- | :--- | :--- | :--- | :---: |
-| **Windows Installer** | Windows 10 / 11 (x64) | [**Potato-Studio-Windows-x64.zip**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip) | Native `Potato Studio.exe` (WebView2) + Start/Stop/Health `.bat` + Prebuilt Frontend | `9.93 MB` |
-| **macOS Installer** | macOS 12+ (Apple Silicon M1–M4 & Intel) | [**Potato-Studio-macOS-Universal.tar.gz**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz) | Native `Potato Studio.app` (Retina ICNS + Swift WKWebView) + First-Run Command | `9.67 MB` |
+| **Windows Installer** | Windows 10 / 11 (x64) | [**Potato Studio-Windows-x64**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-Windows-x64.zip) | Native `Potato Studio.exe` (WebView2) + Start/Stop/Health `.bat` + Prebuilt Frontend | `9.93 MB` |
+| **macOS Installer** | macOS 12+ (Apple Silicon M1–M4 & Intel) | [**Potato Studio-macOS**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz) | Native `Potato Studio.app` (Retina ICNS + Swift WKWebView) + First-Run Command | `9.67 MB` |
 
 ---
 

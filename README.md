@@ -14,9 +14,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip"><strong>下载 Windows 安装包</strong></a>
+  <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-Windows-x64.zip"><strong>下载 Windows 安装包</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz"><strong>下载 macOS 安装包</strong></a>
+  <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz"><strong>下载 macOS 安装包</strong></a>
   &nbsp;·&nbsp;
   <a href="https://cyw011028.github.io/potato-studio/guide.html"><strong>探索文档 →</strong></a>
 </p>
@@ -49,8 +49,8 @@
 
 | 平台 | 适用系统 / 架构 | 安装包直链（GitHub Releases） | 内含桌面程序与启动方式 | 大小 |
 | :--- | :--- | :--- | :--- | :---: |
-| **Windows 安装包** | Windows 10 / 11 (64 位 x64) | [**Potato-Studio-Windows-x64.zip**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip) | 原生 `Potato Studio.exe`（WebView2）+ `启动/停止/检查.bat` + 预编译前端 | `9.93 MB` |
-| **macOS 安装包** | macOS 12+（Apple Silicon M1–M4 & Intel 通用） | [**Potato-Studio-macOS-Universal.tar.gz**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz) | 原生 `Potato Studio.app`（Retina 图标 + Swift WKWebView）+ 首次一键授权脚本 | `9.67 MB` |
+| **Windows 安装包** | Windows 10 / 11 (64 位 x64) | [**Potato Studio-Windows-x64**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-Windows-x64.zip) | 原生 `Potato Studio.exe`（WebView2）+ `启动/停止/检查.bat` + 预编译前端 | `9.93 MB` |
+| **macOS 安装包** | macOS 12+（Apple Silicon M1–M4 & Intel 通用） | [**Potato Studio-macOS**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz) | 原生 `Potato Studio.app`（Retina 图标 + Swift WKWebView）+ 首次一键授权脚本 | `9.67 MB` |
 
 ---
 
@@ -207,8 +207,8 @@
 
 ### 方式一：直接下载双端安装包（推荐）
 
-- **Windows 10 / 11 (x64)**：下载 [**Potato-Studio-Windows-x64.zip**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-Windows-x64.zip) → 解压后双击 **`Potato Studio.exe`**（或 `启动-Potato Studio.bat`），停止双击 `停止-Potato Studio.bat`。
-- **macOS (Apple Silicon & Intel)**：先运行 `brew install node python@3.11 ffmpeg` → 下载 [**Potato-Studio-macOS-Universal.tar.gz**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-v1.9.2-macOS-Universal.tar.gz) → 解压后首次双击 **`首次运行一键授权与启动.command`**，之后直接双击 **`Potato Studio.app`**。
+- **Windows 10 / 11 (x64)**：下载 [**Potato Studio-Windows-x64**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-Windows-x64.zip) → 解压后双击 **`Potato Studio.exe`**（或 `启动-Potato Studio.bat`），停止双击 `停止-Potato Studio.bat`。
+- **macOS (Apple Silicon & Intel)**：先运行 `brew install node python@3.11 ffmpeg` → 下载 [**Potato Studio-macOS**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz) → 解压后首次双击 **`首次运行一键授权与启动.command`**，之后直接双击 **`Potato Studio.app`**。
 
 ### 方式二：从源码运行
 
