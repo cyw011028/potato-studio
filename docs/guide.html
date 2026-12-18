@@ -103,8 +103,11 @@
 
   <div class="layout">
     <aside class="side">
-      <div class="side-grp" style="margin-top:2px;">入门与安全</div>
-      <a href="#install">Windows / macOS 安装</a>
+      <div class="side-grp" style="margin-top:2px;">安装、部署与上手</div>
+      <a href="#install">怎么安装 (Win / Mac / 源码)</a>
+      <a href="#deploy">怎么部署 (本机 / 局域网 / 端口)</a>
+      <a href="#quickstart">怎么使用 (5 分钟上手)</a>
+      <a href="#faq">常见问题排查 (FAQ)</a>
       <a href="#models">万能模型连接 (BYOK)</a>
       <a href="#security">隐私与本地安全架构</a>
       <div class="side-grp">核心创作板块</div>
@@ -132,8 +135,40 @@
           <a class="btn ghost" href="https://github.com/cyw011028/potato-studio">GitHub 源码</a>
         </div>
         <ul>
-          <li><strong>Windows 10 / 11 (x64)</strong>：解压后双击 <code>Potato Studio.exe</code> 或 <code>启动-Potato Studio.bat</code>；首次运行自动在 <code>data\venv</code> 创建独立 Python 环境并打开桌面窗（<code>http://127.0.0.1:3100</code>）。</li>
-          <li><strong>macOS (Apple Silicon M1–M4 &amp; Intel)</strong>：先运行 <code>brew install node python@3.11 ffmpeg</code>，解压后首次双击 <code>首次运行一键授权与启动.command</code> 解除隔离并启动原生 <code>Potato Studio.app</code>。</li>
+          <li><strong>Windows 10 / 11 (x64)</strong>：解压到非系统盘目录（如 <code>D:\Potato Studio</code>），双击 <code>Potato Studio.exe</code> 或 <code>启动-Potato Studio.bat</code>；首次运行自动在 <code>data\venv</code> 创建独立 Python 环境并打开桌面窗（<code>http://127.0.0.1:3100</code>）。停止双击 <code>停止-Potato Studio.bat</code>，体检双击 <code>检查-Potato Studio 状态.bat</code>。</li>
+          <li><strong>macOS (Apple Silicon M1–M4 &amp; Intel)</strong>：先运行 <code>brew install node python@3.11 ffmpeg</code>，解压后首次双击 <code>首次运行一键授权与启动.command</code> 解除隔离并启动原生 <code>Potato Studio.app</code>；之后直接双击 App 秒开，停止双击 <code>停止-Potato Studio.command</code>。</li>
+          <li><strong>源码运行</strong>：<code>git clone https://github.com/cyw011028/potato-studio.git &amp;&amp; cd potato-studio &amp;&amp; npm install &amp;&amp; pip install -r requirements.txt</code>，再执行 <code>scripts/windows/start-windows.ps1</code> 或 <code>scripts/macos/start-mac.sh</code>。</li>
+        </ul>
+      </section>
+
+      <section class="doc-sec" id="deploy">
+        <h2>怎么部署（本机常驻 / 局域网共享 / 10 引擎端口架构）</h2>
+        <p>Potato Studio 全部 10 个本地微服务默认绑定 <code>127.0.0.1</code>，所有前端、画布与媒体接口统一由 <code>:3100</code> 网关对外提供服务。</p>
+        <ul>
+          <li><strong>本机后台常驻</strong>：Windows 执行 <code>powershell -ExecutionPolicy Bypass -File .\scripts\windows\start-windows.ps1 -NoBrowser -KeepAlive</code>；macOS / Linux 在 <code>tmux</code> 或 <code>systemd</code> 下运行 <code>./scripts/macos/start-mac.sh</code>，日志落盘 <code>./logs/</code>。</li>
+          <li><strong>局域网 / 服务器反代</strong>：仅需通过 Nginx / Caddy 反代 <code>http://127.0.0.1:3100</code>（建议开启 HTTPS 与访问鉴权，设置 <code>client_max_body_size 500M</code> 与 <code>proxy_read_timeout 600s</code>），其余 9 个内部端口（<code>27371–27381</code>、<code>28610–28613</code>）无需公网开放。</li>
+          <li><strong>环境变量与换机迁移</strong>：复制 <code>.env.example</code> 为 <code>.env</code> 可自定义 <code>PORT</code>、<code>HTTP_PROXY</code>、<code>POTATO_FFMPEG_BIN</code>；换机时只需备份 <code>./data/</code> 与 <code>./exports/</code> 两个文件夹即可完整保留画布、配置与成片。</li>
+        </ul>
+      </section>
+
+      <section class="doc-sec" id="quickstart">
+        <h2>怎么使用（5 分钟手把手全流程）</h2>
+        <ul>
+          <li><strong>Step 1 · 接入模型 Key（`/config`）</strong>：点选 DeepSeek / OpenAI / Claude / Gemini / 即梦 / 可灵 等预设或填写任意 OpenAI 兼容 <code>Base URL + Key</code> → 点击「一键自动探测并注入」。</li>
+          <li><strong>Step 2 · 无限画布拖线创作（`/canvas/:id`）</strong>：双击点阵空白或点 4 大启动卡创建节点 → 点顶部「提示词 ▾」一键选用 22 套商业+漫剧模板 → 按住右侧 <code>(+)</code> 拖线松手弹出蓝色虚线「选择下游节点」（<code>T/G/B/M/H/S/C</code>）→ 点黑圆 <code>↑</code> 实时生成。</li>
+          <li><strong>Step 3 · 漫剧与 5–20 分钟长视频（`/pipeline`、`/video`）</strong>：选画幅与 <code>4s–60s</code> 单镜 / <code>5–20 分钟</code> 总时长 → 剧本拆解 + 角色锁 + 批量 Edge-TTS 情绪配音 → FFmpeg 合成，并在 <code>/assets</code> 一键转抖音/红果/小红书/YouTube 规格。</li>
+          <li><strong>Step 4 · 包装 / 室内 / 电商设计</strong>：<code>/packaging</code> 改 <code>L×W×H</code> 导出真 <code>.SVG/.DXF</code>；<code>/interior</code> 切换 12 大模式（CAD 3D / 彩平 / 局部涂抹）；<code>/ecommerce</code> 13 工具 + <code>1200×1200</code> 拼图。</li>
+          <li><strong>Step 5 · 账号管理与数据复盘</strong>：<code>/accounts</code> 扫码接多平台（删号 5 表级联清空）→ <code>/analytics</code> 一键生成 AI 诊断 HTML 报告 → <code>/usage</code> 查看四档推理与模型消耗。</li>
+        </ul>
+      </section>
+
+      <section class="doc-sec" id="faq">
+        <h2>常见问题排查（FAQ）</h2>
+        <ul>
+          <li><strong>macOS 提示“已损坏/无法验证开发者”</strong>：双击 <code>首次运行一键授权与启动.command</code> 或终端执行 <code>xattr -cr "Potato Studio.app" &amp;&amp; open "Potato Studio.app"</code>。</li>
+          <li><strong>端口 3100 被占用</strong>：先运行停止脚本（<code>停止-Potato Studio.bat</code> / <code>stop-mac.sh</code>），再重新启动。</li>
+          <li><strong>点击生成无可用模型</strong>：开源包零预置密钥，请先在 <code>/config</code> 填入你自己的 API Key 并点击自动探测。</li>
+          <li><strong>国内访问海外 API 超时</strong>：在 <code>/config</code> 点击「探测本地 VPN 端口」或在 <code>.env</code> 配置 <code>HTTP_PROXY</code>。</li>
         </ul>
       </section>
 

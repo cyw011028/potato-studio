@@ -18,7 +18,13 @@
   &nbsp;·&nbsp;
   <a href="https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz"><strong>Download for macOS</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://cyw011028.github.io/potato-studio/guide.html"><strong>Explore Docs →</strong></a>
+  <a href="#installation">Install</a>
+  &nbsp;·&nbsp;
+  <a href="#deployment">Deploy</a>
+  &nbsp;·&nbsp;
+  <a href="#quick-usage-guide">How to Use</a>
+  &nbsp;·&nbsp;
+  <a href="https://cyw011028.github.io/potato-studio/guide.html"><strong>Docs →</strong></a>
 </p>
 
 <p>
@@ -178,5 +184,42 @@
 - **Interactive Sketchpad & Image Compare Nodes**: Draw reference sketches directly on the canvas and compare before/after renders with a live split slider.
 - **Character Library & 9-Platform Publisher**: Keep personas consistent across multi-shot stories and manage multi-platform publishing with HTTP 206 video preview & HTML diagnosis reports.
 - **Zero-Secret CI Verification**: Automated GitHub Actions build + secret hygiene checks on every push and pull request.
+
+## Installation
+
+**Prerequisites**: Node.js ≥ 20, Python ≥ 3.10, and optionally FFmpeg (`winget install Gyan.FFmpeg` on Windows / `brew install ffmpeg` on macOS).
+
+### Option A: Prebuilt Installers (Recommended)
+- **Windows 10/11 (x64)**: Download [**Potato Studio-Windows-x64**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-Windows-x64.zip), extract, and double-click **`Potato Studio.exe`** (or `启动-Potato Studio.bat`). First launch creates an isolated `data\venv` automatically and opens `http://127.0.0.1:3100`.
+- **macOS (Apple Silicon & Intel)**: Run `brew install node python@3.11 ffmpeg`, download & extract [**Potato Studio-macOS**](https://github.com/cyw011028/potato-studio/releases/download/v1.9.2/Potato-Studio-macOS.tar.gz), double-click **`首次运行一键授权与启动.command`** once (or run `xattr -cr "Potato Studio.app" && open "Potato Studio.app"`), then launch **`Potato Studio.app`** directly anytime.
+
+### Option B: From Source
+```bash
+git clone https://github.com/cyw011028/potato-studio.git
+cd potato-studio
+npm install
+pip install -r requirements.txt
+cd apps/web && npm run build && cd ../..
+```
+- **Windows**: `powershell -ExecutionPolicy Bypass -File .\scripts\windows\start-windows.ps1`
+- **macOS / Linux**: `chmod +x ./scripts/macos/*.sh && ./scripts/macos/start-mac.sh`
+
+---
+
+## Deployment
+
+- **Local Daemon Mode**: On Windows pass `-NoBrowser -KeepAlive` to `scripts/windows/start-windows.ps1`; on macOS/Linux run `scripts/macos/start-mac.sh` under `tmux` or `systemd`. Logs are written to `./logs/`.
+- **LAN / Team Reverse Proxy**: All 10 microservices bind strictly to `127.0.0.1` (`3100` gateway + `27371–28613` internal workers). To expose safely on a LAN/server, reverse-proxy only `http://127.0.0.1:3100` via Nginx/Caddy with HTTPS & auth (`client_max_body_size 500M; proxy_read_timeout 600s;`).
+- **Environment & Backup**: Copy `.env.example` to `.env` for optional `PORT`, `HTTP_PROXY`/`HTTPS_PROXY`, or `POTATO_FFMPEG_BIN`. Back up `./data/` and `./exports/` to migrate cleanly between machines.
+
+---
+
+## Quick Usage Guide
+
+1. **Connect Your API Keys (`/config`)**: Pick any preset provider (DeepSeek, OpenAI, Claude, Gemini, Seedance, Kling, SiliconFlow, OpenRouter) or enter any OpenAI-compatible `Base URL + API Key`, then click **Auto-Discover & Inject**.
+2. **Create on Infinite Canvas (`/canvas/:id`)**: Double-click empty dot-grid canvas or pick one of the 4 starter cards → choose from 22 Image / 22 Video prompts (including Manju presets) → drag from any node's `(+)` port and drop on empty canvas to open the blue-dashed **Downstream Node Picker** (`T/G/B/M/H/S/C`) → click `↑` to generate.
+3. **Long-Form Video & Auto Comic Factory (`/pipeline`, `/video`)**: Pick `4s–60s` shot durations and `5–20 min` target chapter plans, synthesize multi-character Edge-TTS voiceovers, assemble with FFmpeg, and convert formats in `/assets`.
+4. **Packaging CAD, Interior & E-Commerce (`/packaging`, `/interior`, `/ecommerce`)**: Edit `L × W × H` dimensions to export `.SVG`/`.DXF` dielines, paint live inpaint masks or edit `CAD 3D` floorplans, or build `1200×1200` main-image collages.
+5. **Publishing, Analytics & Usage (`/accounts`, `/analytics`, `/usage`)**: Bind social sessions locally (5-table cascading account delete), generate AI HTML diagnosis reports, and monitor local model usage.
 
 See [Documentation Hub](https://cyw011028.github.io/potato-studio/guide.html) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [MIT License](./LICENSE).
