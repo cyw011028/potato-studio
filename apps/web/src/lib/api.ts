@@ -15,7 +15,7 @@ export const PIPELINE_URL: string = RUNTIME.pipelineUrl || '/pipeline';
 export const PROMPTS_URL: string = RUNTIME.promptsUrl || '/prompts-api';
 export const AID_WEB_URL: string = RUNTIME.aidWebUrl || 'http://127.0.0.1:3200';
 export const AID_ADMIN_URL: string = RUNTIME.aidAdminUrl || 'http://127.0.0.1:5173';
-export const MAITIAN_URL: string = RUNTIME.maitianUrl || 'http://127.0.0.1:8787';
+export const MAITIAN_URL: string = RUNTIME.localBridgeUrl || 'http://127.0.0.1:8787';
 
 type Json = Record<string, unknown>;
 

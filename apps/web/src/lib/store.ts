@@ -76,7 +76,7 @@ export const useCanvas = create<CanvasState>()(
           connections: [],
           chatSessions: [],
           activeChatId: null,
-          backgroundMode: 'lines',
+          backgroundMode: 'dots',
           showImageInfo: false,
           viewport: { x: 0, y: 0, k: 1 },
         };
@@ -109,14 +109,15 @@ export const useCanvas = create<CanvasState>()(
         if (!active) return undefined;
         const sizeMap: Record<string, [number, number]> = {
           text: [280, 180],
-          image: [300, 210],
-          video: [340, 210],
-          audio: [290, 112],
-          genconfig: [316, 226],
+          image: [420, 290],
+          video: [440, 290],
+          audio: [300, 118],
+          genconfig: [332, 236],
           group: [560, 380],
-          compose: [340, 236],
+          compose: [360, 246],
           web: [340, 220],
-          draw: [320, 220],
+          draw: [420, 300],
+          compare: [440, 300],
         };
         const [dw, dh] = sizeMap[node.type] || [300, 200];
         const n: CanvasNode = {

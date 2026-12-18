@@ -145,7 +145,7 @@ export default function PublishHub() {
         <div className="card">
           <h3>分发工作台与插件接入</h3>
           <p>
-            <b>交接根目录：</b><span className="mono">{exportsRoot || 'F:\\ai-manju-workbench\\exports'}</span>
+            <b>交接根目录：</b><span className="mono">{exportsRoot || './exports'}</span>
           </p>
           <p>
             <b>Potato 发布助手（Chrome 扩展）：</b>在 Chrome 打开 <span className="mono">chrome://extensions</span> → 开启右上角「开发者模式」→ 点「加载已解压的扩展程序」→ 选择 <span className="mono">mdldm-maitian-publisher</span> 目录。

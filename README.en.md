@@ -17,13 +17,13 @@
 
 ---
 
-## Live Interactive Walkthrough (45s Demo)
+## Live Interactive Walkthrough (54s Demo)
 
 <div align="center">
 
 ![Potato Studio Interactive Walkthrough](./docs/demo/potato-studio-preview.gif)
 
-🎬 **[Watch / Download Full 1280×720 HD Walkthrough Video (MP4 · 1.78 MB)](./docs/demo/potato-studio-demo.mp4)**
+🎬 **[Watch / Download Full 1280×720 HD Walkthrough Video (MP4 · 2.05 MB)](./docs/demo/potato-studio-demo.mp4)**
 
 </div>
 
@@ -34,7 +34,7 @@
 **Potato Studio** is a local-first open-source full-stack AI creative studio running entirely on your own machine (zero cloud lock-in, zero pre-bound personal accounts or API keys). It brings together **15 specialized modules** in a clean, dual-theme (Light & Dark) minimalist interface:
 
 - **Chat Studio & Autopilot Canvas (`/`)**: `DeepSeek-V4.1-Flash` with 4-tier reasoning effort (`Off / Low / High / Max`), prompt enhancement packs, and a docked Autopilot Canvas side-panel that orchestrates multi-node workflows automatically.
-- **Infinite Node Canvas (`/canvas/:id`)**: Airy light/dark dot-grid workspace, 52px slim module rail, left floating quick-add dock, 7 node types (`Text / Image / Video / Audio / GenConfig / Group / Compose`), floating side `(+)` auto-wire buttons, wide preset composer, and 35 Canvas Agent MCP tools.
+- **Infinite Node Canvas (`/canvas/:id`)**: Airy light/dark dot-grid workspace, 52px slim module rail, `Canvas / Assets / Character Library` sidebar, 5-button floating tool rail, drag-from-`(+)` live Bezier wire releasing into a blue-dashed **Downstream Node Picker** (`T/G/B/M/H/S/C` shortcuts), interactive HTML5 **Sketchpad** (`draw`) & split-slider **Image Compare** (`compare`) nodes, **1-Click E-Commerce Hero**, **Pin Markup**, **Image Tools** (`Relight / 9-Grid / Reverse Prompt`), **22 Image + 22 Video Curated Prompts** (including dedicated **Manju / Comic Drama** presets), **B&W Depth Video**, **7 Aspect Ratios + 21 Durations (`4s–60s`)**, and 35 Canvas Agent MCP tools.
 - **Parametric Packaging CAD & 3D Studio (`/packaging`)**: 6,970 parametric box structures, 36 studio-lit Three.js `256×256` White/Kraft thumbnails, live `L × W × H` dieline recalculation (slanted dust flaps + bleed contours), 2D/3D/Split preview, and real `.SVG` / `.DXF` CAD export.
 - **Interior Architecture Studio (`/interior`)**: 12 genuinely independent workspaces (`CAD 3D` interactive 2D+3D floorplan/14 furniture/4 cameras, `Renovation`, `Bare Shell`, `White Model`, `CAD Colored Floorplan` live SVG slider, `Reference Style Transfer`, `Brush Inpaint` live HTML5 Canvas mask painter, `Room Clear`, `Kitchen/Bath Material Swap`, `AI Relight`, `Upscale/Outpaint`, and `Walkthrough Video`).
 - **E-Commerce Design Studio (`/ecommerce`)**: 13 dedicated tool layouts + local `1200×1200` Canvas2D main-image collage synthesis.

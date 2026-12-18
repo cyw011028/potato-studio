@@ -4,7 +4,7 @@
  */
 
 /* ---------------- 画布 ---------------- */
-export type NodeType = 'text' | 'image' | 'video' | 'audio' | 'genconfig' | 'group' | 'compose' | 'web' | 'draw';
+export type NodeType = 'text' | 'image' | 'video' | 'audio' | 'genconfig' | 'group' | 'compose' | 'web' | 'draw' | 'compare';
 
 export interface Viewport { x: number; y: number; k: number }
 

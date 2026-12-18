@@ -121,7 +121,7 @@ export default function Accounts() {
   // 可展开直接发片区（支持 Potato Studio 成品库 + 本地电脑视频 + AI 自动生成分平台标题与话题标签）
   const [pubOpen, setPubOpen] = useState(false);
   const [selectedAccounts, setSelectedAccounts] = useState<Record<string, boolean>>({});
-  const [videoPath, setVideoPath] = useState('F:\\ai-manju-workbench\\exports\\muse-live-test\\面试押金局-30秒漫剧成片.mp4');
+  const [videoPath, setVideoPath] = useState('./exports/demo-output.mp4');
   const [videoPreviewUrl, setVideoPreviewUrl] = useState('/api/potato/export-file/muse-live-test/%E9%9D%A2%E8%AF%95%E6%8A%BC%E9%87%91%E5%B1%80-30%E7%A7%92%E6%BC%AB%E5%89%A7%E6%88%90%E7%89%87.mp4');
   const [studioVideos, setStudioVideos] = useState<{ name: string; fullPath: string; url: string; sizeMB: number; source: string }[]>([]);
   const [uploadingVid, setUploadingVid] = useState(false);
